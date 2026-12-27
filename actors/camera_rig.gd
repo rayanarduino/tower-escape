@@ -112,6 +112,6 @@ var _last_ov: Variant = null
 
 func _cast(sp: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> Vector3:
 	if a.is_equal_approx(b): return a
-	var q := PhysicsShapeQueryParameters3D.new(); var s := SphereShape3D.new(); s.radius = .22; q.shape = s; q.collision_mask = 17; q.transform.origin = a; q.motion = b - a
+	var q := PhysicsShapeQueryParameters3D.new(); var s := SphereShape3D.new(); s.radius = .22; q.shape = s; q.collision_mask = 17 | 128; q.transform.origin = a; q.motion = b - a
 	var r := sp.cast_motion(q)
 	return a + (b - a) * maxf(r[0] - .01, 0)

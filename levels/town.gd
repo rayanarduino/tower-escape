@@ -21,7 +21,7 @@ var _sails: Node3D
 
 func _build() -> void:
 	mode = "Easy"; rng.seed = 77
-	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); CityFill.new().run(self); _chart(); _loose(); _weld(); _people()
+	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); CityFill.new().run(self); _chart(); _weld(); _people()
 ## Everything else worth a mark on the map.
 func _chart() -> void:
 	var cols := {"mara": ROOFS[0], "potion": Color("4f8a72"), "bakery": ROOFS[7], "inn": ROOFS[1], "smith": ROOFS[4], "armor": ROOFS[3], "guild": Color("5b4a86"), "barracks": SLATE}
@@ -276,7 +276,7 @@ func _main_street() -> void:
 	t = TownMesh.new(); for i in 5: t.blob(Vector3(-1.7 + i * .8, 1.18, .05), .16, [Color("d99a4e"), Color("e8bd78"), Color("c47f38")][i % 3], 8)
 	_mesh(t.done(), null, _in(s, Vector3(1.4, 0, -1.2)), true, s.yaw)
 	s = _shop("inn", "The Last Lantern", Vector3(-X - 5.5, 0, 114.0), R, 16.0, 11.0, ROOFS[1], WALLS[1], 2); _counter(s, Vector3(4.6, 0, -3.0), 5.0, 0, Color("6b4630")); _shelf(s, Vector3(4.6, 0, -4.95), 5.4, 0, CityParts.bottles, 4); s.spots = [Vector3(3.4, 0, -1.9), Vector3(5.6, 0, -1.9)]; s["keep"] = Vector3(4.6, 0, -4.0); s["seats"] = []; _use(_in(s, Vector3(4.6, 0, -2.0)), "Order a meal", func() -> void: ask.emit("shop_inn"), 2.4)
-	for q in [Vector3(-3.2, 0, -2.6), Vector3(.2, 0, -2.9), Vector3(1.6, 0, 1.6), Vector3(5.2, 0, 1.4)]:
+	for q in [Vector3(-3.4, 0, -3.9), Vector3(.0, 0, -4.0), Vector3(1.6, 0, 1.9), Vector3(5.2, 0, 1.8)]:
 		_table(s, q)
 		for i in 3:
 			var o := Vector3(sin(i * 2.1 + q.x), 0, cos(i * 2.1 + q.x)) * 1.05; _stool(_in(s, q + o)); s.seats.append([_in(s, q + o), s.yaw + atan2(-o.x, -o.z)])

@@ -13,7 +13,7 @@ var witch := false                   ## burns in the flame colour instead of ora
 
 func begin(n: String) -> Node3D:
 	room = Node3D.new(); room.name = n; add_child(room); rooms.append(room)
-	body = StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; room.add_child(body); _fine = null; _plan = null
+	body = StaticBody3D.new(); body.collision_layer = 1; body.collision_mask = 0; room.add_child(body); _fine = null; _plan = null; _view = null
 	return room
 
 ## Things a body can climb on, lean against or knock into are solid in exactly the shape they are drawn.
@@ -37,6 +37,12 @@ func fine(m: Mesh, xf: Transform3D) -> void:
 func fine_shape(sh: Shape3D, p: Vector3, yaw := 0.0) -> void:
 	if _fine == null: _fine = StaticBody3D.new(); _fine.collision_layer = FINE; _fine.collision_mask = 0; room.add_child(_fine)
 	var cs := CollisionShape3D.new(); cs.shape = sh; cs.position = p; cs.rotation.y = yaw; _fine.add_child(cs)
+## Large roofed things also stop the camera, which passes through everything smaller.
+const VIEW := 128
+var _view: StaticBody3D
+func view(m: Mesh, xf: Transform3D) -> void:
+	if _view == null: _view = StaticBody3D.new(); _view.collision_layer = VIEW; _view.collision_mask = 0; room.add_child(_view)
+	var cs := CollisionShape3D.new(); cs.shape = shape_of(m); cs.transform = xf.orthonormalized(); _view.add_child(cs)
 func plan(c: Vector3, s: Vector3, rot := Vector3.ZERO) -> void:
 	if _plan == null: _plan = StaticBody3D.new(); _plan.collision_layer = PLAN; _plan.collision_mask = 0; room.add_child(_plan)
 	var cs := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = s; cs.shape = b; cs.position = c; cs.rotation = rot; _plan.add_child(cs)

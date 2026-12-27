@@ -528,7 +528,7 @@ func _carry(dt: float) -> void:
 	if not bow:
 		var hb := skel.get_bone_global_pose(ih).basis.orthonormalized() * _hold0.basis; var y := hb.y.normalized()
 		var want := (Vector3(0, -1, .25) - y * Vector3(0, -1, .25).dot(y)).normalized()
-		if _sw_w > .5:
+		if _sw_w > .5 and not _sw.is_empty():
 			var tg := (Swings.at(_sw, _sw_t + .02)[1] - Swings.at(_sw, _sw_t - .02)[1]) as Vector3; tg -= y * tg.dot(y)
 			want = _edge if tg.length() < .06 else tg.normalized()
 			want = (want - y * want.dot(y)).normalized() if absf(want.normalized().dot(y)) < .98 else want

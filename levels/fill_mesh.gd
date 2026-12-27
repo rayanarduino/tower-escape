@@ -77,7 +77,7 @@ static func make(k: String, v := 0) -> ArrayMesh:
 			for s in [-1.0, 1.0]: t.quad(Vector3(-.95, 1.12, -.2 + s * .75), Vector3(.95, 1.12, -.2 + s * .75), Vector3(.95, 1.62, -.2), Vector3(-.95, 1.62, -.2), Color("b5544a"), Vector3(0, 1, s))
 			t.box(Vector3(0, .72, .31), Vector3(.42, .5, .03), D); t.box(Vector3(0, .32, .72), Vector3(.36, .05, .95), W, Basis(Vector3.RIGHT, .55)); t.box(Vector3(0, .01, .2), Vector3(3.0, .02, 2.6), Color("d8b36a"))
 		"stone": # a grave, always with flowers
-			t.box(Vector3(0, .42, 0), Vector3(.62, .84, .16), ST.darkened(r.randf() * .15)); t.cone(Vector3(0, .84, -.08), .31, .31, .001, ST, 10); t.box(Vector3(0, .05, .5), Vector3(.7, .1, 1.1), GREEN.darkened(.1)); for i in 3: t.blob(Vector3(-.18 + i * .18, .16, .22), .07, FL[(i + v) % 5], 5)
+			t.box(Vector3(0, .42, 0), Vector3(.62, .84, .16), ST.darkened(r.randf() * .15)); t.box(Vector3(0, .88, 0), Vector3(.40, .14, .15), ST); t.box(Vector3(0, .05, .5), Vector3(.7, .1, 1.1), GREEN.darkened(.1)); for i in 3: t.blob(Vector3(-.18 + i * .18, .16, .22), .07, FL[(i + v) % 5], 5)
 		"statue": # a climber who never came down
 			t.box(Vector3(0, .5, 0), Vector3(1.5, 1.0, 1.5), ST); t.box(Vector3(0, 1.04, 0), Vector3(1.7, .12, 1.7), ST.lightened(.06)); t.box(Vector3(0, .5, .77), Vector3(.9, .4, .04), Color("dcb75c")); var g := Color("b9c4c6")
 			for s in [-1.0, 1.0]: t.box(Vector3(s * .16, 1.6, 0), Vector3(.22, 1.0, .26), g); t.box(Vector3(s * .42, 2.45, .06), Vector3(.17, .75, .2), g, Basis(Vector3.BACK, s * .18))

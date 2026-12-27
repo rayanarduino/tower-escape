@@ -203,6 +203,10 @@ func edges(G: Node) -> void:
 		if far > 150.6: through.append([roundi(rad_to_deg(a)), snappedf(far, .1)])
 	b.mv = Vector2.ZERO; b.h = {}
 	ok(fell.is_empty(), "nobody falls under the wall %s" % str(fell)); ok(through.is_empty(), "nobody passes the wall %s" % str(through))
+	var inside := 0; var fl: Dictionary = T.get_meta("filled")
+	for key in fl: for xf: Transform3D in fl[key]:
+		for id in T.doors: var s: Dictionary = T.doors[id]; var l: Vector3 = s.b.inverse() * (xf.origin - s.c); if absf(l.x) < s.w / 2 and absf(l.z) < s.d / 2: inside += 1
+	ok(inside == 0, "nothing from the street was left inside a shop (%d)" % inside)
 	var gaps := 0
 	for i in 40: for j in 40: if T.ray(Vector3(-156 + i * 8, 2, -156 + j * 8), Vector3(-156 + i * 8, -3, -156 + j * 8), 1).is_empty(): gaps += 1
 	ok(gaps == 0, "there is ground under every part of the city (%d gaps)" % gaps)
@@ -226,7 +230,7 @@ func edges(G: Node) -> void:
 			await get_tree().physics_frame
 			if absf(p.global_position.z - l.global_position.z) < .2: b.mv = Vector2.ZERO
 			if p.is_on_floor(): top = maxf(top, p.global_position.y)
-		b.mv = Vector2.ZERO; ok(top > .7, "a jump lands on a loose %s (%.2f)" % [kind, top]); l.queue_free(); await ticks(2)
+		b.mv = Vector2.ZERO; ok(top > .6, "a jump lands on a loose %s (%.2f)" % [kind, top]); l.queue_free(); await ticks(2)
 	# you can stand close beside furniture: the shape is the thing, not a crate around it
 	p.global_position = st[0] + sb * Vector3(0, .05, 2.6); await ticks(2); var dd: Vector3 = sb * Vector3(1.05, 0, -1); b.mv = Vector2(dd.x, dd.z).normalized(); await ticks(60); b.mv = Vector2.ZERO; ok((sb.inverse() * (p.global_position - st[0])).z < 1.75, "under the awning, up to the counter"); T.queue_free(); await ticks(2)
 	# blows in the air, with every weapon

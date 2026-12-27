@@ -22,7 +22,9 @@ func _multi(m: Mesh, xs: Array, shadow := true) -> MultiMeshInstance3D:
 	kit.room.add_child(mi); return mi
 ## Furniture: solid as drawn for whoever touches it, a plain block for whoever walks past it.
 func _furn(m: Mesh, p: Vector3, yaw: float, block: Vector3, at_ := Vector3.ZERO) -> MeshInstance3D:
-	kit.fine(m, Transform3D(Basis(Vector3.UP, yaw), p)); kit.plan(p + Basis(Vector3.UP, yaw) * at_ + Vector3(0, block.y / 2, 0), block, Vector3(0, yaw, 0)); return _mesh(m, null, p, true, yaw)
+	kit.fine(m, Transform3D(Basis(Vector3.UP, yaw), p))
+	if block.y >= 2.0 and block.x > 2.5: kit.view(m, Transform3D(Basis(Vector3.UP, yaw), p))
+	kit.plan(p + Basis(Vector3.UP, yaw) * at_ + Vector3(0, block.y / 2, 0), block, Vector3(0, yaw, 0)); return _mesh(m, null, p, true, yaw)
 ## A trunk or a post: round, slim, and nothing to snag on.
 func _post(p: Vector3, r: float, h: float) -> void: var c := CylinderShape3D.new(); c.radius = r; c.height = h; kit.fine_shape(c, p + Vector3(0, h / 2, 0)); kit.plan(p + Vector3(0, h / 2, 0), Vector3(r * 2 + .1, h, r * 2 + .1))
 func _solid(p: Vector3, s: Vector3, yaw := 0.0) -> void: kit.col_box(p, s, Vector3(0, yaw, 0))

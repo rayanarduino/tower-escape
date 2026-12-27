@@ -47,7 +47,11 @@ func _load() -> Dictionary:
 	var o: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 	return o if typeof(o) == TYPE_DICTIONARY else {}
 
+## Tests play with the options without touching anybody's own.
+var sealed := false
+func seal() -> void: sealed = true; v = defaults.duplicate(true); build_map(); apply()
 func save() -> void:
+	if sealed: return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://tower_escape_v1/"))
 	var f := FileAccess.open(FILE, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(v))

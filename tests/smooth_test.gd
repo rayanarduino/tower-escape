@@ -2,6 +2,7 @@ extends Node
 ## Is the motion on screen even at 144 frames a second? Run with --fixed-fps 144.
 func _ready() -> void: process_mode = PROCESS_MODE_ALWAYS; go.call_deferred()
 func go() -> void:
+	Settings.seal()
 	SaveStore.dir = "user://smooth/"; Game.create(0, "S", false, "Knight", "Easy"); var T := Town.new(); get_tree().root.add_child(T)
 	for i in 80: await get_tree().process_frame
 	var p := T.player; p.global_position = Vector3(0, 0, 30); p.reset_physics_interpolation(); T.cam.yaw = PI / 2; Input.action_press("forward")

@@ -30,12 +30,14 @@ func _block(c: Vector3, w: float, d: float, yaw: float) -> void:
 func _survey() -> void:
 	for room in t.kit.rooms:
 		for b in room.get_children():
+			if b is Loose: _mark(b.position.x, b.position.z, .6); continue
 			if not b is StaticBody3D or b.collision_layer & 65 == 0: continue
 			for c in b.get_children():
 				if not c is CollisionShape3D or not c.shape is BoxShape3D: continue
 				var s: Vector3 = c.shape.size; if s.x > 60 or c.position.y - s.y / 2 > 2.2: continue
 				_block(c.position, s.x, s.z, c.rotation.y)
 	for h in t.homes: var b := Basis(Vector3.UP, h[1]); for k in 3: var p: Vector3 = h[0] + b * Vector3(0, 0, k * .7); _mark(p.x, p.z, .9)
+	for id in t.doors: _block(t.doors[id].c, t.doors[id].w, t.doors[id].d, t.doors[id].yaw)      # nobody stacks crates on a shop floor
 	for id in t.doors: var d: Dictionary = t.doors[id]; for k in 5: var p: Vector3 = d.door.lerp(d.out, .5 + k * .35); _mark(p.x, p.z, 1.3)
 	for q in t.stalls: var b := Basis(Vector3.UP, q[1]); for x in [-1, 0, 1]: var p: Vector3 = q[0] + b * Vector3(x, 0, 1.8); _mark(p.x, p.z, .9)
 	for q in t.benches: var p: Vector3 = q[0] + Basis(Vector3.UP, q[1]) * Vector3(0, 0, .8); _mark(p.x, p.z, .8)
@@ -141,7 +143,6 @@ func _squares() -> void:
 	for i in 16: any(["barrels", "crates", "wood", "flag", "table"], Vector3(-66, 0, -112) + at(rr.randf_range(3, 20), rr.randf() * TAU), rr.randf() * TAU)
 
 func _set_piece(m: Mesh, p: Vector3, yaw: float, block: Vector3, r: float) -> MeshInstance3D:
-	if not room(p, r * .8): print("tight: ", p)
 	_mark(p.x, p.z, r); _block(p, block.x, block.z, yaw); t.map_boxes.append([p, block.x, block.z, [yaw, Color("b98a5c")]]); return t._furn(m, p, yaw, block)
 func _landmarks() -> void:
 	# a windmill on the north-east side, turning
@@ -177,7 +178,9 @@ func _build() -> void:
 			var mi := t._multi(m, xs, d[0] > .85 and q > 0); mi.position = o; mi.visibility_range_end = float(d[2]) * [.7, .9, 1.1][q] + 36.0
 		for xf: Transform3D in _sets[key]:
 			if k == "flag": t._post(xf.origin, .10, 5.0); continue
-			t.kit.fine(m, xf); t.kit.plan(xf.origin + Vector3(0, d[1].y / 2, 0), d[1], Vector3(0, xf.basis.get_euler().y, 0))
+			t.kit.fine(m, xf)
+			if k in ["shed", "tent", "arbor", "dye"]: t.kit.view(m, xf)
+			t.kit.plan(xf.origin + Vector3(0, d[1].y / 2, 0), d[1], Vector3(0, xf.basis.get_euler().y, 0))
 	t.set_meta("filled", _sets)
 
 # ---------------------------------------------------------------- water and small lives
