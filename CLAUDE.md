@@ -9,6 +9,9 @@ Everything an agent needs is in [AGENTS.md](AGENTS.md). Read it first.
 - Look at what you make. `tools/strip.gd` draws a filmstrip of any class doing any move; `tools/play_shots.gd` photographs the real game with its display; `tools/overhead.gd` shows the city from above. Never report a visual change you have not looked at. One filmstrip or contact sheet per iteration is enough; say in words what it showed so the image does not need re-reading in later turns.
 - Long GDScript lines are the house style in the level and mesh files. Match the file you are in.
 - Before every stop, update the short "Where things stand" in AGENTS.md and the stage state in `PROGRESS.md`. Keep both short; changelog detail goes in `BUILD_STATUS.md`, never in AGENTS.md.
+- Lines here can pass 400 characters. Find things with `grep -n "func name" file.gd | cut -c1-200`, then read only that range.
+- Filter logs: `grep -E "^FAIL|SCRIPT ERROR|checks,|fast:" out.log | sort | uniq -c | head -20`; for a script error, `grep -A6 "SCRIPT ERROR"` gives the backtrace.
+- Any bug in pure logic (data, saves, settings, swing paths, map shapes) gets a check in `tests/fast.gd`.
 - The owner is Rayan. He plays the builds and sends screenshots. Tell him what changed in plain words, with no file names unless he asks.
 
 ## Session and caching rules (cost control)

@@ -225,12 +225,13 @@ func edges(G: Node) -> void:
 			if top > q[3]: break
 		ok(top >= q[3], "a jump lands on %s (%.2f)" % [q[0], top])
 	for kind in ["crate", "barrel"]:
+		p.global_position = Vector3(0, .05, 44); p.velocity = Vector3.ZERO; await ticks(2)      # never build one inside the climber
 		var at_ := Vector3(0, 0, 40); var l := Loose.make(T, kind, at_); await ticks(10); p.global_position = Vector3(0, .05, 41.15); p.velocity = Vector3.ZERO; await ticks(4); b.mv = Vector2(0, -1); await ticks(3); b.p = {"jump": 1}; var top := 0.0
 		for k in 50:
 			await get_tree().physics_frame
 			if absf(p.global_position.z - l.global_position.z) < .2: b.mv = Vector2.ZERO
 			if p.is_on_floor(): top = maxf(top, p.global_position.y)
-		b.mv = Vector2.ZERO; ok(top > .6, "a jump lands on a loose %s (%.2f)" % [kind, top]); l.queue_free(); await ticks(2)
+		b.mv = Vector2.ZERO; ok(top > (.75 if kind == "crate" else .93) and l.global_basis.y.y > .97, "a jump lands on a loose %s (%.2f)" % [kind, top]); l.queue_free(); await ticks(2)
 	var man: Person = null
 	for f in T.crowd.folk: if f.act.get("forever", false) and f.act.get("kind", "") == "watch" and f.role == "guard": man = f; break
 	if man: p.global_position = man.global_position + Vector3(0, .05, 1.0); p.velocity = Vector3.ZERO; await ticks(3); b.mv = Vector2(0, -1); b.p = {"jump": 1}; var up := 0.0; for k in 45: await get_tree().physics_frame; if p.is_on_floor(): up = maxf(up, p.global_position.y)

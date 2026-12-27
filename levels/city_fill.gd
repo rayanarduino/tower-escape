@@ -150,8 +150,8 @@ func _landmarks() -> void:
 	if true:
 		_set_piece(FillMesh.mill(), p, atan2(-p.x, -p.z), Vector3(8.0, 11, 8.0), 5.4); var s := MeshInstance3D.new(); s.mesh = FillMesh.sails(); s.set_meta("spin", .5); t.kit.room.add_child(s); var yaw := atan2(-p.x, -p.z); s.position = p + Basis(Vector3.UP, yaw) * Vector3(0, 10.6, 4.2); s.rotation.y = yaw; t._sails = s
 	_set_piece(FillMesh.clock(), Vector3(72, 0, 72) + Vector3(-3.6, 0, 7.8), PI * 1.25, Vector3(5, 13, 5), 3.6)
-	_set_piece(FillMesh.stage_(), Vector3(71, 0, -67), atan2(-71.0, 67.0), Vector3(9, 6, 5), 5.4); for i in 3: for j in 3: var q := Vector3(71, 0, -67) + Basis(Vector3.UP, atan2(-71.0, 67.0)) * Vector3(-3 + j * 3, 0, 6.5 + i * 2.2); if room(q, 1.0): _mark(q.x, q.z, 1.1); t._bench(q, atan2(-71.0, 67.0) + PI)
-	_set_piece(FillMesh.granary(), Vector3(-99, 0, 97), atan2(99.0, -97.0), Vector3(8, 7, 6), 5.4)
+	_set_piece(FillMesh.stage_(), Vector3(41, 0, -101), 5.5, Vector3(9, 6, 5), 5.4); for i in 3: for j in 3: var q := Vector3(41, 0, -101) + Basis(Vector3.UP, 5.5) * Vector3(-3 + j * 3, 0, 6.5 + i * 2.2); if room(q, 1.0): _mark(q.x, q.z, 1.1); t._bench(q, 5.5 + PI)
+	_set_piece(FillMesh.granary(), Vector3(-95, 0, 78), PI / 2, Vector3(8, 7, 6), 5.4)
 	for i in 4: var a := PI / 4 + PI / 2 * i; var m := FillMesh.gate_arch([Color("4d6cae"), Color("6f9a83"), Color("b5544a"), Color("8a5a62")][i]); var g := at(69.4, a); t._mesh(m, null, g, true, a); for s in [-1.0, 1.0]: var q := g + Basis(Vector3.UP, a) * Vector3(s * 5.4, 0, 0); t._post(q, .6, 5.2); _mark(q.x, q.z, .8)
 	for i in 4: t._sign(["Clock Square", "Mill Quarter", "The Green", "The Orchard"][i].to_upper(), at(68.0, PI / 4 + PI / 2 * i, 7.0) + Vector3.ZERO, rad_to_deg(PI / 4 + PI / 2 * i) + 180, 110); t._sign(["Clock Square", "Mill Quarter", "The Green", "The Orchard"][i].to_upper(), at(69.6, PI / 4 + PI / 2 * i, 7.0), rad_to_deg(PI / 4 + PI / 2 * i), 110)
 

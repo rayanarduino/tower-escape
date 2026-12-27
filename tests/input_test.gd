@@ -10,7 +10,6 @@ func ok(c: bool, n: String) -> void:
 	print("ok    " if c else "FAIL  ", n)
 	if not c: bad += 1
 func go() -> void:
-	Settings.seal()
 	RenderingServer.render_loop_enabled = false
 	SaveStore.dir = "user://input_%d/" % OS.get_process_id(); m = load("res://main.tscn").instantiate(); get_tree().root.add_child(m); await w8(1.0); var G = get_tree().root.get_node("Game")
 	await tap(KEY_ENTER); await w8(.3); ok(m.title._step == "slots", "New Journey by keyboard"); await tap(KEY_ENTER); await w8(.3); ok(m.title._step == "intro", "page chosen")

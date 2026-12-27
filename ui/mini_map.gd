@@ -76,7 +76,14 @@ func _in_seen(p: Vector3, s: Dictionary) -> bool:
 ## Keeps a shape inside the round window.
 func _clip(pg: PackedVector2Array, lim: float) -> PackedVector2Array:
 	if _disc.is_empty(): for i in 40: _disc.append(Vector2.from_angle(TAU * i / 40) * lim)
-	var o := Geometry2D.intersect_polygons(pg, _disc); return o[0] if not o.is_empty() else PackedVector2Array()
+	var o := Geometry2D.intersect_polygons(pg, _disc); return tidy(o[0]) if not o.is_empty() else PackedVector2Array()
+## Drops doubled corners, and slivers too thin to be a shape at all.
+static func tidy(pg: PackedVector2Array) -> PackedVector2Array:
+	var o := PackedVector2Array(); var area := 0.0
+	for v in pg: if o.is_empty() or o[-1].distance_to(v) > .4: o.append(v)
+	if o.size() > 1 and o[0].distance_to(o[-1]) <= .4: o.remove_at(o.size() - 1)
+	for i in o.size(): area += o[i].cross(o[(i + 1) % o.size()])
+	return o if o.size() > 2 and absf(area) > 3.0 else PackedVector2Array()
 static var _disc := PackedVector2Array()
 
 func _finish(c: Vector2, px: float) -> void:

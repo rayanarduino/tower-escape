@@ -6,7 +6,7 @@ Single-player 3D third-person fantasy action RPG for Windows. Godot 4.6.2, typed
 
 - This file is loaded every session. Keep it short, stable and operational: no changelog, session diary or long status here. Detail belongs in `PROGRESS.md` (stage state), `BUILD_STATUS.md` (changelog) and `docs/GIANT_PROMPT.md` (roadmap).
 - Read just in time. Search with grep/glob first, then open only the files and sections the task needs. Never read all of `docs/GIANT_PROMPT.md` (24 KB); grep its headings and read the one section. Never read binary assets, `.godot/`, `/build/` or `*.import` files unless the task is about them.
-- Smallest check first while iterating (one test, one screenshot); `quick` after a change; the full check only after a large change. Capture long check output to a file and surface only failures and the tail, not the whole log.
+- Smallest check first while iterating (the fast tier, one test, one screenshot); `quick` after a change; the full check only after a large change. Capture long check output to a file and surface only failures and the tail, not the whole log.
 - Send verbose work (log digging, wide searches, doc reading) to a subagent and keep only its summary in the main thread.
 - Report diffs and outcomes, not whole files. One visual check per iteration; describe what the screenshot showed in words so it does not need re-reading later.
 
@@ -16,12 +16,13 @@ Single-player 3D third-person fantasy action RPG for Windows. Godot 4.6.2, typed
 godot --path .                      # play
 tools/check_all.sh quick            # after any change, about 3 minutes
 tools/check_all.sh                  # after a large change, about 15 minutes; must say "All clear."
-godot --headless --fixed-fps 60 res://tests/tests.tscn        # tests only
+godot --headless res://tests/fast.tscn                        # fast tier, a second or two: after every edit
+godot --headless --fixed-fps 60 res://tests/tests.tscn        # unit and scene tests, about 2 minutes
 godot --fixed-fps 60 -s tools/strip.gd -- out.jpg Vanguard,light0,50 Knight,block,20    # filmstrip: class, move, angle
 godot --fixed-fps 60 -s tools/play_shots.gd -- /tmp/s "town,Knight,0,98,0,-8"           # screenshot: place, class, x, z, yaw, pitch
 ```
 
-Run `godot --headless --import` once after cloning.
+Run `godot --headless --import` once after cloning, and after adding a script, or its `class_name` is not found.
 
 ## What the owner requires (do not break)
 
@@ -42,7 +43,7 @@ Run `godot --headless --import` once after cloning.
 | `main.gd` | Screen flow: title, stage loading, panels. `_busy` blocks input while a place loads |
 | `core/data.gd` | All numbers: classes, weapons, enemies, skills, difficulties |
 | `core/game.gd`, `core/save_store.gd` | Profile, climbs, rewards; checksummed saves with backup |
-| `core/rules.gd` | Pure combat maths, unit tested |
+| `combat/rules.gd` | Pure combat maths, unit tested |
 | `actors/player.gd` | Input, movement, combat states, air attacks, attack step-in, cancels |
 | `actors/rig.gd` | The animated body: locomotion blend, IK, grips, shield arm, leaning, trails |
 | `actors/swings.gd` | **Every player weapon swing, authored as keyframed paths** |
@@ -61,16 +62,19 @@ Run `godot --headless --import` once after cloning.
 - **Collision layers:** 1 masonry, 2 player, 4 bodies and loose objects, 8 dummies, 16 doors, 32 *fine* (exact mesh shapes, player and loose objects only), 64 *plan* (simple blocks for NPC routes, navigation, line of sight), 128 *view* (large roofed things the camera must not enter). Furniture uses `CityParts._furn` or `kit.prop(..., solid)`, which make both. The camera sees 1, 16 and 128 only.
 - **Swings:** times run 0 to 1 wind-up, 1 to 2 live, 2 to 3 recovery, mapped to the weapon's real `su`, `ac`, `re`. +X is the character's left. The hit window comes from data, never from the animation.
 - New street objects must respect `CityFill.room()` or townsfolk get stuck. `tools/town_test.tscn` finds out.
+- **Delayed work:** use a tween made by the node it acts on (`create_tween()`), not a tree timer with a lambda. A tree timer outlives the place and fires on freed objects.
+- **Settings and saves:** a new setting needs a default and a `RANGE` entry in `core/settings.gd`; a new save key only needs its default, old saves are filled in at any depth. Runs started from `tests/` or `tools/` use throwaway settings.
 - Scripts run with `-s` cannot name autoloads; use `root.get_node("Game")`.
 - The town is welded into large meshes after building. Give a node the `keep` meta if it must stay separate.
 
 ## Where things stand
 
-_Build 0.7, 27 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
+_Build 0.7.1, 27 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
 - Done: city with shops, castle, temple, market, walls and about 80 townsfolk with routines; Floors 1 and 2; six classes; status card, marks, titles, 44 achievements, relics.
 - 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, air attacks, step-in and cancels, body lean, interpolation on, exact collision, ledge catching, solid city edge, minimap and full map, filled districts, animals, boats, plus menu/save audit fixes.
 - Work on a branch and open a pull request; `main` is where builds are cut.
+- 0.7.1: outside review worked through (settings, old saves, navigation start, map shapes, delayed effects), fast test tier.
 - Next: owner's `speedtest.txt` and real frame rate on his ARM laptop (plaza is about 2M triangles; look there first); camera in boss fights and tight rooms; balance review after step-in/cancels.
 - Later: city stories and jobs (Stage 4), faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 plan (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 

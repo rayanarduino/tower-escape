@@ -1,0 +1,87 @@
+extends Node
+## The fast tier: pure logic only, no levels, no bots. Runs in seconds, so run it after every small change.
+##   godot --headless res://tests/fast.tscn        Exit code is the number of failures.
+## Nothing here touches the player's real saves or settings files.
+var fails := 0
+var total := 0
+func ok(c: bool, n: String) -> void:
+	total += 1
+	if not c: fails += 1; print("FAIL  ", n)
+func _ready() -> void: run.call_deferred()
+
+func run() -> void:
+	var t0 := Time.get_ticks_msec()
+	scripts(); classes(); swings(); saves(); settings(); map()
+	print("fast: %d checks, %d failed, %d ms" % [total, fails, Time.get_ticks_msec() - t0]); get_tree().quit(mini(fails, 100))
+
+## Every script in the project loads, including ai/ and tools/, which tools/check.gd does not visit.
+func scripts() -> void:
+	var todo := ["res://"]; var n := 0
+	while not todo.is_empty():
+		var d: String = todo.pop_back(); var da := DirAccess.open(d)
+		if da == null: continue
+		for sub in da.get_directories(): if not sub.begins_with("."): todo.append(d.path_join(sub))
+		for f in da.get_files():
+			if not f.ends_with(".gd"): continue
+			var s: Script = load(d.path_join(f)); n += 1; ok(s != null and s.can_instantiate(), "script loads: " + d.path_join(f))
+	ok(n > 60, "found the scripts (%d)" % n)
+
+## The small map never hands the engine a shape it cannot draw.
+func map() -> void:
+	var mm := MiniMap.new(); var bad := 0; var r := RandomNumberGenerator.new(); r.seed = 4
+	for i in 3000:
+		var c := Vector2.from_angle(r.randf() * TAU) * r.randf_range(0, 130); var s := Vector2(r.randf_range(2, 60), r.randf_range(2, 60)); var pg := PackedVector2Array()
+		for q in [Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]: pg.append((c + q).rotated(r.randf_range(0, .001) + i))
+		pg = mm._clip(pg, MiniMap.R); if pg.size() > 0 and Geometry2D.triangulate_polygon(pg).is_empty(): bad += 1
+	ok(bad == 0, "every clipped room can be drawn (%d cannot)" % bad); mm.free()
+
+func classes() -> void:
+	for k in Data.CLASSES:
+		var c: Dictionary = Data.CLASSES[k]; var sum := 0
+		for a in c.base: sum += int(c.base[a])
+		ok(sum == 64, "%s has 64 stat points (has %d)" % [k, sum]); ok(Data.WEAPONS.has(c.weapon) or Data.ITEMS.has(c.weapon), "%s starts with a real weapon (%s)" % [k, c.weapon])
+
+## Every authored swing makes a usable path, and sampling it never fails.
+func swings() -> void:
+	for w in Swings.FOR: for clip in Swings.FOR[w]: ok(Swings.KEYS.has(Swings.FOR[w][clip]), "%s %s points at a real swing" % [w, clip])
+	var from := [Vector3(-.2, 1.1, .4), Vector3(0, 1, 0), 0.0, 0.0, 0.0, 0.0]
+	for id in Swings.KEYS:
+		var p := Swings.path(id, [.30, .15, .40], from); ok(p.size() >= 2, "%s has a path" % id)
+		var rising := true
+		for i in range(1, p.size()): if p[i][0] <= p[i - 1][0]: rising = false
+		ok(rising, "%s keys run forward in time" % id)
+		for t in [0.0, .1, .3, .45, .6, .85, 2.0]:
+			var o := Swings.at(p, t); ok(o.size() == 6 and (o[1] as Vector3).is_normalized() and (o[0] as Vector3).is_finite(), "%s sampled at %.2f s" % [id, t])
+
+func saves() -> void:
+	var keep := SaveStore.dir; SaveStore.dir = "user://fast_%d/" % OS.get_process_id()
+	var d := SaveStore.blank("Ada", false, "Knight"); d.gold = 777
+	ok(SaveStore.write(0, d), "a slot writes"); ok(int(SaveStore.read(0).get("gold", 0)) == 777, "and reads back")
+	d.gold = 778; SaveStore.write(0, d); ok(FileAccess.file_exists(SaveStore.path(0) + ".bak"), "the second write keeps a backup")
+	# a crash between the two renames leaves only the backup
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveStore.path(0))); ok(int(SaveStore.read(0).get("gold", 0)) == 777, "a missing slot falls back to its backup")
+	# a stray temp file from a crash mid-write is ignored and then replaced
+	var f := FileAccess.open(SaveStore.path(1) + ".tmp", FileAccess.WRITE); f.store_string("{half"); f.close(); ok(SaveStore.read(1).is_empty(), "a half-written temp file is not a save"); ok(SaveStore.write(1, d), "and does not block the next write")
+	# old saves gain the keys added since
+	var old := SaveStore.blank("Old", false, "Ranger"); old.erase("relics"); old.erase("owed_xp"); SaveStore.write(2, old); var back := SaveStore.read(2); ok(back.has("relics") and back.has("owed_xp"), "an old save is given the new keys")
+	var thin := SaveStore.blank("Thin", false, "Ranger"); thin.attr.erase("agi"); thin.attr.str = 7; thin.potions.erase("mana"); thin.trial = {"work": thin.duplicate(true), "cp": {"work": thin.duplicate(true)}}; SaveStore.write(2, thin); back = SaveStore.read(2)
+	ok(back.attr.has("agi") and back.potions.has("mana") and int(back.attr.str) == 7, "missing keys are added inside attributes and potions, and nothing is overwritten"); ok(back.trial.work.attr.has("agi") and back.trial.cp.work.potions.has("mana"), "also in a climb under way")
+	ok(SaveStore.read(9).is_empty(), "an empty slot reads as empty")
+	for i in 3: SaveStore.erase(i)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveStore.dir)); SaveStore.dir = keep
+
+## Input map: defaults never collide, and every action a controller player needs has a button or a menu route.
+func settings() -> void:
+	var S: Node = get_tree().root.get_node("Settings"); var seen := {}
+	ok(S.file != S.FILE, "tests keep their own settings file, never the player's")
+	for a in S.ACTIONS:
+		if S.ACTIONS[a][0] == "": continue
+		var c: int = S.ACTIONS[a][1]; ok(not seen.has(c), "default key for %s is not shared with %s" % [a, seen.get(c, "")]); seen[c] = a
+		ok(InputMap.has_action(a), "action exists: " + a)
+	for a in S.PAD: ok(a == "chord" or S.ACTIONS.has(a), "controller binding names a real action: " + a)
+	var by_menu := ["map", "fullscreen", "lock_next", "skill1", "skill2", "skill3", "skill4", "forward", "back", "left", "right"]   # tabs, stick, flick or the chord reach these
+	for a in S.ACTIONS: if S.ACTIONS[a][0] != "" and not a in by_menu: ok(S.PAD.has(a), "a controller can do: " + a)
+	ok(S.conflict("jump", S.code("forward")) == "forward", "rebinding onto a used key names the clash")
+	var was: Dictionary = S.v.duplicate(true); S.merge({"fov": 500, "deadzone": -3, "fps_cap": 60, "sens": "fast", "nonsense": 1}); ok(S.v.fov == 95 and is_equal_approx(S.v.deadzone, .05) and int(S.v.fps_cap) == 60, "numbers from an edited settings file are brought into range"); ok(S.v.sens == was.sens and not S.v.has("nonsense"), "and words where numbers belong are ignored"); S.v = was
+	for k in S.RANGE: ok(S.defaults.has(k) and is_equal_approx(float(S.in_range(k, S.defaults[k])), float(S.defaults[k])), "the default for %s is inside its range" % k)
+	var q = S.v.quality; S.v.quality = 7; S.apply(); ok(get_viewport().msaa_3d == Viewport.MSAA_4X, "an out-of-range quality from an edited settings file is read as High"); S.v.quality = q; S.apply()

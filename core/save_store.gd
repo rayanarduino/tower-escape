@@ -58,9 +58,18 @@ static func erase(slot: int) -> void:
 
 static func migrate(d: Dictionary) -> Dictionary:
 	var base := blank("", false, "Knight")
-	for k in base:
-		if not d.has(k): d[k] = base[k]
+	_fill(d, base)
+	# a climb under way carries its own copies of the climber
+	if typeof(d.get("trial")) == TYPE_DICTIONARY:
+		for t: Variant in [d.trial, d.trial.get("cp")]: if typeof(t) == TYPE_DICTIONARY and typeof(t.get("work")) == TYPE_DICTIONARY: _fill(t.work, base, ["trial"])
 	return d
+
+## Adds what is missing, at every depth, and never touches what is there.
+static func _fill(d: Dictionary, base: Dictionary, skip := []) -> void:
+	for k in base:
+		if k in skip: continue
+		if not d.has(k): d[k] = base[k].duplicate(true) if base[k] is Dictionary or base[k] is Array else base[k]
+		elif d[k] is Dictionary and base[k] is Dictionary: _fill(d[k], base[k])
 
 static func blank(pname: String, female: bool, cls: String) -> Dictionary:
 	return {"v": Data.VERSION, "name": pname, "female": female, "cls": cls, "level": 1, "xp": 0, "gold": 600, "points": 0,

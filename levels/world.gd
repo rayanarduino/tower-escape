@@ -50,7 +50,8 @@ func bake_nav(root: Node3D) -> void:
 	if nav_area.size != Vector3.ZERO: m.filter_baking_aabb = nav_area
 	var g := NavigationMeshSourceGeometryData3D.new(); NavigationServer3D.parse_source_geometry_data(m, g, root); NavigationServer3D.bake_from_source_geometry_data(m, g)
 	_nav_mesh = m
-	_nav_region = NavigationServer3D.region_create(); NavigationServer3D.region_set_map(_nav_region, nav_map); NavigationServer3D.region_set_navigation_mesh(_nav_region, m)
+	NavigationServer3D.map_set_use_async_iterations(nav_map, false)      # answers must be ready in the frame the floor is built: patrols are planned at once
+	_nav_region = NavigationServer3D.region_create(); NavigationServer3D.region_set_map(_nav_region, nav_map); NavigationServer3D.region_set_navigation_mesh(_nav_region, m); NavigationServer3D.map_force_update(nav_map)
 
 func _exit_tree() -> void:
 	if _nav_region.is_valid(): NavigationServer3D.free_rid(_nav_region)

@@ -16,7 +16,6 @@ func act(a: String, on: bool) -> void:
 	Input.parse_input_event(e)
 func buttons(n: Node) -> Array: return n.find_children("*", "BaseButton", true, false).filter(func(b: BaseButton) -> bool: return not b.disabled and b.is_visible_in_tree() and not b.is_queued_for_deletion())
 func go() -> void:
-	Settings.seal()
 	var a := OS.get_cmdline_user_args(); var sd := int(a[0]) if a.size() > 0 else 1; secs = float(a[1]) if a.size() > 1 else 60.0; cls = a[2] if a.size() > 2 else "Knight"; mode = a[3] if a.size() > 3 else "Normal"; floor_ = int(a[4]) if a.size() > 4 else 1
 	r.seed = sd; seed(sd); SaveStore.dir = "user://fuzz_%d/" % OS.get_process_id(); G = get_tree().root.get_node("Game")
 	if cls == "Mage": G.unlock_secret("mage")

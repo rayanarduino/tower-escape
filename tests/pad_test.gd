@@ -14,7 +14,6 @@ func shot(t: String) -> void:
 	for i in 4: await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_jpg("/tmp/pad_%02d_%s.jpg" % [n, t], .9); n += 1; RenderingServer.render_loop_enabled = false
 func go() -> void:
-	Settings.seal()
 	shots = OS.get_cmdline_user_args().size() > 0; RenderingServer.render_loop_enabled = false
 	SaveStore.dir = "user://pad_%d/" % OS.get_process_id(); G = get_tree().root.get_node("Game"); m = load("res://main.tscn").instantiate(); get_tree().root.add_child(m); await w8(1.0)
 	await tap(JOY_BUTTON_A); ok(Settings.using_pad, "controller noticed"); await w8(.3); ok(m.title._step == "slots", "A opens New Journey"); await tap(JOY_BUTTON_A); await w8(.3); ok(m.title._step == "intro", "page chosen")

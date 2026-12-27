@@ -157,7 +157,8 @@ func _draw() -> void:
 		if not is_instance_valid(e) or e.dead or e.ai != Enemy.A.ATTACK or e._t > e._atk.get("su", 0) + .1: continue
 		var sc := cam.unproject_position(e.mid()); var on := not cam.is_position_behind(e.mid()) and Rect2(Vector2.ZERO, get_viewport_rect().size).has_point(sc)
 		if on: continue
-		var l := cam.global_transform.basis.inverse() * (e.mid() - cam.global_position); var d := Vector2(l.x, l.z).normalized(); var pt := cen + d * (minf(S.x, S.y) * .30); var nn := d.orthogonal() * 13
+		var l := cam.global_transform.basis.inverse() * (e.mid() - cam.global_position); var d := Vector2(l.x, l.z).normalized(); if d == Vector2.ZERO: continue
+		var pt := cen + d * (minf(S.x, S.y) * .30); var nn := d.orthogonal() * 13
 		draw_colored_polygon(PackedVector2Array([pt + d * 20, pt + nn, pt - nn]), Color(UI.BAD if e._atk.get("parry", true) else Color("ff3010"), .85))
 	if _hurt > 0 and Settings.v.flash: 
 		for k in 5: draw_rect(Rect2(Vector2.ZERO, S).grow(-k * 9.0), Color(.65, .06, .03, _hurt * .16 * (1.0 - k / 5.0)), false, 18)

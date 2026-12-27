@@ -437,7 +437,7 @@ func _wave_two() -> void:
 	if add.is_empty(): return
 	Sfx.ui("bell"); line.emit("", "A bell. More are coming from the far gate."); var k := 0
 	for id in add:
-		var e := spawn(id, Vector3(-9.4 + k * 2.0, 0, -97.5), 0, "gauntlet"); e.fire_points = [Vector3(8.6, 1.9, -82), Vector3(8.6, 1.9, -90), Vector3(-9.6, 0, -88)]; get_tree().create_timer(1.6, false).timeout.connect(func() -> void: if is_instance_valid(e): e.called(player.global_position)); k += 1
+		var e := spawn(id, Vector3(-9.4 + k * 2.0, 0, -97.5), 0, "gauntlet"); e.fire_points = [Vector3(8.6, 1.9, -82), Vector3(8.6, 1.9, -90), Vector3(-9.6, 0, -88)]; var tw := e.create_tween(); tw.tween_interval(1.6); tw.tween_callback(func() -> void: e.called(player.global_position)); k += 1
 
 # ================================================================ people in the way
 ## Someone is locked in the cells, and something large has the key.

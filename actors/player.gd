@@ -779,7 +779,8 @@ func _chain(a: Dictionary) -> void:
 func _starfall(a: Dictionary, to: Vector3) -> void:
 	var g := world.ray(to + Vector3(0, .5, 0), to + Vector3(0, -8, 0), 1); var c: Vector3 = g.position if not g.is_empty() else to
 	Fx.telegraph(world, c, a.reach, a.delay, Color(.5, .8, 1)); var w := world
-	world.get_tree().create_timer(a.delay, false).timeout.connect(func() -> void:
+	var tw := world.create_tween(); tw.tween_interval(a.delay)      # tied to the place, so leaving it calls the star off
+	tw.tween_callback(func() -> void:
 		if not is_instance_valid(w) or not is_instance_valid(self): return
 		w.fx(c + Vector3(0, .2, 0), "slam"); w.fx(c + Vector3(0, .3, 0), "frost"); w.lightning(c + Vector3(0, 7, 0), c); Sfx.at("slam", c, 2); w.splash(self, a, c, a.reach))
 

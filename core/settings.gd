@@ -4,6 +4,11 @@ extends Node
 signal applied
 
 const FILE := "user://tower_escape_v1/settings.json"
+## Tests and tools keep their options in a throwaway file, so a random player that rebinds keys never touches the real one.
+var file := FILE
+## What each number may be. A settings file edited by hand, or left by another build, is brought back inside these.
+const RANGE := {"master": [0, 1], "music": [0, 1], "sfx": [0, 1], "ambience": [0, 1], "ui": [0, 1], "fps_cap": [0, 1000], "quality": [0, 2], "scale": [.5, 1], "fov": [55, 95], "sens": [.2, 3], "aim_sens": [.2, 1.5], "pad_sens": [.2, 3], "deadzone": [.05, .4], "shake": [0, 1], "vibration": [0, 1], "ui_scale": [.8, 1.4], "gamma": [.7, 1.6], "shoulder": [-.7, .7]}
+static func in_range(k: String, x: Variant) -> Variant: return clampf(float(x), RANGE[k][0], RANGE[k][1]) if RANGE.has(k) else x
 var v := {"master": .9, "music": .6, "sfx": .9, "ambience": .8, "ui": .8, "fullscreen": false, "vsync": true, "fps_cap": 0, "quality": 1, "scale": 1.0, "fov": 72.0, "sens": 1.0, "aim_sens": .6, "pad_sens": 1.0, "invert_y": false, "deadzone": .16,
 	"shake": .7, "vibration": .7, "flash": true, "captions": true, "contrast": false, "ui_scale": 1.0, "sprint_toggle": false, "aim_toggle": false, "gamma": 1.0, "motion_blur": false, "shoulder": .62, "walk": true, "hitstop": true, "marker": true, "minimap": true, "numbers": true, "show_fps": false, "aim_assist": true, "pad_icons": "auto", "pad_binds": {}, "binds": {}}
 
@@ -33,27 +38,27 @@ var using_pad := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	defaults = v.duplicate(true); var d := _load()
-	for k in d:
-		var num := typeof(v.get(k)) in [TYPE_INT, TYPE_FLOAT] and typeof(d[k]) in [TYPE_INT, TYPE_FLOAT] and is_finite(d[k])
-		if v.has(k) and (num or typeof(v[k]) == typeof(d[k])): v[k] = d[k]
-	build_map(); apply()
+	if Array(OS.get_cmdline_args()).any(func(a: String) -> bool: return a.trim_prefix("res://").begins_with("tests/") or a.trim_prefix("res://").begins_with("tools/")): file = "user://tower_escape_v1/settings_test_%d.json" % OS.get_process_id()
+	defaults = v.duplicate(true); merge(_load()); build_map(); apply()
 	Input.joy_connection_changed.connect(func(id: int, on: bool) -> void:
 		if on: return
 		if using_pad and id == pad_id: pad_lost.emit())
 
+## Takes over whatever a saved file holds that makes sense, and leaves the default for the rest.
+func merge(d: Dictionary) -> void:
+	for k in d:
+		var num := typeof(v.get(k)) in [TYPE_INT, TYPE_FLOAT] and typeof(d[k]) in [TYPE_INT, TYPE_FLOAT] and is_finite(d[k])
+		if v.has(k) and (num or typeof(v[k]) == typeof(d[k])): v[k] = in_range(k, d[k]) if num else d[k]
+
+func _exit_tree() -> void: if file != FILE and FileAccess.file_exists(file): DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 func _load() -> Dictionary:
-	if not FileAccess.file_exists(FILE): return {}
-	var o: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+	if not FileAccess.file_exists(file): return {}
+	var o: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
 	return o if typeof(o) == TYPE_DICTIONARY else {}
 
-## Tests play with the options without touching anybody's own.
-var sealed := false
-func seal() -> void: sealed = true; v = defaults.duplicate(true); build_map(); apply()
 func save() -> void:
-	if sealed: return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://tower_escape_v1/"))
-	var f := FileAccess.open(FILE, FileAccess.WRITE)
+	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(v))
 
 func code(a: String) -> int: return int(v.binds.get(a, ACTIONS[a][1]))
@@ -147,11 +152,11 @@ func apply() -> void:
 		elif not fs and m == DisplayServer.WINDOW_MODE_FULLSCREEN: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if v.vsync else DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = int(v.fps_cap)
-	var vp := get_viewport()
+	var vp := get_viewport(); var q := clampi(int(v.quality), 0, 2)
 	if vp:
 		vp.scaling_3d_scale = clampf(float(v.scale), .5, 1.0)
-		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(v.quality)]
-		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if int(v.quality) == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
-		vp.positional_shadow_atlas_size = [1024, 2048, 4096][int(v.quality)]
+		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+		vp.positional_shadow_atlas_size = [1024, 2048, 4096][q]
 		get_window().content_scale_factor = clampf(float(v.ui_scale), .8, 1.5)
 	applied.emit()

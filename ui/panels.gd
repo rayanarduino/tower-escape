@@ -161,16 +161,19 @@ func _nav(t: String, k: String) -> Button:
 func _foot(v: VBoxContainer, extra: Array = [], back := "Back") -> void:
 	var h := UI.hbox(); v.add_child(h); for b in extra: h.add_child(b)
 	h.add_child(UI.grow(Control.new())); h.add_child(UI.button(back, close, 150))
-	(func() -> void:
-		if not is_instance_valid(h) or not h.is_inside_tree(): return
-		var go: Button = null
-		for b in h.get_children(): if b is Button and not b.disabled: go = b; break
-		var low: Control = null
-		for b: Button in v.find_children("*", "Button", true, false):
-			if h.is_ancestor_of(b) or b.focus_mode == FOCUS_NONE: continue
-			if b.disabled: b.focus_mode = FOCUS_NONE if Settings.using_pad else b.focus_mode; continue
-			if low == null or b.global_position.y > low.global_position.y: low = b
-		if low and go: low.focus_neighbor_bottom = low.get_path_to(go)).call_deferred()
+	_foot_nav.call_deferred(v.get_instance_id(), h.get_instance_id())
+## Down from the lowest button leads to the footer. Goes by id, because the page may be gone again within the same frame.
+func _foot_nav(vi: int, hi: int) -> void:
+	var v := instance_from_id(vi) as Node; var h := instance_from_id(hi) as Node
+	if v == null or h == null or not h.is_inside_tree(): return
+	var go: Button = null
+	for b in h.get_children(): if b is Button and not b.disabled: go = b; break
+	var low: Control = null
+	for b: Button in v.find_children("*", "Button", true, false):
+		if h.is_ancestor_of(b) or b.focus_mode == FOCUS_NONE: continue
+		if b.disabled: b.focus_mode = FOCUS_NONE if Settings.using_pad else b.focus_mode; continue
+		if low == null or b.global_position.y > low.global_position.y: low = b
+	if low and go: low.focus_neighbor_bottom = low.get_path_to(go)
 func _again(err := "") -> void:
 	if err != "": Sfx.ui("error", -8); Game.notice.emit(err, "bad"); _msg = err
 	else: _msg = ""
