@@ -3,11 +3,15 @@
 A single-player third-person fantasy action RPG in Godot 4.6.2. **This build is partial.** It has the walled city of Aldermere, with the Tower at its centre, the whole of Floor 1 and an early version of Floor 2. Later floors are not in this build. Drafts of Floors 3 to 10 sit in `core/floors.gd`, switched off.
 
 ## Play it (Windows)
-Unzip the Windows build anywhere, keep the files together and run `TowerEscape.exe`. Windows may warn that the publisher is unknown, because the build is not signed. If it runs slowly, set Quality to Low and lower the 3D resolution scale in Options > Video. If it will not start, run `TowerEscape.exe --rendering-method gl_compatibility`.
+Unzip the Windows build anywhere, keep the files together and run `TowerEscape.exe`. There are two Windows builds: the ARM one is for laptops with a Snapdragon processor, the other is for Intel and AMD. Windows may warn that the publisher is unknown, because the build is not signed. If it runs slowly, set Quality to Low and lower the 3D resolution scale in Options > Video. If it will not start, run `TowerEscape.exe --rendering-method gl_compatibility`.
 
 Saves live in `%APPDATA%\Godot\app_userdata\Tower Escape\tower_escape_v1`.
 
 ## Good to know
+- **Attacks work in the air.** A light attack cuts on the way through. A heavy attack throws you at the ground and lands with you. One blow per jump.
+- **Jump onto things.** Crates, barrels, carts, benches, fountain rims and rails are solid in the shape you see. Reach the edge of one in mid-air and you climb up. Let go of the direction to drop straight down; tap jump for a short hop.
+- **Attacks step in** toward the enemy you are facing. Roll, block or attack again before a swing has fully finished to keep the fight moving.
+- **The map** in the corner turns with the camera. M opens the whole one. Inside the Tower, rooms appear once you have walked in them. Options > Comfort turns the small one off.
 - You arrive in town already holding your class's weapon. The Tower door is straight up the avenue. Shops line both sides of it, and every door with a sign can be entered. The mirror and the wall of names are in the plaza, and the training yard is to its left.
 - **The city:** castle to the north, market east, temple west. Four stairs climb to the top of the wall, one at the end of each slanting street.
 - **Classes** start from the same 64 points, spread differently. **Vitality is health. Defense is armor.** The Reaver has the most health; the Ranger is the quickest and the most fragile.
@@ -43,6 +47,7 @@ Saves live in `%APPDATA%\Godot\app_userdata\Tower Escape\tower_escape_v1`.
 | Lock on, next target | Tab, N | R3, flick right stick |
 | Abilities | 1 to 4 | Hold LB + A, B, X, Y |
 | Inventory, character, pause | I, P, Esc | D-pad down, View, Menu |
+| Map | M | Menu, then RB |
 
 Everything can be rebound in Options > Keyboard and Options > Controller. Button names follow the controller you hold (Xbox, PlayStation or Switch). Tilt the stick gently to walk. While locked on, flick the right stick to change target. Unplugging the controller pauses the game.
 
@@ -51,6 +56,7 @@ Install Godot 4.6.2, import `project.godot`, wait for the first import and press
 
 ## Tests
 ```
+tools/check_all.sh          # everything, about 15 minutes. "quick" for the short version
 godot --headless --fixed-fps 60 res://tests/tests.tscn                        # rules, saves, physics. Exit code = failures
 godot --headless --fixed-fps 60 res://tests/playthrough.tscn -- Easy sword 1 .85   # a bot plays the floor. Mode, weapon, seed, skill
 godot --fixed-fps 60 res://tests/pad_test.tscn                                   # the whole menu flow and controls by controller events, needs a window
@@ -58,6 +64,6 @@ godot res://tests/input_test.tscn                                             # 
 ```
 
 ## Export
-Install the 4.6.2 export templates, then `godot --headless --export-release "Windows Desktop" path/TowerEscape.exe`.
+Install the 4.6.2 export templates, then `godot --headless --export-release "Windows Desktop" path/TowerEscape.exe`. Use the "Windows ARM" preset for Snapdragon laptops.
 
 See `docs/WALKTHROUGH.md`, `docs/ASSETS.md` and `BUILD_STATUS.md`.

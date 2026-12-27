@@ -54,4 +54,4 @@ func reach(root: Node, t: String) -> void:
 			if f is Button and (f.text.begins_with(t) or f.get_meta("act", "") == t): return
 			await tap(d, .03)
 	ok(false, "cannot reach " + t)
-func w_counter() -> Vector3: var s: Dictionary = (get_tree().root.find_children("*", "Node3D", true, false).filter(func(x: Node) -> bool: return x is Town)[0] as Town).doors.mara; return s.c + s.b * (s.spots[0] as Vector3)
+func w_counter() -> Vector3: var s: Dictionary = (get_tree().root.find_children("*", "Node3D", true, false).filter(func(x: Node) -> bool: return x is Town)[0] as Town).doors.mara; return s.c + s.b * ((s.spots[0] as Vector3) + Vector3(-.75, 0, .5))

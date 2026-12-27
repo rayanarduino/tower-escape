@@ -28,4 +28,4 @@ func go() -> void:
 	m._command("title", null); await w8(1.4); ok(m.title != null and m.stage == null, "back to title")
 	for i in 3: SaveStore.erase(i)
 	print("input test: %d failed" % bad); get_tree().quit(bad)
-func w_counter() -> Vector3: var s: Dictionary = (get_tree().root.find_children("*", "Node3D", true, false).filter(func(x: Node) -> bool: return x is Town)[0] as Town).doors.mara; return s.c + s.b * (s.spots[0] as Vector3)
+func w_counter() -> Vector3: var s: Dictionary = (get_tree().root.find_children("*", "Node3D", true, false).filter(func(x: Node) -> bool: return x is Town)[0] as Town).doors.mara; return s.c + s.b * ((s.spots[0] as Vector3) + Vector3(-.75, 0, .5))

@@ -58,7 +58,7 @@ Run `godot --headless --import` once after cloning.
 
 - **GDScript:** a statement after an inline `for`/`if ...:` on the same line belongs to its body. A void call inside `x() if c else null` is a runtime error. Lambdas capture locals by value.
 - **Physics interpolation is on.** Bodies that move on the physics tick have it on; the rig and scenery have it off (`World._init`, `Rig.build`). Anything new that moves in `_physics_process` needs `physics_interpolation_mode = ON`, and anything read for display should use `get_global_transform_interpolated()`. `tests/smooth_test` guards this.
-- **Collision layers:** 1 masonry, 2 player, 4 bodies and loose objects, 8 dummies, 16 doors, 32 *fine* (exact mesh shapes, player and loose objects only), 64 *plan* (simple blocks for NPC routes, navigation, line of sight). Furniture uses `CityParts._furn` or `kit.prop(..., solid)`, which make both. The camera ignores 32 and 64.
+- **Collision layers:** 1 masonry, 2 player, 4 bodies and loose objects, 8 dummies, 16 doors, 32 *fine* (exact mesh shapes, player and loose objects only), 64 *plan* (simple blocks for NPC routes, navigation, line of sight), 128 *view* (large roofed things the camera must not enter). Furniture uses `CityParts._furn` or `kit.prop(..., solid)`, which make both. The camera sees 1, 16 and 128 only.
 - **Swings:** times run 0 to 1 wind-up, 1 to 2 live, 2 to 3 recovery, mapped to the weapon's real `su`, `ac`, `re`. +X is the character's left. The hit window comes from data, never from the animation.
 - New street objects must respect `CityFill.room()` or townsfolk get stuck. `tools/town_test.tscn` finds out.
 - Scripts run with `-s` cannot name autoloads; use `root.get_node("Game")`.
@@ -66,11 +66,11 @@ Run `godot --headless --import` once after cloning.
 
 ## Where things stand
 
-_Build 0.7, 27 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md` (both still describe 0.6 and need syncing to 0.7)._
+_Build 0.7, 27 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
 - Done: city with shops, castle, temple, market, walls and about 80 townsfolk with routines; Floors 1 and 2; six classes; status card, marks, titles, 44 achievements, relics.
 - 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, air attacks, step-in and cancels, body lean, interpolation on, exact collision, ledge catching, solid city edge, minimap and full map, filled districts, animals, boats, plus menu/save audit fixes.
-- In progress: verifying 0.7 with the full check, then Windows builds for Intel/AMD and ARM.
+- Work on a branch and open a pull request; `main` is where builds are cut.
 - Next: owner's `speedtest.txt` and real frame rate on his ARM laptop (plaza is about 2M triangles; look there first); camera in boss fights and tight rooms; balance review after step-in/cancels.
 - Later: city stories and jobs (Stage 4), faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 plan (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 

@@ -1,6 +1,17 @@
 # Build status
 
-Engine: Godot 4.6.2 stable. Build 0.6, partial. Follows Tower-Escape-Master-Prompt-v2.
+Engine: Godot 4.6.2 stable. Build 0.7, partial. Follows Tower-Escape-Master-Prompt-v2.
+
+## New in 0.7
+- Player weapons have authored swings (`actors/swings.gd`): weapon path, both hands, torso and feet together. The hammer is a real two-handed swing with a second, sweeping blow; the spear has two thrusts and a lunge. The shield is strapped upright to the forearm.
+- Attacks in the air for every weapon, light and plunging heavy. Attacks step in, and can be left early by a roll, block or next blow. Better air control, a short hop, a moment of hang at the top.
+- Physics interpolation was switched off by mistake; motion between ticks was up to 138% uneven at 144 frames a second and is now even. The body leans into turns. Weapon trails are curves.
+- Collision matches what is drawn for furniture, stalls, carts, fountains, roofs and Tower props. Ledges are caught in mid-jump.
+- The ground stopped 8 m short of the wall at the four gates, so players fell out of the city. It is now one slab, with solid backing behind the wall.
+- Small map, full map, place names. Map key M.
+- Every district filled by trade, plus a windmill, clock tower, stage, granary, orchard, market rows, boats, ducks, hens, cats and doves.
+- Menus show their own messages (they were hidden behind the menu). Secret titles no longer listed at the Mirror. A reopened climb goes on from its last doorway. Achievement XP survives a lost climb, once. No second menu action during a fade. The star seal no longer raises an error. Seated townsfolk can be squeezed past.
+- `tools/check_all.sh`, a random player (`tests/fuzz.gd`), a motion test, an ARM export preset.
 
 ## New in 0.6
 - Floor 1: five new enemies with their own rules (Powder Goblin, Hornblower, Cutpurse, Jailer, Old Blade), a sixth on Floor 2 (Cellar Cooper), and guards who sleep. A separate watch, Warden and hour of day for every mode. One seeded event per climb. A prisoner to free or rob.
@@ -65,7 +76,7 @@ Engine: Godot 4.6.2 stable. Build 0.6, partial. Follows Tower-Escape-Master-Prom
 - Frame rate on real graphics hardware. Stalls were measured with a software renderer.
 - Difficulty and feel for people, above all the Mage and how fast Marks grow. A physical controller: input was simulated.
 - Mouse-wheel, ultrawide and high-DPI layouts beyond 1280x720 and 640x360.
-- This exact .exe. Build 0.1 ran on one Windows 11 PC. The 0.6 data pack was run on Linux.
+- This exact .exe. Build 0.6 ran on the owner's Windows 11 ARM laptop through x86 translation. The 0.7 data pack was run on Linux; the ARM program itself has never been started here.
 
 ## Known issues
 - Lighting quality changes apply when the next area loads.

@@ -28,6 +28,7 @@ static func mount(b: CharacterBody3D, want: Vector3, h := .52) -> float:
 	if b.test_move(up, m): return 0.0
 	var over := up.translated(m); var c := KinematicCollision3D.new()
 	if not b.test_move(over, Vector3.DOWN * h, c) or c.get_normal().y < .70: return 0.0
+	if c.get_collider() is Person or c.get_collider() is CharacterBody3D: return 0.0      # nobody is furniture
 	var y := over.origin.y + c.get_travel().y - xf.origin.y
 	if y < .03: return 0.0
 	b.global_position += Vector3(m.x, y + .005, m.z); return y
