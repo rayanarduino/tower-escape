@@ -1,0 +1,82 @@
+# Tower Escape: guide for agents
+
+Single-player 3D third-person fantasy action RPG for Windows. Godot 4.6.2, typed GDScript, Forward+. A walled city, Aldermere, surrounds a Tower of 100 floors; whoever conquers it is granted one wish. Two floors exist. It will be published only when all 100 are done.
+
+## Run it
+
+```
+godot --path .                      # play
+tools/check_all.sh quick            # after any change, about 3 minutes
+tools/check_all.sh                  # after a large change, about 15 minutes; must say "All clear."
+godot --headless --fixed-fps 60 res://tests/tests.tscn        # tests only
+godot --fixed-fps 60 -s tools/strip.gd -- out.jpg Vanguard,light0,50 Knight,block,20    # filmstrip: class, move, angle
+godot --fixed-fps 60 -s tools/play_shots.gd -- /tmp/s "town,Knight,0,98,0,-8"           # screenshot: place, class, x, z, yaw, pitch
+```
+
+Run `godot --headless --import` once after cloning.
+
+## What the owner requires (do not break)
+
+1. **The feel he likes:** the goblins, the attack mechanisms, the movement. Improve around them; compare before and after.
+2. Upright walk. Weapons and shield held correctly. Each class starts with its own weapon.
+3. A bright, clean, anime-style city with the Tower at its centre. No floating islands. The city must be full and alive.
+4. Keyboard and mouse **and** controller, both complete, both rebindable.
+5. **Hell difficulty is an easter egg.** It appears only after a flawless Nightmare clear of Floor 1. Never list, name or hint at it in the game or in files players receive (README, WALKTHROUGH, ASSETS, credits). The Mage class is also secret.
+6. The webnovel "The Tutorial Is Too Hard" is a reference for structure and mood only. No names, text, characters or art from it or from anything else. Everything shipped is original or properly licensed (docs/ASSETS.md).
+7. No stamina bar, random crits, invincible dodge, ads, paid power or online requirement. A parry always stuns for two seconds.
+8. Old saves must keep loading.
+9. Run the full check after every large update.
+
+## Map of the code
+
+| Where | What |
+|---|---|
+| `main.gd` | Screen flow: title, stage loading, panels. `_busy` blocks input while a place loads |
+| `core/data.gd` | All numbers: classes, weapons, enemies, skills, difficulties |
+| `core/game.gd`, `core/save_store.gd` | Profile, climbs, rewards; checksummed saves with backup |
+| `core/rules.gd` | Pure combat maths, unit tested |
+| `actors/player.gd` | Input, movement, combat states, air attacks, attack step-in, cancels |
+| `actors/rig.gd` | The animated body: locomotion blend, IK, grips, shield arm, leaning, trails |
+| `actors/swings.gd` | **Every player weapon swing, authored as keyframed paths** |
+| `actors/enemy.gd` | Enemy and boss AI |
+| `levels/floor1.gd`, `levels/tower_floor.gd` | Floor 1; the recipe-built later floors |
+| `levels/town.gd`, `city_parts.gd`, `town_mesh.gd` | The city, built in code |
+| `levels/city_fill.gd`, `fill_mesh.gd`, `critters.gd` | What fills the streets, by district; animals |
+| `ai/person.gd`, `ai/crowd.gd`, `ai/streets.gd` | Townsfolk and the street graph they walk |
+| `ui/` | Panels, HUD, `mini_map.gd`, title |
+| `tests/`, `tools/` | Tests, bots, random player, screenshot tools |
+
+## Things that will bite you
+
+- **GDScript:** a statement after an inline `for`/`if ...:` on the same line belongs to its body. A void call inside `x() if c else null` is a runtime error. Lambdas capture locals by value.
+- **Physics interpolation is on.** Bodies that move on the physics tick have it on; the rig and scenery have it off (`World._init`, `Rig.build`). Anything new that moves in `_physics_process` needs `physics_interpolation_mode = ON`, and anything read for display should use `get_global_transform_interpolated()`. `tests/smooth_test` guards this.
+- **Collision layers:** 1 masonry, 2 player, 4 bodies and loose objects, 8 dummies, 16 doors, 32 *fine* (exact mesh shapes, player and loose objects only), 64 *plan* (simple blocks for NPC routes, navigation, line of sight). Furniture uses `CityParts._furn` or `kit.prop(..., solid)`, which make both. The camera ignores 32 and 64.
+- **Swings:** times run 0 to 1 wind-up, 1 to 2 live, 2 to 3 recovery, mapped to the weapon's real `su`, `ac`, `re`. +X is the character's left. The hit window comes from data, never from the animation.
+- New street objects must respect `CityFill.room()` or townsfolk get stuck. `tools/town_test.tscn` finds out.
+- Scripts run with `-s` cannot name autoloads; use `root.get_node("Game")`.
+- The town is welded into large meshes after building. Give a node the `keep` meta if it must stay separate.
+
+## Where things stand
+
+_Build 0.7, 27 December 2026._
+
+**Done**
+- City with shops, castle, temple, market, walls, routines for about 80 townsfolk; Floors 1 and 2; six classes; status card, marks, titles, 44 achievements, relics.
+- 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, attacks in the air (light and plunging heavy), step-in and cancels, body lean, interpolation switched on, exact collision so objects can be climbed, ledge catching, solid ground and wall all the way round, minimap and full map, every district filled, animals, boats.
+- 0.7 audit fixes: menus now show their own error messages; secret titles no longer listed in the Mirror; reopening a climb resumes from its last doorway; achievement XP survives a lost climb; a second menu action during a fade is ignored; the star seal no longer errors; seated people no longer block a doorway.
+
+**In progress**
+- Verifying 0.7 with the full check, then a Windows build for Intel/AMD and one for ARM.
+
+**Next**
+1. Read the owner's `speedtest.txt` (Options > Video > Speed test, in town). Real frame rate on his ARM laptop is still unknown. The plaza draws about 2 million triangles, so look for savings there first.
+2. Camera in boss fights and tight rooms.
+3. Review balance now that attacks step in and cancel (Nightmare as Ranger and Mage was weakest before).
+4. City stories, jobs and reasons to return (Stage 4). More faces and bodies among townsfolk (Stage 6). Music and voices (Stage 6).
+5. The tutorial (Stage 7), then the plan for floors 3 to 100 (Stages 8 and 9).
+
+The full roadmap is `docs/GIANT_PROMPT.md`; stage states are in `PROGRESS.md`; known gaps are in `BUILD_STATUS.md`.
+
+## Reviewing or optimising
+
+Useful places to look: `levels/city_fill.gd` and `town.gd` (draw calls, triangles, load time), `ai/crowd.gd` (cost per person per frame), `actors/rig.gd` `advance()` (IK per frame), `ui/hud.gd` (redraws every frame), `core/game.gd` (save transactions). Open an issue or a branch with a measured before and after. Please do not change the combat numbers in `core/data.gd` without bot results.

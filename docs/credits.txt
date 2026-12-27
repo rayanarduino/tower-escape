@@ -1,0 +1,16 @@
+[b]Tower Escape[/b]  partial build 0.7
+
+[b]Characters, animations and base sound effects[/b]
+Cat Prisbrey, "Cat's Godot 4 Souls-Like Template & Asset Pack". Unlicense / CC0.
+Modified for this game: layered clothing added, goblins built from the same body, new materials, upright walk, jog and sprint reworked from the original movement.
+
+[b]Fonts[/b]
+Marcellus, Astigmatic. Teko, Rajdhani, Indian Type Foundry. Barlow, The Barlow Project Authors. SIL Open Font License 1.1.
+Alegreya and Alegreya Sans, The Alegreya Project Authors. SIL Open Font License 1.1.
+A few symbols from DejaVu Sans, Bitstream Vera and DejaVu contributors.
+
+[b]Engine[/b]
+Godot Engine 4.6.2, MIT license. Copyright 2014 to present Godot Engine contributors, 2007 to 2014 Juan Linietsky and Ariel Manzur.
+
+[b]Made for this game[/b]
+Town, castle, props, weapons, stone and cloth materials, music, bells and further sounds, code, story and interface.
