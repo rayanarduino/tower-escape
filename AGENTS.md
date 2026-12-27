@@ -2,6 +2,14 @@
 
 Single-player 3D third-person fantasy action RPG for Windows. Godot 4.6.2, typed GDScript, Forward+. A walled city, Aldermere, surrounds a Tower of 100 floors; whoever conquers it is granted one wish. Two floors exist. It will be published only when all 100 are done.
 
+## Working cheaply (context is the main cost)
+
+- This file is loaded every session. Keep it short, stable and operational: no changelog, session diary or long status here. Detail belongs in `PROGRESS.md` (stage state), `BUILD_STATUS.md` (changelog) and `docs/GIANT_PROMPT.md` (roadmap).
+- Read just in time. Search with grep/glob first, then open only the files and sections the task needs. Never read all of `docs/GIANT_PROMPT.md` (24 KB); grep its headings and read the one section. Never read binary assets, `.godot/`, `/build/` or `*.import` files unless the task is about them.
+- Smallest check first while iterating (one test, one screenshot); `quick` after a change; the full check only after a large change. Capture long check output to a file and surface only failures and the tail, not the whole log.
+- Send verbose work (log digging, wide searches, doc reading) to a subagent and keep only its summary in the main thread.
+- Report diffs and outcomes, not whole files. One visual check per iteration; describe what the screenshot showed in words so it does not need re-reading later.
+
 ## Run it
 
 ```
@@ -21,7 +29,7 @@ Run `godot --headless --import` once after cloning.
 2. Upright walk. Weapons and shield held correctly. Each class starts with its own weapon.
 3. A bright, clean, anime-style city with the Tower at its centre. No floating islands. The city must be full and alive.
 4. Keyboard and mouse **and** controller, both complete, both rebindable.
-5. **Hell difficulty is an easter egg.** It appears only after a flawless Nightmare clear of Floor 1. Never list, name or hint at it in the game or in files players receive (README, WALKTHROUGH, ASSETS, credits). The Mage class is also secret.
+5. **Secret content stays secret.** There are hidden features and a hidden class; their details live in the owner's uncommitted notes, not here. Never list, name or hint at secret content in the game or in any committed or player-facing file (README, WALKTHROUGH, ASSETS, credits). Treat this repo as readable by players.
 6. The webnovel "The Tutorial Is Too Hard" is a reference for structure and mood only. No names, text, characters or art from it or from anything else. Everything shipped is original or properly licensed (docs/ASSETS.md).
 7. No stamina bar, random crits, invincible dodge, ads, paid power or online requirement. A parry always stuns for two seconds.
 8. Old saves must keep loading.
@@ -58,24 +66,13 @@ Run `godot --headless --import` once after cloning.
 
 ## Where things stand
 
-_Build 0.7, 27 December 2026._
+_Build 0.7, 27 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md` (both still describe 0.6 and need syncing to 0.7)._
 
-**Done**
-- City with shops, castle, temple, market, walls, routines for about 80 townsfolk; Floors 1 and 2; six classes; status card, marks, titles, 44 achievements, relics.
-- 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, attacks in the air (light and plunging heavy), step-in and cancels, body lean, interpolation switched on, exact collision so objects can be climbed, ledge catching, solid ground and wall all the way round, minimap and full map, every district filled, animals, boats.
-- 0.7 audit fixes: menus now show their own error messages; secret titles no longer listed in the Mirror; reopening a climb resumes from its last doorway; achievement XP survives a lost climb; a second menu action during a fade is ignored; the star seal no longer errors; seated people no longer block a doorway.
-
-**In progress**
-- Verifying 0.7 with the full check, then a Windows build for Intel/AMD and one for ARM.
-
-**Next**
-1. Read the owner's `speedtest.txt` (Options > Video > Speed test, in town). Real frame rate on his ARM laptop is still unknown. The plaza draws about 2 million triangles, so look for savings there first.
-2. Camera in boss fights and tight rooms.
-3. Review balance now that attacks step in and cancel (Nightmare as Ranger and Mage was weakest before).
-4. City stories, jobs and reasons to return (Stage 4). More faces and bodies among townsfolk (Stage 6). Music and voices (Stage 6).
-5. The tutorial (Stage 7), then the plan for floors 3 to 100 (Stages 8 and 9).
-
-The full roadmap is `docs/GIANT_PROMPT.md`; stage states are in `PROGRESS.md`; known gaps are in `BUILD_STATUS.md`.
+- Done: city with shops, castle, temple, market, walls and about 80 townsfolk with routines; Floors 1 and 2; six classes; status card, marks, titles, 44 achievements, relics.
+- 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, air attacks, step-in and cancels, body lean, interpolation on, exact collision, ledge catching, solid city edge, minimap and full map, filled districts, animals, boats, plus menu/save audit fixes.
+- In progress: verifying 0.7 with the full check, then Windows builds for Intel/AMD and ARM.
+- Next: owner's `speedtest.txt` and real frame rate on his ARM laptop (plaza is about 2M triangles; look there first); camera in boss fights and tight rooms; balance review after step-in/cancels.
+- Later: city stories and jobs (Stage 4), faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 plan (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 
 ## Reviewing or optimising
 
