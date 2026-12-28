@@ -99,7 +99,7 @@ func _process(dt: float) -> void:
 	if _line_t > 0: _line_t -= dt; _line.modulate.a = clampf(_line_t * 3, 0, 1); if _line_t <= 0: _line.visible = false
 	_boss_note.visible = _boss != null and is_instance_valid(_boss) and not _boss.dead or w._boss_state == 1
 	_prompt.text = w.inter.prompt if w.inter and not p.frozen and not p.dead and not w.in_combat() else ""
-	_map.visible = Settings.v.minimap; _place.visible = _map.visible; _place.text = place_name(); var lift := 0.0 if _map.visible else -208.0; _pend.offset_top = 236 + lift; _pend.offset_bottom = 266 + lift; _toast.offset_top = 268 + lift; _toast.offset_bottom = 468 + lift
+	_map.visible = Settings.v.minimap and not w is SliceStreet; _place.visible = _map.visible; _place.text = place_name(); var lift := 0.0 if _map.visible else -208.0; _pend.offset_top = 236 + lift; _pend.offset_bottom = 266 + lift; _toast.offset_top = 268 + lift; _toast.offset_bottom = 468 + lift
 	var c := Game.cur(); var id: String = c.get("sel_potion", "health"); _pot.text = "%s × %d" % [Data.POTIONS[id].name, c.potions[id]]
 	if Game.in_trial():
 		var g: Dictionary = Game.profile.trial.gain; _pend.text = "Pending  %d XP   %d gold" % [g.xp, g.gold] + ("   Lives %d" % Game.profile.trial.lives if Game.profile.trial.mode == "Easy" else "")
@@ -167,6 +167,7 @@ func _draw() -> void:
 ## What people call the place you are standing in.
 func place_name() -> String:
 	if not w.hub_mode: return w.room_name(w.room_i)
+	if w is SliceStreet: return w.room_name(0)
 	var p := w.player.global_position; var L := Vector2(p.x, p.z).length()
 	if p.y > 8.0 and L > 147: return "The Wall Walk"
 	for id in (w as Town).doors: var s: Dictionary = (w as Town).doors[id]; var l: Vector3 = s.b.inverse() * (p - s.c); if absf(l.x) < s.w / 2 and absf(l.z) < s.d / 2: return s.name

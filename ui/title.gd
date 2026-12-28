@@ -60,7 +60,8 @@ func show_title() -> void:
 	_step = "title"; var v := _fresh(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(UI.label("Tower Escape", 84, UI.BONE, "display")); v.add_child(UI.label("One hundred floors. One wish.", 25, UI.EMBER, "ui")); v.add_child(UI.gap(22)); var l := _latest()
 	if l >= 0: var d := SaveStore.read(l); v.add_child(UI.button("Continue   %s, level %d%s" % [d.name, int(d.level), "   in a trial" if d.trial != null else ""], func() -> void: play.emit(l), 380))
 	v.add_child(UI.button("New Journey", show_slots.bind(true), 380)); if l >= 0: v.add_child(UI.button("Profiles", show_slots.bind(false), 380))
-	v.add_child(UI.button("Options", _settings, 380)); v.add_child(UI.button("Credits", show_credits, 380)); v.add_child(UI.button("Quit", func() -> void: get_tree().quit(), 380)); v.add_child(UI.gap(18)); v.add_child(UI.label("Build 0.7.  Aldermere, Floor 1 and Floor 2.", 16, UI.DIM)); _focus(v)
+	v.add_child(UI.button("Options", _settings, 380)); v.add_child(UI.button("Credits", show_credits, 380)); if OS.is_debug_build() or OS.has_feature("slice"): v.add_child(UI.button("Test: realistic street", func() -> void: get_tree().change_scene_to_file("res://levels/slice_street.tscn"), 380))
+	v.add_child(UI.button("Quit", func() -> void: get_tree().quit(), 380)); v.add_child(UI.gap(18)); v.add_child(UI.label("Build 0.7.  Aldermere, Floor 1 and Floor 2.", 16, UI.DIM)); _focus(v)
 
 func _settings() -> void: var p := Panels.new(); add_child(p); p.open("settings"); p.closed.connect(show_title)
 
