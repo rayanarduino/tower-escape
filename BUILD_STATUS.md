@@ -1,7 +1,19 @@
 # Build status
 
-Engine: Godot 4.6.2 stable. Build 0.7, verified 27 December 2026. Follows docs/GIANT_PROMPT.md.
+Engine: Godot 4.6.2 stable. Build 0.7.1, 27 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
+
+## New in 0.7.1
+Outside review of 0.7, checked item by item.
+- Settings read from file are checked against a range and type; damaged values fall back to the default. Test and tool runs use a throwaway settings file.
+- Older saves are filled in at every depth, including a climb in progress and its checkpoint.
+- The navigation map is ready as soon as the place is, instead of a moment later.
+- The stage and the granary stood in the middle of two avenues; the stage was 1.3 m from a house door. Both moved.
+- The small map could hand the engine shapes too thin to draw. Leaving a place during the hidden class's falling star raised an error and leaked it.
+- The barrel report was a test mistake: the test made the barrel inside the player. Jumping onto one works.
+- Closing a menu in the same instant that its page changed raised an engine error.
+- What Godot still lists at exit is sound that was playing when the program was stopped.
+- `tests/fast.tscn`, a one-second test tier. The full check now fails on engine errors too.
 
 ## New in 0.7
 - Player weapons have authored swings (`actors/swings.gd`): weapon path, both hands, torso and feet together. The hammer is a real two-handed swing with a second, sweeping blow; the spear has two thrusts and a lunge. The shield is strapped upright to the forearm.
