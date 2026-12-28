@@ -90,6 +90,7 @@ _Build 0.7.1, 27 December 2026. Keep this section under 12 lines; detail in `PRO
 - 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, air attacks, step-in and cancels, body lean, interpolation on, exact collision, ledge catching, solid city edge, minimap and full map, filled districts, animals, boats, plus menu/save audit fixes.
 - Work on a branch and open a pull request; `main` is where builds are cut.
 - 0.7.1: outside review worked through (settings, old saves, navigation start, map shapes, delayed effects), fast test tier.
+- **Realistic street** (test, `levels/slice_street.tscn`): `levels/slice/`, `actors/real_look.gd`, `actors/real_motion.gd`, `assets/slice/`, art scripts in `tools/slice_art/`. Off in the main game. After touching it run `godot --headless --fixed-fps 60 -s tools/slice_test.gd`; photograph it with `tools/slice_shots.gd`. Next step is the owner's verdict.
 - Next: owner's `speedtest.txt` and real frame rate on his ARM laptop (plaza is about 2M triangles; look there first); camera in boss fights and tight rooms; balance review after step-in/cancels.
 - Later: city stories and jobs (Stage 4), faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 plan (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 

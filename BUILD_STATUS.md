@@ -2,6 +2,15 @@
 
 Engine: Godot 4.6.2 stable. Build 0.7.1, partial. Follows Tower-Escape-Master-Prompt-v2.
 
+## Test: the realistic street
+Forty metres of South Avenue, on the town's own footprints, with a realistic Knight and goblins. On the title page in the editor and in the two street builds; the main game looks and plays as before.
+- Buildings, props, sky and Tower at true size; three qualities (F5, F6, F7), a speed test (F8), goblins on or off (F9).
+- The new bodies use the game's skeleton, so attacks, timing and reach are unchanged. Five sword attacks were compared tip for tip: no difference.
+- Six goblin kinds have the new body: weak, goblin, warrior, archer, bomber, thief. The others keep their present look there.
+- Added on top: goblins breathe, shift their weight and watch you; the Knight's cape ripples and folds over his legs.
+- Not done: motion capture (no free source could be reached), women, other classes, townsfolk, street sounds of its own.
+- Not known: frame rate on a real graphics card. It was drawn without one here.
+
 ## New in 0.7.1
 Outside review of 0.7, checked item by item.
 - Settings read from file are checked against a range and type; damaged values fall back to the default. Test and tool runs use a throwaway settings file.

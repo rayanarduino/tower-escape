@@ -22,7 +22,7 @@ func run():
 				"face": c.fov = 26; c.global_position = p.global_position + Vector3(.95, 1.74, 1.5); c.look_at(p.global_position + Vector3(0, 1.66, 0))
 				"goblin": c.fov = 40; c.global_position = Vector3(2.4, 1.4, 102.7); c.look_at(Vector3(1.0, .82, 100))
 				"gobface": c.fov = 26; c.global_position = Vector3(1.75, 1.42, 101.5); c.look_at(Vector3(1.0, 1.28, 100.12))
-				"fight": c.fov = 48; c.global_position = Vector3(3.6, 1.5, 100.6); c.look_at(Vector3(.3, .95, 98.1))
+				"fight": c.fov = 44; c.global_position = Vector3(3.4, 1.5, 101.4); c.look_at(Vector3(.3, .95, 98.4))
 		c.make_current(); RenderingServer.render_loop_enabled = true; paused = v in ["fight"]
 		for i in (26 if q else 10): await process_frame
 		root.get_texture().get_image().save_jpg("%s_%s.jpg" % [a[0], v], .92); RenderingServer.render_loop_enabled = false; paused = false
