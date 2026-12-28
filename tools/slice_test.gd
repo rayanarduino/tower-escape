@@ -11,7 +11,7 @@ func path(real: bool, who: String, clip: String) -> Array:
 	if who == "Knight": r.set_weapon("w_sword", true); r.combat = true
 	for i in 40: r.advance(1.0 / 60.0)
 	r.strike(clip, [.28, .14, .42]); var o := []
-	for i in 56: r.advance(1.0 / 60.0); var t: Transform3D = r.weapon_node.global_transform; o.append(t * Vector3(0, .9, 0))
+	for i in 56: r.advance(1.0 / 60.0); var t: Transform3D = r.skel.global_transform * r.skel.get_bone_global_pose(r.skel.find_bone("RightHand")) * r.weapon_node.transform; o.append(t * Vector3(0, .9, 0))
 	r.queue_free(); return o
 func run():
 	var G = root.get_node("Game"); var SS = load("res://core/save_store.gd"); SS.dir = "user://slice_test_main/"; G.create(0, "Main Save", false, "Ranger", "Hard"); var before := FileAccess.get_file_as_string(SS.path(0)); var RL = load("res://actors/real_look.gd")
