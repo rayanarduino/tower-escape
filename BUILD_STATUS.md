@@ -1,6 +1,7 @@
 # Build status
 
-Engine: Godot 4.6.2 stable. Build 0.7.1, partial. Follows Tower-Escape-Master-Prompt-v2.
+Engine: Godot 4.6.2 stable. Build 0.7.1, 27 December 2026. Follows docs/GIANT_PROMPT.md.
+Secret content is not named in this file; see the owner rules in AGENTS.md.
 
 ## New in 0.7.1
 Outside review of 0.7, checked item by item.
@@ -8,7 +9,7 @@ Outside review of 0.7, checked item by item.
 - Older saves are filled in at every depth, including a climb in progress and its checkpoint.
 - The navigation map is ready as soon as the place is, instead of a moment later.
 - The stage and the granary stood in the middle of two avenues; the stage was 1.3 m from a house door. Both moved.
-- The small map could hand the engine shapes too thin to draw. Leaving a place during the Mage's falling star raised an error and leaked it.
+- The small map could hand the engine shapes too thin to draw. Leaving a place during the hidden class's falling star raised an error and leaked it.
 - The barrel report was a test mistake: the test made the barrel inside the player. Jumping onto one works.
 - Closing a menu in the same instant that its page changed raised an engine error.
 - What Godot still lists at exit is sound that was playing when the program was stopped.
@@ -18,18 +19,18 @@ Outside review of 0.7, checked item by item.
 - Player weapons have authored swings (`actors/swings.gd`): weapon path, both hands, torso and feet together. The hammer is a real two-handed swing with a second, sweeping blow; the spear has two thrusts and a lunge. The shield is strapped upright to the forearm.
 - Attacks in the air for every weapon, light and plunging heavy. Attacks step in, and can be left early by a roll, block or next blow. Better air control, a short hop, a moment of hang at the top.
 - Physics interpolation was switched off by mistake; motion between ticks was up to 138% uneven at 144 frames a second and is now even. The body leans into turns. Weapon trails are curves.
-- Collision matches what is drawn for furniture, stalls, carts, fountains, roofs and Tower props. Ledges are caught in mid-jump.
+- Collision matches what is drawn for furniture, stalls, carts, fountains, roofs and Tower props. Ledges are caught in mid-jump. Nobody climbs on people.
 - The ground stopped 8 m short of the wall at the four gates, so players fell out of the city. It is now one slab, with solid backing behind the wall.
 - Small map, full map, place names. Map key M.
 - Every district filled by trade, plus a windmill, clock tower, stage, granary, orchard, market rows, boats, ducks, hens, cats and doves.
 - Menus show their own messages (they were hidden behind the menu). Secret titles no longer listed at the Mirror. A reopened climb goes on from its last doorway. Achievement XP survives a lost climb, once. No second menu action during a fade. The star seal no longer raises an error. Seated townsfolk can be squeezed past.
-- `tools/check_all.sh`, a random player (`tests/fuzz.gd`), a motion test, an ARM export preset.
+- `tools/check_all.sh`, a random player (`tests/fuzz.gd`), a motion test, steadier input tests, an ARM export preset. The full check says "All clear."
 
 ## New in 0.6
 - Floor 1: five new enemies with their own rules (Powder Goblin, Hornblower, Cutpurse, Jailer, Old Blade), a sixth on Floor 2 (Cellar Cooper), and guards who sleep. A separate watch, Warden and hour of day for every mode. One seeded event per climb. A prisoner to free or rob.
 - Tactics by mode: flanking from Normal, punishing potions from Hard, false starts on Nightmare. On Easy and Normal the last small goblin may surrender.
 - Wardens turn at half health with new moves, and announce it.
-- Relics, a choice of three rewards, 44 achievements (42 listed), 25 new titles, townsfolk lines for titles.
+- Relics, a choice of three rewards, 44 achievements, 25 new titles, townsfolk lines for titles.
 - Floor 2, The Cellars: sleepers, rolling casks, a new enemy, its own colours. Early version.
 - City scenery welded: about 40% fewer draw calls on the main street. In-game speed test.
 - Fixed: townsfolk could jam the player in doorways, one walked below the ground, a lamp blocked the guild door.
@@ -51,17 +52,17 @@ Outside review of 0.7, checked item by item.
 - The Path of Thorns is now the Arrow Walk. Impact pause, contact flash, lens push, damage numbers, goal marker (all optional).
 
 ## New in 0.3
-- Hell is hidden. It appears at the Tower door only after a Nightmare clear of Floor 1 with no damage at all, and can then be played.
+- Secret content added, hidden until its unlock condition is met; details are kept out of committed files.
 - Controller: menus, tabs, rebinding, Xbox/PlayStation/Switch names, analog walk, stick-flick targeting, aim help, unplug pause.
 - Status window with six tabs. Marks, field notes, the fallen marker, the spring, run ranks, and a death screen that explains the blow.
 - Lighting: a mood for each room, deeper shadow, stronger fire, softer shafts with dust, a rim light on fighters, embers when the Warden turns desperate.
-- Drafts, switched off (`Floors.released`): a floor builder, Floors 2 to 10, Kitchen Brute, Stalker and nine Wardens. Floors 2 and 3 were cleared once each by a bot. The rest have never been run.
+- Drafts, switched off (`Floors.released`): a floor builder, later floors and their Wardens. Draft floors were cleared once each by a bot; the rest have never been run.
 
 ## New in 0.2
 - Every weapon is held by its grip, at rest and ready. Spears and hammers use both hands.
 - The first-hit stall is fixed. Hit flashes no longer rebuild shaders, and sounds and effects load behind the fade.
 - New upright walk, jog and sprint. You walk when nothing is near.
-- Secret sixth class, the Mage: staff, two basic casts, Ember Lance and five staff abilities.
+- A hidden sixth class, with its own weapon, casts and abilities; details are kept out of committed files.
 - Clothing no longer tears or lumps. The camera rises when backed against a wall. Clearer text over bright walls.
 - Frame-rate display and a local play log.
 
@@ -69,31 +70,31 @@ Outside review of 0.7, checked item by item.
 | Prompt section | State | Where | Checked by |
 |---|---|---|---|
 | 2 Opening, creation, guide, controls | Done | ui/title.gd, ui/guide.gd, core/settings.gd | input_test |
-| 3 Combat rules, five weapons and the staff | Done | combat/, actors/player.gd | tests, playthroughs |
+| 3 Combat rules, weapons | Done, authored swings in 0.7 | combat/, actors/player.gd, actors/swings.gd | tests, playthroughs, filmstrips |
 | 4 Floor 1, seven spaces and two secrets | Done | levels/floor1.gd | playthroughs |
-| 5 Easy, Normal, Hard | Done | core/data.gd, actors/enemy.gd | cleared by bots with all six weapons |
+| 5 Easy, Normal, Hard | Done | core/data.gd, actors/enemy.gd | cleared by bots with all weapons |
 | 5 Nightmare | Done | same | cleared by bots with sword and spear only |
-| 5 Hell | Playable once found. A Hell death ends the trial like Nightmare; the character reset and oathbound copy are not built | core/game.gd | cleared by a bot, about one run in three |
+| 5 Secret difficulty | Playable once found; some secret-content copy and reset behaviour not built | core/game.gd | cleared by a bot, about one run in three |
 | 5 Golden Goblin | Not built | | |
-| 6 Weapon abilities, passives, Ember Lance | Coded, unlocks tested. The 25 older weapon abilities are not each play-tested | core/data.gd | unlock tests |
-| 6 Frost Ring, Arc Chain, and Blink, Ward, Starfall | Done, on the staff | core/data.gd, actors/player.gd | one test each |
+| 6 Weapon abilities, passives | Coded, unlocks tested. The 25 older weapon abilities are not each play-tested | core/data.gd | unlock tests |
+| 6 Hidden-class abilities | Done | core/data.gd, actors/player.gd | one test each |
 | 6 Proving Yard | Not built | | |
 | 7 Levels, attributes, titles, shop, repair, saves, checkpoints, banking | Done | core/game.gd, core/save_store.gd | tests |
 | 7 Constellations and Authorities | Not built | | |
 | 7 Drop with confirmation, stack splitting, drag and drop | Not built. Equip, prepare, sell and use work by button | | |
-| 8 Later floors, endings | Floor 2 is in, early. Floors 3 to 10 are drafts | | |
-| 9 Look, sound, interface, options | Done for this floor | | screenshots, both renderers |
+| 8 Later floors, endings | Floor 2 is in, early. Floors 3 to 10 are drafts, switched off | levels/ | |
+| 9 Look, sound, interface, options | Done for this floor; minimap and full map added in 0.7 | ui/ | screenshots, both renderers |
 
 ## Not verified
-- Frame rate on real graphics hardware. Stalls were measured with a software renderer.
-- Difficulty and feel for people, above all the Mage and how fast Marks grow. A physical controller: input was simulated.
+- Frame rate on real graphics hardware, above all the owner's ARM laptop; the plaza draws about 2 million triangles. Stalls were measured with a software renderer.
+- Difficulty and feel for people, above all the hidden class, balance after step-in/cancels, and how fast Marks grow. A physical controller: input was simulated.
 - Mouse-wheel, ultrawide and high-DPI layouts beyond 1280x720 and 640x360.
 - This exact .exe. Build 0.6 ran on the owner's Windows 11 ARM laptop through x86 translation. The 0.7 data pack was run on Linux; the ARM program itself has never been started here.
 
 ## Known issues
 - Lighting quality changes apply when the next area loads.
-- Cloth can clip through itself in extreme poses. A helm hides the Mage's hood.
+- Cloth can clip through itself in extreme poses. A helm hides the hidden class's hood.
 - One unexplained engine crash in about 200 automated headless runs of 0.1. It did not recur in 40 startup tests.
 
 ## Next
-Floors 1 and 2 until they are right: real frame rates and playtests, Nightmare fairness, ability play-tests, original character art, sound pass. Then the tutorial, then the drafted floors.
+Read the owner's speedtest.txt and notes, then finish Stage 1 (camera, hit audit). Floors 1 and 2 until they are right: real frame rates and playtests, Nightmare fairness, ability play-tests, original character art, sound pass. Then the tutorial, then the drafted floors.
