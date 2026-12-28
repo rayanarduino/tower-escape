@@ -10,7 +10,7 @@ const DEFS := {
 	"plaster_sage": ["plaster_white", .40, Color(.80, .86, .72), .8, .6], "plaster_sky": ["plaster_white", .40, Color(.78, .86, .92), .8, .6], "plaster_in": ["plaster_ochre", .40, Color(.80, .74, .66), .6, .4],
 	"ashlar": ["ashlar", .417, Color(1, 1, 1), 1.0, .5], "ashlar_big": ["ashlar", .16, Color(1.06, 1.03, .98), 1.2, .6], "rubble": ["rubble", .417, Color(1, 1, 1), 1.1, .5], "trim": ["slab", .333, Color(1.10, 1.07, 1.0), .5, .4],
 	"paving": ["paving", .333, Color(1, 1, 1), 1.0, .55], "slab": ["slab", .333, Color(.98, .96, .92), .9, .5], "roof_red": ["roof_tile", .5, Color(1, 1, 1), 1.2, .5], "roof_slate": ["roof_tile", .5, Color(.52, .70, .92), 1.2, .5], "roof_green": ["roof_tile", .5, Color(.52, .86, .74), 1.2, .5], "roof_plum": ["roof_tile", .5, Color(.74, .62, .92), 1.2, .5],
-	"timber": ["timber", .833, Color(1, 1, 1), 1.0, .3], "planks": ["planks", .625, Color(1, 1, 1), 1.0, .3], "door": ["door", .714, Color(1, 1, 1), 1.0, 0.0], "door_green": ["door", .714, Color(.42, .74, .52), 1.0, 0.0], "door_blue": ["door", .714, Color(.42, .62, .95), 1.0, 0.0],
+	"timber": ["timber", .833, Color(1, 1, 1), 1.0, .3], "planks": ["planks", .625, Color(1, 1, 1), 1.0, .3], "door": ["door", .714, Color(1, 1, 1), 1.0, 0.0], "door_green": ["door", .714, Color(.75, 1.35, .95), 1.0, 0.0], "door_blue": ["door", .714, Color(.62, 1.05, 1.75), 1.0, 0.0],
 	"iron": ["iron", 1.5, Color(.62, .62, .64), 1.0, 0.0], "brass": ["brass", 2.0, Color(1, 1, 1), 1.0, 0.0], "sack": ["sack", 5.0, Color(1, 1, 1), 1.0, 0.0],
 	"cloth_blue": ["cloth", 4.0, Color(.12, .24, .60), .8, 0.0], "cloth_red": ["cloth", 4.0, Color(.68, .13, .10), .8, 0.0], "cloth_cream": ["cloth", 4.0, Color(1.0, .95, .82), .8, 0.0], "cloth_gold": ["cloth", 4.0, Color(.95, .66, .16), .8, 0.0], "cloth_green": ["cloth", 4.0, Color(.18, .44, .28), .8, 0.0],
 }
@@ -27,7 +27,7 @@ static func mat(n: String) -> Material:
 			"lampglass": s.albedo_color = Color(.95, .90, .78, .55); s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.roughness = .1
 		out = s
 	elif n in ["leaves", "flowers", "leaves_dark"]:
-		var f := ShaderMaterial.new(); f.shader = preload("res://assets/slice/foliage.gdshader"); f.set_shader_parameter("diff", load("res://assets/slice/textures/%s_diff.png" % n.trim_suffix("_dark"))); f.set_shader_parameter("tint", Color(.72, .80, .70) if n == "leaves_dark" else Color(1, 1, 1)); f.set_shader_parameter("sway", .05 if n != "flowers" else .012); out = f
+		var f := ShaderMaterial.new(); f.shader = preload("res://assets/slice/foliage.gdshader"); f.set_shader_parameter("diff", load("res://assets/slice/textures/%s_diff.png" % n.trim_suffix("_dark"))); f.set_shader_parameter("tint", Color(1.0, 1.1, .95) if n == "leaves_dark" else Color(1.45, 1.5, 1.3)); f.set_shader_parameter("sway", .05 if n != "flowers" else .012); out = f
 	else:
 		var d: Array = DEFS[n]; var m := ShaderMaterial.new(); m.shader = preload("res://assets/slice/surface.gdshader")
 		if _grain == null: var nt := NoiseTexture2D.new(); nt.width = 512; nt.height = 512; nt.seamless = true; nt.generate_mipmaps = true; var fn := FastNoiseLite.new(); fn.frequency = .012; fn.fractal_octaves = 5; nt.noise = fn; _grain = nt
@@ -105,6 +105,7 @@ func done(far := 0.0, shadow := true) -> MeshInstance3D:
 # ================================================================ pieces. Each stands on the wall plane z = 0, facing +z
 ## A flat stretch of wall with rectangular holes, each [x0, y0, x1, y1]. Shade gathers under the eaves and at the foot.
 func wall(m: String, x0: float, y0: float, x1: float, y1: float, z: float, holes: Array, thick := .30, eave := true) -> void:
+	holes = holes.map(func(h: Array) -> Array: return [maxf(h[0], x0), maxf(h[1], y0), minf(h[2], x1), minf(h[3], y1)])
 	var xs := [x0, x1]; var ys := [y0, y1]
 	for h in holes: xs.append_array([h[0], h[2]]); ys.append_array([h[1], h[3]])
 	if eave: ys.append(maxf(y0 + .1, y1 - .55))

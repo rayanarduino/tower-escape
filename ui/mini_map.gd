@@ -23,6 +23,7 @@ func _walk() -> void:
 
 func _draw() -> void:
 	if not is_instance_valid(w) or w.player == null: return
+	if w is SliceStreet: return
 	if w.hub_mode: _town()
 	else: _tower()
 

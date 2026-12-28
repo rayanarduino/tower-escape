@@ -5,7 +5,7 @@ uniform sampler2D diff : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D nor : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D arm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
-uniform vec3 tint : source_color = vec3(1.0);
+uniform vec3 tint = vec3(1.0);
 uniform vec3 grime : source_color = vec3(0.23, 0.19, 0.14);
 uniform float scale = 0.4;          // repeats per metre
 uniform float bump = 1.0;

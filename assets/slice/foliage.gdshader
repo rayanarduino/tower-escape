@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
 uniform sampler2D diff : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform vec3 tint : source_color = vec3(1.0);
+uniform vec3 tint = vec3(1.0);
 uniform float sway = 0.05;
 varying vec3 wp;
 void vertex() {
