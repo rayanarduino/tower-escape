@@ -50,6 +50,8 @@ Run `godot --headless --import` once after cloning, and after adding a script, o
 | `actors/enemy.gd` | Enemy and boss AI |
 | `levels/floor1.gd`, `levels/tower_floor.gd` | Floor 1; the recipe-built later floors |
 | `levels/town.gd`, `city_parts.gd`, `town_mesh.gd` | The city, built in code |
+| `levels/street_plan.gd` | **Where every shop and house stands**; the town and the street kit both read it |
+| `levels/slice_street.tscn`, `street_kit.gd`, `kit_mesh.gd` | The realistic test street (title, Debug) and the kit it is built from; `tools/slice_shots.gd` photographs and times it |
 | `levels/city_fill.gd`, `fill_mesh.gd`, `critters.gd` | What fills the streets, by district; animals |
 | `ai/person.gd`, `ai/crowd.gd`, `ai/streets.gd` | Townsfolk and the street graph they walk |
 | `ui/` | Panels, HUD, `mini_map.gd`, title |
@@ -69,12 +71,13 @@ Run `godot --headless --import` once after cloning, and after adding a script, o
 
 ## Where things stand
 
-_Build 0.7.1, 27 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
+_Build 0.7.1, 28 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
 - Done: city with shops, castle, temple, market, walls and about 80 townsfolk with routines; Floors 1 and 2; six classes; status card, marks, titles, 44 achievements, relics.
 - 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, air attacks, step-in and cancels, body lean, interpolation on, exact collision, ledge catching, solid city edge, minimap and full map, filled districts, animals, boats, plus menu/save audit fixes.
 - Work on a branch and open a pull request; `main` is where builds are cut.
 - 0.7.1: outside review worked through (settings, old saves, navigation start, map shapes, delayed effects), fast test tier.
+- Realistic test street (branch `slice/street-kit`): 40 m of the south avenue from Poly Haven scans, three qualities, own scene; the game itself is unchanged. Next there: times on real graphics cards, then the kit on more of the city.
 - Next: owner's `speedtest.txt` and real frame rate on his ARM laptop (plaza is about 2M triangles; look there first); camera in boss fights and tight rooms; balance review after step-in/cancels.
 - Later: city stories and jobs (Stage 4), faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 plan (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 
