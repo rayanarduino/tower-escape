@@ -27,9 +27,9 @@ static func mat(n: String) -> Material:
 			"lampglass": s.albedo_color = Color(.95, .90, .78, .55); s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.roughness = .1
 		out = s
 	elif n in ["leaves", "flowers", "leaves_dark"]:
-		var f := ShaderMaterial.new(); f.shader = preload("res://assets/slice/foliage.gdshader"); f.set_shader_parameter("diff", load("res://assets/slice/textures/%s_diff.png" % n.trim_suffix("_dark"))); f.set_shader_parameter("tint", Color(1.0, 1.1, .95) if n == "leaves_dark" else Color(1.45, 1.5, 1.3)); f.set_shader_parameter("sway", .05 if n != "flowers" else .012); out = f
+		var f := ShaderMaterial.new(); f.shader = load("res://assets/slice/foliage.gdshader"); f.set_shader_parameter("diff", load("res://assets/slice/textures/%s_diff.png" % n.trim_suffix("_dark"))); f.set_shader_parameter("tint", Color(1.0, 1.1, .95) if n == "leaves_dark" else Color(1.45, 1.5, 1.3)); f.set_shader_parameter("sway", .05 if n != "flowers" else .012); out = f
 	else:
-		var d: Array = DEFS[n]; var m := ShaderMaterial.new(); m.shader = preload("res://assets/slice/surface.gdshader")
+		var d: Array = DEFS[n]; var m := ShaderMaterial.new(); m.shader = load("res://assets/slice/surface.gdshader")
 		if _grain == null: var nt := NoiseTexture2D.new(); nt.width = 512; nt.height = 512; nt.seamless = true; nt.generate_mipmaps = true; var fn := FastNoiseLite.new(); fn.frequency = .012; fn.fractal_octaves = 5; nt.noise = fn; _grain = nt
 		for q in [["diff", "diff"], ["nor", "nor_gl"], ["arm", "arm"]]: m.set_shader_parameter(q[0], load(TEX % [d[0], q[1]]))
 		m.set_shader_parameter("grain", _grain); m.set_shader_parameter("scale", d[1]); m.set_shader_parameter("tint", d[2]); m.set_shader_parameter("bump", d[3]); m.set_shader_parameter("blend", d[4]); m.set_shader_parameter("damp", 1.0 if n == "paving" else 0.0); out = m
@@ -231,3 +231,21 @@ func tree(p: Vector3, h: float, r: RandomNumberGenerator) -> void:
 		for k in (4 if g[4] == 0 else 3): var a := TAU * (k + r.randf() * .6) / (4 if g[4] == 0 else 3); var o := (d + Vector3(cos(a), r.randf_range(-.1, .5), sin(a)) * .95).normalized(); grow.append([pts[-1] if k else pts[-2], o, float(g[2]) * r.randf_range(.56, .74), float(g[3]) * .60, g[4] + 1])
 	for t in tips: bush("leaves", t, Vector3(.10, .075, .10) * h, 9, h * .125, r, 1.0)
 	var c := p + Vector3(0, h * .84, 0); bush("leaves_dark", c, Vector3(.24, .18, .24) * h, 34, h * .15, r, .5)
+## A market stall: trestle, baskets of fruit and a striped cover.
+func stall(p: Vector3, yaw: float, a: String, b: String, r: RandomNumberGenerator) -> void:
+	var o := xf; xf = xf * Transform3D(Basis(Vector3.UP, yaw), p); for x: float in [-1.35, 1.35]: for z: float in [-.55, .55]: box("timber", Vector3(x, 1.2 if z < 0 else 1.02, z), Vector3(.09, 2.4 if z < 0 else 2.04, .09), .012, 1)
+	box("planks", Vector3(0, .86, 0), Vector3(2.9, .05, 1.2), .008, 0); box("planks", Vector3(0, .70, .58), Vector3(2.9, .26, .035), .008, 0); box("planks", Vector3(0, .28, 0), Vector3(2.7, .04, 1.0), .008, 0); for z: float in [-.55, .55]: box("timber", Vector3(0, 2.36 if z < 0 else 2.0, z), Vector3(2.9, .08, .08), .01, 0)
+	awning(-1.5, 1.5, 2.46, -.62, a, b)
+	for i in 5: # shallow crates tipped toward the street
+		var c := Vector3(-1.13 + i * .565, .98, .10); var t := Basis(Vector3.RIGHT, .22); box("planks", c + Vector3(0, -.05, 0), Vector3(.52, .04, .82), .006, 0, t); for q in [[Vector3(0, .02, .40), Vector3(.52, .15, .03)], [Vector3(0, .02, -.40), Vector3(.52, .15, .03)], [Vector3(.25, .02, 0), Vector3(.03, .15, .82)], [Vector3(-.25, .02, 0), Vector3(.03, .15, .82)]]: box("planks", c + t * q[0], q[1], .006, 0 if q[1].x > .1 else 2, t)
+		var m: String = ["cloth_red", "leaves_fruit", "cloth_gold", "cloth_red", "roof_red"][i]; if m == "leaves_fruit": m = "cloth_green"
+		for k in 22: var s := r.randf_range(.050, .064); var u := c + t * Vector3(r.randf_range(-.19, .19), .035 + r.randf() * .05, r.randf_range(-.34, .34)); lathe(m, u, [[.004, -s], [s * .72, -s * .7], [s, 0.0], [s * .74, s * .72], [s * .2, s * .92], [.004, s * .80]], 9, Basis(Vector3(r.randfn(), 0, r.randfn()).normalized(), r.randf() * .8), false, r.randf_range(.7, 1.0))
+	xf = o
+## A two-wheeled hand cart, resting on its handles.
+func cart(p: Vector3, yaw: float, r: RandomNumberGenerator) -> void:
+	var o := xf; xf = xf * Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, .16), p + Vector3(0, .62, 0)); box("planks", Vector3(0, .06, 0), Vector3(1.15, .05, 1.9), .008, 2); for x: float in [-.56, .56]: box("planks", Vector3(x, .26, 0), Vector3(.04, .36, 1.9), .008, 2); box("timber", Vector3(x * .92, 0, .55), Vector3(.075, .085, 3.1), .012, 2); for z: float in [-.9, 0.0, .9]: box("timber", Vector3(x * 1.05, .24, z), Vector3(.05, .46, .06), .008, 1)
+	box("planks", Vector3(0, .26, -.94), Vector3(1.12, .36, .04), .008, 0); box("timber", Vector3(0, -.05, -.1), Vector3(1.5, .08, .08), .01, 0)
+	for x: float in [-.72, .72]:
+		var c := Vector3(x, -.05, -.1); var R := Basis(Vector3.BACK, PI / 2); lathe("timber", c, [[.47, -.035], [.54, -.035], [.54, .035], [.47, .035], [.47, -.035]], 28, R, true); lathe("iron", c, [[.542, -.036], [.550, -.03], [.550, .03], [.542, .036]], 28, R); lathe("timber", c, [[.02, -.10], [.075, -.09], [.09, 0.0], [.075, .09], [.02, .10]], 14, R, true); for k in 8: var a := TAU * k / 8; var d := Vector3(0, cos(a), sin(a)); box("timber", c + d * .28, Vector3(.045, .42, .055), .008, 1, Basis(Vector3.RIGHT, a))
+	for i in 5: sack(Vector3(r.randf_range(-.28, .28), .09, -.62 + i * .31), r, .92)
+	xf = o

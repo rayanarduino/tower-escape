@@ -9,7 +9,7 @@ const T := DIR + "textures/%s_%s.webp"
 static var _mats := {}; static var _parts := {}
 
 ## name: [texture set, repeats (triplanar) or 0 for the mesh's own page, tint, roughness, metal]
-const SETS := {"steel": [2.2, Color(.92, .93, .95)], "brass": [2.2, Color(.95, .82, .62)], "iron": [2.0, Color(.80, .78, .76)], "mail": [0.0, Color(.80, .81, .84)], "leather": [0.0, Color(1, 1, 1)], "leather_dark": [0.0, Color(1, 1, 1)], "cloth": [0.0, Color(1, 1, 1)], "sack": [0.0, Color(1, 1, 1)], "planks": [1.6, Color(.86, .78, .70)]}
+const SETS := {"steel": [2.2, Color(.92, .93, .95)], "brass": [2.2, Color(.95, .82, .62)], "iron": [2.0, Color(.80, .78, .76)], "mail": [0.0, Color(.80, .81, .84)], "leather": [0.0, Color(1, 1, 1)], "leather_dark": [0.0, Color(1, 1, 1)], "cloth": [0.0, Color(1, 1, 1)], "sack": [0.0, Color(1, 1, 1)], "planks": [1.6, Color(.86, .78, .70)], "timber": [1.6, Color(1, 1, 1)]}
 static func mat(n: String, tint := Color(1, 1, 1), world_ := false) -> StandardMaterial3D:
 	var key := "%s|%s|%s" % [n, tint.to_html(), world_]
 	if _mats.has(key): return _mats[key]
@@ -39,21 +39,28 @@ static func _load(who: String) -> Dictionary:
 		s.free(); _parts[who] = o
 	return _parts[who]
 
+static func _cape(k: String) -> ShaderMaterial:
+	if not _mats.has("cape|" + k):
+		var m := ShaderMaterial.new(); m.shader = load("res://assets/slice/cape.gdshader"); var c := Color(.82, .58, .20) if k == "cloth_trim" else Color(.075, .165, .46); c = c.srgb_to_linear(); m.set_shader_parameter("tint", Vector3(c.r, c.g, c.b)); for q in [["diff", "diff"], ["nor", "nor_gl"], ["arm", "arm"]]: m.set_shader_parameter(q[0], load(T % ["cloth", q[1]]))
+		_mats["cape|" + k] = m
+	return _mats["cape|" + k]
+
 ## Which bodies exist so far. Everything else keeps its present look.
 static func has(id: String) -> bool: return id in ["Knight", "weak", "goblin", "warrior", "archer", "bomber", "thief"]
 static func apply(r: Rig, id: String) -> void:
 	if not on or not has(id): return
 	var who := "knight" if id == "Knight" else "goblin"; var parts := _load(who); r.set_meta("real", who); var skin_t := Color(1, 1, 1); var cloth_t := Color(1, 1, 1)
 	if who == "goblin": # each kind keeps its own colouring, brought to life-like strength
-		var g: Color = Looks.PRESETS[id].skin; skin_t = Color(.62, .66, .45).lerp(g, .6); skin_t = Color(skin_t.r / .56, skin_t.g / .62, skin_t.b / .40); skin_t = Color(1, 1, 1).lerp(skin_t, .75); var c: Color = Looks.PRESETS[id].tunic; cloth_t = Color(1, 1, 1).lerp(c * 1.9, .55)
+		var g: Color = Looks.PRESETS[id].skin; skin_t = Color(.62, .66, .45).lerp(g, .6); skin_t = Color(skin_t.r / .56, skin_t.g / .62, skin_t.b / .40); skin_t = Color(.94, .90, .86).lerp(skin_t, .35); var c: Color = Looks.PRESETS[id].tunic; cloth_t = Color(.86, .84, .82).lerp(c * 1.25, .45)
 	for p in r.worn: p.visible = false
 	for b in r.skel.get_children(): if b is BoneAttachment3D: for c in b.get_children(): if c is MeshInstance3D and (c.mesh is CylinderMesh or c.mesh == Kit.mesh("gob_ears") or c.mesh == Kit.mesh("gob_face")): c.visible = false
 	r.drapes.clear(); r._mats.clear()
 	for n: String in parts:
 		var m := MeshInstance3D.new(); m.name = "Real" + n; m.mesh = parts[n][0]
 		if n == "Cape": # hangs from its own point, like every cape in the game
-			var at := Vector3(0, 1.478, -.128); var pv := Node3D.new(); r.attach("UpperChest", pv); pv.transform = r.skel.get_bone_global_rest(r.skel.find_bone("UpperChest")).affine_inverse() * Transform3D(Basis(), at); m.position = -at; pv.add_child(m); r.drapes.append([pv, false, 1.02])
-		else: m.skin = parts[n][1]; r.skel.add_child(m); m.skeleton = NodePath("..")
+			var at := Vector3(0, 1.478, -.128); var pv := Node3D.new(); r.attach("UpperChest", pv); pv.transform = r.skel.get_bone_global_rest(r.skel.find_bone("UpperChest")).affine_inverse() * Transform3D(Basis(), at); m.position = -at; pv.add_child(m); r.drapes.append([pv, false, 1.02]); r.set_meta("cape", m); for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, _cape(m.mesh.surface_get_material(i).resource_name))
+			continue
+		m.skin = parts[n][1]; m.lod_bias = 24.0 if n == "Head" else (4.0 if n == "Hair" else 1.0); r.skel.add_child(m); m.skeleton = NodePath("..")
 		for i in m.mesh.get_surface_count():
 			var k: String = m.mesh.surface_get_material(i).resource_name; var q: StandardMaterial3D
 			match k:
@@ -74,11 +81,20 @@ static func tidy(r: Rig) -> void:
 	for p in r.worn: p.visible = false
 ## Weapons and shields: the same shapes in the same grip, in real metal, wood and hide.
 const STUFF := {"steel": ["steel", Color(1, 1, 1)], "silver": ["steel", Color(1.05, 1.05, 1.08)], "dark_steel": ["steel", Color(.45, .45, .48)], "iron": ["iron", Color(1, 1, 1)], "rust_steel": ["iron", Color(1.1, .95, .85)], "gold": ["brass", Color(1, 1, 1)], "trim": ["brass", Color(1, 1, 1)], "wood": ["planks", Color(1, 1, 1)], "leather_brown": ["leather", Color(1, 1, 1)], "leather_red": ["leather", Color(1.2, .6, .5)], "leather_dark": ["leather_dark", Color(1, 1, 1)], "cloth_blue": ["cloth", Color(.075, .165, .46)], "cloth_red": ["cloth", Color(.5, .08, .06)], "rope": ["sack", Color(.7, .6, .45)], "sack": ["sack", Color(1, 1, 1)]}
+static func _load_gear(k: String) -> Mesh:
+	if not _parts.has("gear"): var s: Node = load(DIR + "gear/gear.glb").instantiate(); var o := {}; for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): o[String(m.name).trim_prefix("mesh_")] = m.mesh; _parts["gear"] = o
+	return _parts["gear"][k]
 static func arm(r: Rig) -> void:
 	for h in [r.weapon_node, r.shield_node]:
 		if h == null: continue
 		for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
-			if m.mesh == null: continue
+			if m.mesh == null or m.has_meta("real"): continue
+			var new_ := false
+			for k: String in ["w_sword", "w_shield", "w_cleaver", "w_club"]: if m.mesh == Kit.mesh(k): m.mesh = _load_gear(k); new_ = true
+			if new_:
+				m.set_meta("real", true)
+				for i in m.mesh.get_surface_count(): var k: String = m.mesh.surface_get_material(i).resource_name; m.set_surface_override_material(i, mat(k, {"cloth": Color(.075, .165, .46), "sack": Color(.8, .7, .55)}.get(k, Color(1, 1, 1))))
+				continue
 			for i in m.mesh.get_surface_count():
 				var o: Material = m.get_active_material(i); var k := o.resource_name if o else ""
 				if STUFF.has(k): m.set_surface_override_material(i, mat(STUFF[k][0], STUFF[k][1], true))

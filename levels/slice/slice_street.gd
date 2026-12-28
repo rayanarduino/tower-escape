@@ -43,7 +43,7 @@ func _environment() -> void:
 ## Three qualities. FSR 2 and TAA both smooth over time, so only one of them is ever on.
 func look(q: int) -> void:
 	preset = q; var e := env.environment; var sm: PanoramaSkyMaterial
-	if e.sky == null: sm = PanoramaSkyMaterial.new(); sm.panorama = preload("res://assets/slice/sky_day.webp"); sm.energy_multiplier = 1.0; e.sky = Sky.new(); e.sky.sky_material = sm; e.sky.radiance_size = Sky.RADIANCE_SIZE_256; e.sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	if e.sky == null: sm = PanoramaSkyMaterial.new(); sm.panorama = load("res://assets/slice/sky_day.webp"); sm.energy_multiplier = 1.0; e.sky = Sky.new(); e.sky.sky_material = sm; e.sky.radiance_size = Sky.RADIANCE_SIZE_256; e.sky.process_mode = Sky.PROCESS_MODE_QUALITY
 	e.background_mode = Environment.BG_SKY; e.background_energy_multiplier = 2.0; e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; e.ambient_light_sky_contribution = 1.0; e.ambient_light_energy = 1.0; e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX; e.tonemap_exposure = .92; e.adjustment_enabled = true; e.adjustment_saturation = 1.14; e.adjustment_contrast = 1.06
 	e.ssao_enabled = true; e.ssao_radius = 1.6; e.ssao_intensity = 2.2; e.ssao_power = 1.6; e.ssao_light_affect = .08; e.ssil_enabled = q == 2; e.ssil_intensity = .8
@@ -146,6 +146,7 @@ func _things() -> void:
 	for q in [[-7.9, 98.9], [-7.55, 99.4], [-7.95, 99.6], [7.7, 73.0], [7.95, 73.6]]: k.sack(Vector3(q[0], 0, q[1]), r, 1.05)
 	for q in [[-7.5, 72.4, 0], [-7.6, 91.8, 1], [7.6, 86.2, 1], [7.5, 97.4, 0], [-7.6, 96.2, 1], [7.6, 109.2, 1]]: k.planter(Vector3(q[0], 0, q[1]), r, q[2] == 0); kit.col_box(Vector3(q[0], .5, q[1]), Vector3(.8, 1.0, .8))
 	_put(k)
+	k = SliceKit.new(); k.stall(Vector3(6.6, 0, 99.6), -PI / 2, "cloth_red", "cloth_cream", r); kit.col_box(Vector3(6.6, 1, 99.6), Vector3(1.3, 2, 3.0)); k.cart(Vector3(-6.2, 0, 84.6), .35, r); kit.col_box(Vector3(-6.2, .6, 84.6), Vector3(1.6, 1.2, 2.4), Vector3(0, .35, 0)); _put(k)
 	for z: float in [77.8, 90.3, 102.8]: for x: float in [-6.6, 6.6]: k = SliceKit.new(); k.lamp(Vector3(x, 0, z)); _put(k, 90); kit.col_box(Vector3(x, 1.5, z), Vector3(.36, 3, .36))
 	# bunting across the street, as in the town
 	k = SliceKit.new(); var cols := ["cloth_blue", "cloth_cream", "cloth_red", "cloth_gold"]

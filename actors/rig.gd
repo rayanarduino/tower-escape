@@ -326,6 +326,7 @@ func advance(dt: float) -> void:
 	if not drapes.is_empty() or orbit: _hang(dt)
 	if two_hand != "" and weapon_node: _two_hands(dt)
 	if is_bow and weapon_node: _hold_bow(dt)
+	if has_meta("real"): RealMotion.step(self, dt)
 	if _flash > 0:
 		_flash = maxf(0, _flash - dt * 5.0)
 		for m in _mats: m.emission_energy_multiplier = _flash * .35

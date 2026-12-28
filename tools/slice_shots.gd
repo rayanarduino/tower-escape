@@ -14,7 +14,7 @@ func run():
 			var e = s.spawn("goblin", Vector3(.6, 0, 97.2) if v == "fight" else Vector3(1.0, 0, 100), .3 if v != "fight" else 0.0, "shot"); if v != "fight": e.ai = 0; e.set_physics_process(false)
 		if v == "fight": p.frozen = false; p.global_position = Vector3(.2, 0, 99.0); p.facing = PI
 		p.reset_physics_interpolation(); await create_timer(1.2).timeout
-		if v == "fight": p.rig.strike("light0", [.30, .16, .5]) if p.rig.swings else null; await create_timer(.34).timeout
+		if v == "fight": p.rig.strike("SlashH_R2L", [.30, .16, .5]) if p.rig.swings else null; await create_timer(.34).timeout
 		if VIEWS.has(v): c.fov = VIEWS[v][2]; c.global_position = VIEWS[v][0]; c.look_at(VIEWS[v][1])
 		else:
 			var h: Vector3 = p.global_position + Vector3(0, 1.15, 0); match v:
