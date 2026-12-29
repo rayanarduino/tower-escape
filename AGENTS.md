@@ -88,6 +88,7 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 - **Delayed work:** use a tween made by the node it acts on (`create_tween()`), not a tree timer with a lambda. A tree timer outlives the place and fires on freed objects.
 - **Settings and saves:** a new setting needs a default and a `RANGE` entry in `core/settings.gd`; a new save key only needs its default, old saves are filled in at any depth. Runs started from `tests/` or `tools/` use throwaway settings.
 - Scripts run with `-s` cannot name autoloads; use `root.get_node("Game")`.
+- Windows draws with Direct3D 12 on purpose: Vulkan flashed black materials on the owner's Adreno laptop.
 - The town is welded into large meshes after building. Give a node the `keep` meta if it must stay separate.
 
 ## Where things stand

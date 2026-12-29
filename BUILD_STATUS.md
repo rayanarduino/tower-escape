@@ -29,6 +29,10 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - Each Warden has its own entrance. Whoever finishes without being hit gets a quiet ending, and a mark on the Wall of Names.
 - No combat number was changed.
 
+**Drawing**
+- Windows now uses Direct3D 12. With Vulkan on the Adreno X1-85, ground, roofs and swords sometimes went black for a moment, in 0.7.1 too: 7 of 12 fourteen-second runs. Direct3D 12: 0 of 9, at about the same speed. The cause inside Vulkan was not found.
+- Townsfolk cast shadows only from the parts that shape them. Laptop, medium, 1280x720, ms a frame, Vulkan, 0.7.1 then now: avenue 23.5 / 24.5, plaza 16.7 / 17.7, market 14.4 / 15.3, mill 9.8 / 11.8; the avenue in the evening 22.
+
 Tests: `tools/errand_test.tscn` walks every errand and pastime, `tools/floor1_test.tscn` runs the chase and the ending, and `tests/fast.gd` checks all the words and rules. Notices, greetings and small talk were drafted by the Nemotron worker, then chosen and edited.
 
 ## New in 0.7.1
