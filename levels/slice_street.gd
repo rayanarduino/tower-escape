@@ -49,16 +49,16 @@ func _light() -> void:
 	if ResourceLoader.exists(HDRI): var pm := PanoramaSkyMaterial.new(); pm.panorama = load(HDRI); sk.sky_material = pm; turn = SUN_YAW - SKY_SUN.x; high = SKY_SUN.y
 	else: var ps := ProceduralSkyMaterial.new(); ps.sky_top_color = Color(.22, .45, .80); ps.sky_horizon_color = Color(.70, .82, .93); ps.ground_horizon_color = Color(.70, .78, .84); ps.ground_bottom_color = Color(.42, .42, .40); ps.sun_angle_max = 6; sk.sky_material = ps
 	env.background_mode = Environment.BG_SKY; env.sky = sk; env.sky_rotation = Vector3(0, deg_to_rad(turn), 0); env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = .94; env.tonemap_agx_contrast = 1.32; env.adjustment_enabled = true; env.adjustment_saturation = 1.10; env.background_energy_multiplier = 1.75
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = .80; env.tonemap_agx_contrast = 1.60; env.adjustment_enabled = true; env.adjustment_saturation = 1.20; env.background_energy_multiplier = 1.25
 	env.glow_enabled = true; env.glow_intensity = .28; env.glow_bloom = .01; env.glow_hdr_threshold = 1.6
 	# depth haze costs nothing and is always on; the volumetric kind is added by the better presets
 	env.fog_enabled = true; env.fog_light_color = Color(.70, .82, .95); env.fog_density = .0002; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = .2; env.fog_sun_scatter = .08
 	env.sdfgi_cascades = 4; env.sdfgi_min_cell_size = .2; env.sdfgi_use_occlusion = true; env.sdfgi_bounce_feedback = .45; env.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
-	env.ssao_radius = 1.1; env.ssao_intensity = 2.2; env.ssao_ao_channel_affect = .6; env.ssil_radius = 4.0; env.ssil_intensity = .9
+	env.ssao_radius = 1.1; env.ssao_intensity = 3.0; env.ssao_ao_channel_affect = .6; env.ssil_radius = 4.0; env.ssil_intensity = .9
 	env.ssr_fade_in = .15; env.ssr_fade_out = 2.0; env.ssr_depth_tolerance = .3
-	env.volumetric_fog_density = .0011; env.volumetric_fog_albedo = Color(.96, .98, 1); env.volumetric_fog_anisotropy = .55; env.volumetric_fog_length = 90; env.volumetric_fog_ambient_inject = .15; env.volumetric_fog_sky_affect = 0.0
+	env.volumetric_fog_density = .0002; env.volumetric_fog_albedo = Color(.96, .98, 1); env.volumetric_fog_anisotropy = .55; env.volumetric_fog_length = 90; env.volumetric_fog_ambient_inject = .15; env.volumetric_fog_sky_affect = 0.0
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
-	sun = DirectionalLight3D.new(); sun.light_color = Color(1, .945, .86); sun.light_energy = 2.4; sun.light_angular_distance = .53; sun.shadow_enabled = true; sun.shadow_bias = .04; sun.shadow_normal_bias = 1.6; sun.shadow_blur = 1.0; sun.directional_shadow_blend_splits = true
+	sun = DirectionalLight3D.new(); sun.light_color = Color(1, .945, .86); sun.light_energy = 3.2; sun.light_angular_distance = .53; sun.shadow_enabled = true; sun.shadow_bias = .04; sun.shadow_normal_bias = 1.6; sun.shadow_blur = 1.0; sun.directional_shadow_blend_splits = true
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY if ResourceLoader.exists(HDRI) else DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY; sun.rotation_degrees = Vector3(-high, SUN_YAW, 0); add_child(sun)
 
 func set_preset(n: String) -> void:
@@ -69,7 +69,7 @@ func set_preset(n: String) -> void:
 	RS.directional_shadow_atlas_set_size(q.shadow, false); RS.directional_soft_shadow_filter_set_quality(q.soft); sun.directional_shadow_mode = q.splits; sun.directional_shadow_max_distance = q.far
 	env.sdfgi_enabled = q.sdfgi; env.ssao_enabled = true; env.ssil_enabled = q.ssil >= 0; env.ssr_enabled = q.ssr > 0; env.volumetric_fog_enabled = q.fog > 0
 	# without bounced light the shade needs a little more sky, or it goes grim
-	env.ambient_light_energy = 1.25 if q.sdfgi else .8; env.sdfgi_energy = 1.25
+	env.ambient_light_energy = .60 if q.sdfgi else .50; env.sdfgi_energy = .80
 	RS.environment_set_ssao_quality(q.ssao, preset != "high", .5, 2, 50, 200)
 	if q.sdfgi: RS.gi_set_use_half_resolution(q.half_gi); RS.environment_set_sdfgi_ray_count(q.rays)
 	if q.ssil >= 0: RS.environment_set_ssil_quality(q.ssil, preset != "high", .5, 4, 40, 150)
