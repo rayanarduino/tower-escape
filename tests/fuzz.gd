@@ -90,5 +90,7 @@ func _check(d: float) -> void:
 		panel_t += d
 		if panel_t > 12: fail("stuck loading")
 	else: panel_t = 0
-	if p.dead and not open_ and not m._busy: set_meta("dead", float(get_meta("dead", 0.0)) + d); if float(get_meta("dead")) > 6: fail("dead with no way on")
+	if p.dead and not open_ and not m._busy:
+		set_meta("dead", float(get_meta("dead", 0.0)) + d)
+		if float(get_meta("dead")) > 6: fail("dead with no way on")
 	else: set_meta("dead", 0.0)
