@@ -156,7 +156,7 @@ Floor 1 is the demo, the first impression and the pattern for every floor after 
 4. **Gear that changes play.** Around 60 weapons and 80 armour pieces across the game, all visible on the body. Rare pieces carry one rule, not a bigger number: "Your third arrow returns." "Blocks heat the shield."
 5. **Smithing.** Improve with materials from Wardens. Every upgrade is a choice between two. No random rolls.
 6. **Class trials.** At Floors 10, 30 and 60 each class faces its own trial and gains a new part of its outfit, a new passive and a new way to use its weapon.
-7. **More hidden classes.** The Mage was the first. Add three, each found by behaving in a way no guide would suggest. Never mention that they exist.
+7. **Anything not listed here** is in the owner's own notes.
 8. **Economy.** Simulate a full climb. The player should always be able to afford something and never everything.
 9. **Respec** stays free. Experiments should cost nothing.
 
