@@ -114,7 +114,7 @@ func play() -> void:
 func board() -> void:
 	var seen := {}; for d in 30: var up := Notices.up_on(d); ok(up.size() == 6 and up.all(func(t: Array) -> bool: return not t.is_empty()), "six notices on day %d" % d); for t in up: seen[t[-1][1]] = 1
 	for t in Notices.THREADS: ok(seen.has(t[-1][1]), "the end of '%s' is reached" % t[0][0])
-	ok(Notices.about({"name": "A"}).is_empty() and Notices.about({"name": "A", "highest": 1, "story": {"play": {"race": 150.0}}}).size() == 2, "the board knows about you")
+	ok(Notices.about({"name": "A"}).is_empty() and Notices.about({"name": "A", "highest": 1, "story": {"play": {"race": 150.0}}}).size() == 2, "the board knows about you"); ok(Notices.about({"name": "A", "story": {"keys": "left"}}).size() == 1, "and about the keys")
 func plays() -> void:
 	ok(Mummers.bill({}) == ["door"] and Mummers.bill({"deaths": 2}) == ["fall"] and Mummers.bill({"highest": 2, "deaths": 1}) == ["higher", "warden", "fall"], "the bill follows your climbs"); ok(Mummers.next({"highest": 1, "story": {"play": {"shows": ["warden"]}}}) == "warden" and Mummers.next({"highest": 1, "deaths": 1, "story": {"play": {"shows": ["warden"]}}}) == "fall", "a play you have not seen comes first")
 	for k in Mummers.PLAYS: for b in Mummers.PLAYS[k].beats: ok(b.size() == 3 and b[0] in [0, 1, 2, 3] and not "{" in Mummers.words(b[1], {"name": "Ash", "cls": "Knight", "deaths": 3}), "a line of '%s' can be said" % k)

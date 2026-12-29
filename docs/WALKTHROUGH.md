@@ -9,7 +9,7 @@
 
 **Enemies with a trick.** Powder Goblin: hit the pot before its fuse ends and it flies back. Hornblower: any wound stops the horn, so reach it first. Cutpurse: it takes your gold and runs; catch it and you get more back. The Old Blade: when its sword is raised and shining, wait. Cellar Cooper: it rolls casks, and they hurt its friends too.
 
-**Floor 2.** The Cold Store is asleep: walk, do not run or swing, and you can pass. On the Cask Run one lane is always clear and the order repeats. In the Winch Room, clear the room and pull both chains.
+**Floor 2.** The Cold Store is asleep: walk, do not run or swing, and you can pass. A musical box on a stool there can be wound; while it plays, nobody hears you. In the Cooperage you can fight, or pull the cord behind the first pillar on the right and wait. On the Cask Run one lane is always clear and the order repeats. In the Winch Room, clear the room and pull both chains.
 
 A broken blade over an enemy means that attack cannot be parried. Block it or leave.
 
@@ -24,3 +24,4 @@ A broken blade over an enemy means that attack cannot be parried. Block it or le
 - A Watchman or Goblin left alone and badly hurt on Easy or Normal may kneel. Wait five seconds without striking and it leaves.
 - Some climbs have a swordsman standing in the Three Seals room. He will not start it.
 - Finishing without taking any damage earns a second title.
+- Floor 2: take the musical box, and the Keeper of Keys stops to listen to it for three seconds at half health. Taking it wakes one sleeper. After the Keeper falls, you can leave its keys by the cages. The cages are then empty on later climbs, and nobody comes to help it.

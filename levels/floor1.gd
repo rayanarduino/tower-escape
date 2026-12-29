@@ -654,6 +654,7 @@ const ENTER := {
 	"warden_easy": {"eye": [Vector3(1.7, 1.3, -2.0), Vector3(-.35, 0, -.12)], "beats": [[.35, "cloth", 2.0, .8, "", ""], [1.0, "boss_roar", 2.0, 1.22, "Heavy1", ""]]},
 	"warden_iron": {"eye": [Vector3(-2.2, .7, -1.2), Vector3(.35, .12, 0)], "beats": [[.5, "clang", 2.0, .7, "ShieldBash", "spark"], [1.05, "clang", 3.0, .62, "ShieldBash", "spark"], [1.6, "clang", 4.0, .55, "ShieldBash", "spark"], [2.1, "boss_roar", 2.0, .92, "", ""]]},
 	"warden_ash": {"eye": [Vector3(2.5, 1.9, -3.4), Vector3(-1.1, -.12, .22)], "beats": [[.5, "bow_draw", 4.0, .8, "BowAiming", ""], [1.7, "bow_shoot", 3.0, .9, "BowShoot", ""], [1.95, "arrow_stone", 5.0, 1.0, "", ""], [2.5, "boss_roar", -5.0, 1.45, "", ""]]},
+	"warden_keys": {"eye": [Vector3(1.5, 1.0, -2.6), Vector3(-.2, .1, -.1)], "beats": [[.3, "coin", 3.0, .7, "", ""], [.7, "coin", 3.0, .62, "", ""], [1.1, "coin", 4.0, .55, "", ""], [1.6, "click_plate", 4.0, .6, "ShieldBash", "spark"], [2.2, "boss_roar", 1.0, .84, "", ""]]},
 	"warden_shaman": {"eye": [Vector3(-.5, 2.4, -.2), Vector3(.12, -.35, -.75)], "beats": [[.3, "bell_far", 0.0, .8, "", ""], [1.2, "cast", 3.0, .6, "HeavyRelease", "ember"], [2.2, "boss_roar", -4.0, .72, "", ""]]}}
 func _boss_flow(dt: float) -> void:
 	match _boss_state:
