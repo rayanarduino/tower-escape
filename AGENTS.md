@@ -1,6 +1,6 @@
 # Tower Escape: guide for agents
 
-Single-player 3D third-person fantasy action RPG for Windows. Godot 4.6.2, typed GDScript, Forward+. A walled city, Aldermere, surrounds a Tower of 100 floors; whoever conquers it is granted one wish. Two floors exist. It will be published only when all 100 are done.
+Single-player 3D third-person fantasy action RPG for Windows. Godot 4.6.2, typed GDScript, Forward+. A walled city, Aldermere, surrounds a Tower of 100 floors; whoever conquers it is granted one wish. Ten floors exist, and two smaller cities outside. It will be published only when all 100 are done.
 
 **What to work on:** `docs/PLAN.md` sets the order and who does what. Claim a job there or in an issue before starting.
 
@@ -66,6 +66,8 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 | `actors/swings.gd` | **Every player weapon swing, authored as keyframed paths** |
 | `actors/enemy.gd` | Enemy and boss AI |
 | `levels/floor1.gd`, `levels/tower_floor.gd`, `levels/cellars.gd` | Floor 1; the recipe-built later floors; what only Floor 2 has. Briefs in `docs/floors/` |
+| `levels/high_floor.gd` and one file per floor (`long_stair`, `kitchens`, `bell_loft`, `unlit`, `candle_chapel`, `barracks`, `quiet_ward`, `castellan`) | Floors 3 to 10: what they share, then each one's idea |
+| `levels/far_city.gd`, `tidewick.gd`, `highcairn.gd`, `core/roads.gd`, `core/far_folk.gd`, `ai/villager.gd` | The cities outside: shared base, each city, the roads, what people say |
 | `levels/town.gd`, `city_parts.gd`, `town_mesh.gd` | The city, built in code |
 | `levels/street_plan.gd` | **Where every shop and house stands**; the town and the street kit both read it |
 | `levels/slice_street.tscn`, `levels/slice/` | The realistic street: `slice_main.gd` the shell and menu, `slice_street.gd` player and goblins, `street_scene.gd` light, qualities and surroundings, `stall_kit.gd` |
@@ -96,13 +98,14 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 
 _Build 0.7.1 and the living city, 29 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
-- Done: Floors 1 and 2; six classes; authored swings; status card, marks, titles, relics.
+- Done: Floors 1 to 10 (3 to 10 are new and nobody has played them); Tidewick and Highcairn, by road after 3 and 6 floors; six classes; authored swings; status card, marks, titles, relics.
 - City (branch `city/alive`): hours and weather, 30 named people, 18 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Floor 2 (branch `floor2/cellars`): `docs/floors/02.md`, `tools/floor2_test.tscn`. Check the others with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
 - Work on a branch and open a pull request; `main` is where builds are cut.
 - Realistic test street (own scene, the game itself is unchanged): tag `street-look-1` is the look the owner approved; keep it. Pull request 14 makes it faster and smoother.
 - Next: the owner plays the city and Floor 1; then the approved look on the avenue and plaza of the real game.
 - Also open: frame rate on the owner's ARM laptop (plaza is about 2M triangles; look there first); camera in tight rooms; balance review after step-in/cancels.
-- Later: faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
+- Difficulty of Floors 3 to 10 lives in `core/floors.gd` (packs, `hp_mult`, `dmg_mult`, `warden_mult`). Measure with `tests/playthrough` (FLOOR=n) before and after. Tag `before-floors-3-10` is the version before them.
+- Later: faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 11 to 100 (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 
 ## Reviewing or optimising
 
