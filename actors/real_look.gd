@@ -60,7 +60,10 @@ static func apply(r: Rig, id: String) -> void:
 		if n == "Cape": # hangs from its own point, like every cape in the game
 			var at := Vector3(0, 1.478, -.128); var pv := Node3D.new(); r.attach("UpperChest", pv); pv.transform = r.skel.get_bone_global_rest(r.skel.find_bone("UpperChest")).affine_inverse() * Transform3D(Basis(), at); m.position = -at; pv.add_child(m); r.drapes.append([pv, false, 1.02]); r.set_meta("cape", m); for i in m.mesh.get_surface_count(): m.set_surface_override_material(i, _cape(m.mesh.surface_get_material(i).resource_name))
 			continue
-		m.skin = parts[n][1]; m.lod_bias = 24.0 if n == "Head" else (4.0 if n == "Hair" else 1.0); r.skel.add_child(m); m.skeleton = NodePath("..")
+		m.skin = parts[n][1]; m.lod_bias = 6.0 if n == "Head" else (2.0 if n == "Hair" else 1.0); if n in ["Hair", "Eyes"]: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		r.skel.add_child(m); m.skeleton = NodePath("..")
+		if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: # a light copy casts the shadow: every rivet drawn again for each shadow cost more than the whole street
+			var sh := MeshInstance3D.new(); sh.name = "RealShade" + n; sh.mesh = m.mesh; sh.skin = m.skin; sh.lod_bias = .12; sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; r.skel.add_child(sh); sh.skeleton = NodePath(".."); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in m.mesh.get_surface_count():
 			var k: String = m.mesh.surface_get_material(i).resource_name; var q: StandardMaterial3D
 			match k:

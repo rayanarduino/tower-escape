@@ -12,6 +12,7 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - Laptop leaves out SDFGI, SSIL, SSR and volumetric fog and starts FSR 2 from 59%; medium and high start from 67%. FSR 2 smooths over time itself, so plain TAA stays off.
 - Left behind from pull request 3: its hand-made building materials, sky and building set.
 - On the owner's laptop (Adreno X1-85, 1280x720), the street alone, before the characters: high about 50 ms a frame, medium 29 to 36. Laptop quality not measured. The combined street has not been timed on a graphics card.
+- Made lighter, looking the same (medium, street view, with the Knight and three goblins): 3.02 to 1.39 million triangles, 1,477 to about 1,170 draws. Houses have a plainer version for down the street, and cast their shadow from one bare shape; people cast theirs from a light copy; lamps and planters are drawn by distance; the Tower is one piece. Time on the laptop not measured yet.
 - Not done: motion capture, women, other classes, townsfolk, street sounds of its own.
 
 ## New in 0.7.1

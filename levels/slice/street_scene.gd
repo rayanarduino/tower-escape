@@ -15,9 +15,9 @@ const VIEWS := [["street", Vector3(1.7, 1.7, 109.5), Vector3(-1.2, 3.4, 80)], ["
 const PRESETS := ["laptop", "medium", "high"]
 ## Each quality level in one place. `scale` is what FSR 2 starts from: .59 balanced, .67 quality.
 const LOOK := {
-	"laptop": {"scale": .59, "shadow": 2048, "soft": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "far": 60.0, "sdfgi": false, "ssao": RenderingServer.ENV_SSAO_QUALITY_LOW, "ssil": -1, "ssr": 0, "fog": 0, "decals": 30.0, "detail": 45.0},
-	"medium": {"scale": .67, "shadow": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "far": 90.0, "sdfgi": true, "half_gi": true, "rays": RenderingServer.ENV_SDFGI_RAY_COUNT_8, "ssao": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "ssil": RenderingServer.ENV_SSIL_QUALITY_LOW, "ssr": 32, "fog": 64, "decals": 60.0, "detail": 80.0},
-	"high": {"scale": .67, "shadow": 8192, "soft": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "far": 130.0, "sdfgi": true, "half_gi": false, "rays": RenderingServer.ENV_SDFGI_RAY_COUNT_32, "ssao": RenderingServer.ENV_SSAO_QUALITY_HIGH, "ssil": RenderingServer.ENV_SSIL_QUALITY_HIGH, "ssr": 96, "fog": 96, "decals": 120.0, "detail": 200.0}}
+	"laptop": {"scale": .59, "shadow": 2048, "soft": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "far": 60.0, "sdfgi": false, "ssao": RenderingServer.ENV_SSAO_QUALITY_LOW, "ssil": -1, "ssr": 0, "fog": 0, "decals": 25.0, "lod": 22.0, "detail": 45.0},
+	"medium": {"scale": .67, "shadow": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "far": 90.0, "sdfgi": true, "half_gi": true, "rays": RenderingServer.ENV_SDFGI_RAY_COUNT_8, "ssao": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "ssil": RenderingServer.ENV_SSIL_QUALITY_LOW, "ssr": 32, "fog": 64, "decals": 45.0, "lod": 30.0, "detail": 80.0},
+	"high": {"scale": .67, "shadow": 8192, "soft": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "far": 130.0, "sdfgi": true, "half_gi": false, "rays": RenderingServer.ENV_SDFGI_RAY_COUNT_32, "ssao": RenderingServer.ENV_SSAO_QUALITY_HIGH, "ssil": RenderingServer.ENV_SSIL_QUALITY_HIGH, "ssr": 96, "fog": 96, "decals": 120.0, "lod": 45.0, "detail": 200.0}}
 
 var use_kit := true                    ## off: plain blocks with the same footprints and heights
 var preset := "medium"
@@ -67,6 +67,8 @@ func set_preset(n: String) -> void:
 	if q.fog > 0: RS.environment_set_volumetric_fog_volume_size(q.fog, 64)
 	for d in get_tree().get_nodes_in_group("slice_decal"): d.distance_fade_begin = q.decals * .7; d.distance_fade_length = q.decals * .3
 	for d in get_tree().get_nodes_in_group("slice_detail"): d.visibility_range_end = q.detail
+	for d in get_tree().get_nodes_in_group("slice_near"): d.visibility_range_end = q.lod
+	for d in get_tree().get_nodes_in_group("slice_far"): d.visibility_range_begin = q.lod
 
 ## Hands the window back as the game's own options want it.
 func _exit_tree() -> void:
@@ -99,13 +101,18 @@ func _ground() -> void:
 	var g := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(900, 900); g.mesh = pm; g.position.y = -.06; g.material_override = _plain(Color(.45, .43, .38))
 	if use_kit and ResourceLoader.exists(StreetKit.TEX + "cobble_diff.jpg"): var gm := _plain(Color(.80, .77, .72)); gm.albedo_texture = load(StreetKit.TEX + "cobble_diff.jpg"); gm.normal_enabled = true; gm.normal_texture = load(StreetKit.TEX + "cobble_nor.jpg"); gm.uv1_scale = Vector3(450, 450, 1); g.material_override = gm
 	add_child(g); _backdrop()
-	var y := 0.0; var r := Town.TOWER_R; var stone := StreetKit.far_stone(Color(.80, .77, .72)); var gold := _plain(Color(.80, .66, .36)); var pane := _plain(Color(.30, .42, .54)); pane.roughness = .15
+	var y := 0.0; var r := Town.TOWER_R; var stone := StreetKit.far_stone(Color(.80, .77, .72)); var gold := _plain(Color(.80, .66, .36)); var pane := _plain(Color(.30, .42, .54)); pane.roughness = .15; var tower := {}      # one mesh with a surface for each material
+	var add := func(mat: Material, m: Mesh, at: Transform3D) -> void:
+		if not tower.has(mat): tower[mat] = SurfaceTool.new(); tower[mat].begin(Mesh.PRIMITIVE_TRIANGLES)
+		tower[mat].append_from(m, 0, at)
 	for i in 12:
 		var h := 30.0 if i > 0 else 24.0; var r1 := r * .955; var c := CylinderMesh.new(); c.bottom_radius = r; c.top_radius = r1; c.height = h; c.radial_segments = 48
-		for k in [[c, stone, y + h / 2], [_ring(r1 + 1.1, 1.0), stone, y + h - 1.0], [_ring(r1 + 1.35, .6), gold, y + h - .3]]: var m := MeshInstance3D.new(); m.mesh = k[0]; m.material_override = k[1]; m.position.y = k[2]; m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(m)
+		add.call(stone, c, Transform3D(Basis(), Vector3(0, y + h / 2, 0))); add.call(stone, _ring(r1 + 1.1, 1.0), Transform3D(Basis(), Vector3(0, y + h - 1.0, 0))); add.call(gold, _ring(r1 + 1.35, .6), Transform3D(Basis(), Vector3(0, y + h - .3, 0)))
 		var n := 12 if i % 2 == 0 else 8; var bm := BoxMesh.new(); bm.size = Vector3(1.7, h * .42, .5)
-		for k in n: var a := TAU * (k + .5) / n; var m := MeshInstance3D.new(); m.mesh = bm; m.material_override = pane; m.position = Vector3(sin(a), 0, cos(a)) * lerpf(r, r1, .5) + Vector3(0, y + h * .5, 0); m.rotation.y = a; m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+		for k in n: var a := TAU * (k + .5) / n; add.call(pane, bm, Transform3D(Basis(Vector3.UP, a), Vector3(sin(a), 0, cos(a)) * lerpf(r, r1, .5) + Vector3(0, y + h * .5, 0)))
 		y += h; r = r1
+	var tm := ArrayMesh.new(); for mat in tower: tower[mat].set_material(mat); tower[mat].commit(tm)
+	var t := MeshInstance3D.new(); t.mesh = tm; t.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(t)
 ## The rest of the town, too far off to need more than its walls and roofs: one mesh.
 func _backdrop() -> void:
 	var t := TownMesh.new(); var m := _plain(Color.WHITE); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true
@@ -115,5 +122,5 @@ func _backdrop() -> void:
 		var p := func(x: float, y: float, z: float) -> Vector3: return q.c + r * Vector3(x, 0, z) + Vector3(0, f.eave + y, 0)
 		var x: float = f.half + f.over; var z: float = f.length / 2; var d: float = f.over * f.rise / f.half
 		for s in [-1.0, 1.0]: t.quad(p.call(s * x, -d, -z - .4), p.call(s * x, -d, z + .4), p.call(0, f.rise, z + .4), p.call(0, f.rise, -z - .4), q.roof, r * Vector3(s, .6, 0)); t.tri(p.call(-f.half, 0, s * z), p.call(f.half, 0, s * z), p.call(0, f.rise, s * z), (q.wall as Color).darkened(.14), r * Vector3(0, 0, s))
-	t.st.set_material(m); var i := MeshInstance3D.new(); i.mesh = t.st.commit(); i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; add_child(i)
+	t.st.set_material(m); var i := MeshInstance3D.new(); i.mesh = t.st.commit(); i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(i)
 static func _ring(r: float, h: float) -> CylinderMesh: var c := CylinderMesh.new(); c.bottom_radius = r; c.top_radius = r; c.height = h; c.radial_segments = 48; return c
