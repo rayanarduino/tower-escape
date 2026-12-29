@@ -2,6 +2,8 @@
 
 Single-player 3D third-person fantasy action RPG for Windows. Godot 4.6.2, typed GDScript, Forward+. A walled city, Aldermere, surrounds a Tower of 100 floors; whoever conquers it is granted one wish. Two floors exist. It will be published only when all 100 are done.
 
+**What to work on:** `docs/PLAN.md` sets the order and who does what. Claim a job there or in an issue before starting.
+
 ## Working cheaply (context is the main cost)
 
 - This file is loaded every session. Keep it short, stable and operational: no changelog, session diary or long status here. Detail belongs in `PROGRESS.md` (stage state), `BUILD_STATUS.md` (changelog) and `docs/GIANT_PROMPT.md` (roadmap).
