@@ -90,6 +90,7 @@ func _process(dt: float) -> void:
 	if town == null or town.player == null: return
 	var d := town.player.global_position.distance_to(global_position); _think -= dt
 	if _think <= 0: _think = .5; var on := out() and d < 95.0; visible = on; use.enabled = on and _play == ""; if not on and _play != "": stop(false)
+	if visible: var near := town.cam.cam.global_position.distance_to(global_position); for r in cast: r.detail(0 if near < 16 else (1 if near < 32 else 2))
 	if not visible or d > 45.0: return
 	if _play != "":
 		_t -= dt; if d > 20.0: stop(false); return
