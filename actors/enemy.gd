@@ -75,6 +75,7 @@ var calm := false                   ## wants no part of it: sees nobody, answers
 var asleep := false                 ## wakes for noise or a blow, not for a careful shadow
 var elite := false
 var stolen := 0                     ## gold a Cutpurse is running with
+var sheltered := 0.0                ## share of every blow a standing standard takes for it
 var _roused := 0.0                  ## how long a horn's courage lasts
 var _feint := 0.0                   ## moment a false start is dropped, 0 for an honest swing
 var _beg_t := 0.0
@@ -598,6 +599,7 @@ func take(dmg: float, a: Dictionary, loc: float, pt: Vector3) -> bool:
 	if ai == A.SCRIPT and encounter == "duel":   # he lets nobody win before the bow
 		Sfx.at("parry", pt, 0, .8); world.fx(pt, "parry"); if world.has_method("start_duel"): world.call("start_duel", self)
 		return false
+	if sheltered > 0 and not a.get("status", false): dmg *= 1.0 - sheltered
 	hp -= dmg
 	if immortal and hp <= 0: hp = max_hp
 	if ai == A.ATTACK and _atk.get("horn", false) and not a.get("status", false) and _t < _atk.su: _horn_done = true; rig.posture = ""; _mode(A.COMBAT); _cool = 1.2; Sfx.at("gob_hurt", eye(), 2, 1.3); world.player.event.emit("good", "Horn silenced"); Game.feat("horn")

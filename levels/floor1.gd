@@ -531,7 +531,9 @@ func _tick_tamsin(dt: float) -> void:
 	_tam_t += dt; if _tam_t < 2.6: return
 	_tam.posture = ""; var way := [Vector3(-13.8, 0, -33.6), Vector3(-12.0, 0, -34.6), Vector3(-9.0, 0, -34.6), Vector3(-7.6, 0, -36.6)]; var d: Vector3 = way[mini(_tam_i, way.size() - 1)] - _tam.position; d.y = 0
 	if d.length() < .25:
-		if _tam_i >= way.size() - 1: _tam.motion(Vector2.ZERO); _tam.posture = "salute"; if room_i > 1: _tam.queue_free(); _tam = null
+		if _tam_i >= way.size() - 1:
+			_tam.motion(Vector2.ZERO); _tam.posture = "salute"
+			if room_i > 1: _tam.queue_free(); _tam = null
 		else: _tam_i += 1
 		return
 	_tam.position += d.normalized() * 1.9 * dt; _tam.rotation.y = lerp_angle(_tam.rotation.y, atan2(d.x, d.z), .15); _tam.motion(Vector2(0, 1.9))

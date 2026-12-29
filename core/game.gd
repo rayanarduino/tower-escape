@@ -480,7 +480,7 @@ func _judge(floor_id: int, t: Dictionary) -> void:
 		if t.flawless: profile.story["quiet"] = 1
 		if fl.get("tamsin_free", false): profile.story["tamsin"] = "freed"
 		elif fl.get("tamsin_robbed", false): profile.story["tamsin"] = "robbed"
-	elif floor_id == 2: feat("f2_clear")
+	elif Deeds.LIST.has("f%d_clear" % floor_id): feat("f%d_clear" % floor_id)
 
 ## Three things, one hand. Kept until a choice is made, even if the game closes first.
 func _offers(floor_id: int, t: Dictionary, rk: String) -> Array:

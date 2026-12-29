@@ -137,7 +137,9 @@ func errand(p: Person) -> Dictionary:
 		elif r < .74 and not old:
 			var s: Dictionary = town.doors.inn; var i: int = randi() % s.seats.size(); var key := "in%d" % i
 			if _claim(key): var out: Vector3 = Basis(Vector3.UP, s.seats[i][1]) * Vector3(0, 0, -.55); return {"kind": "sit", "shop": "inn", "at": s.seats[i][0], "rise": s.seats[i][0] + out, "face": s.seats[i][1], "time": randf_range(25, 50), "slot": key, "pose": "sit"}
-		elif r < .82: var k := randi() % 6; var key := "pr%d" % k; if _claim(key): return {"kind": "pray", "at": Vector3(-90.0 + (k % 2) * 2.0, 0, -3.6 + int(k / 2.0) * 3.4), "face": -PI / 2, "time": randf_range(12, 24), "pose": "pray", "slot": key}
+		elif r < .82:
+			var k := randi() % 6; var key := "pr%d" % k
+			if _claim(key): return {"kind": "pray", "at": Vector3(-90.0 + (k % 2) * 2.0, 0, -3.6 + int(k / 2.0) * 3.4), "face": -PI / 2, "time": randf_range(12, 24), "pose": "pray", "slot": key}
 		elif r < .92: var a := TAU * randf(); return {"kind": "gaze", "at": CityParts.at(randf_range(25.5, 29.5), a) if absf(wrapf(a - 5.42, -PI, PI)) > .5 else Vector3(3, 0, 28), "face": a + PI, "time": randf_range(7, 14), "pose": "gaze"}
 		else: var h: Array = town.homes[randi() % town.homes.size()] if randf() < .3 else [p.home, p.home_yaw]; return {"kind": "home", "at": h[0], "face": h[1] + PI, "time": randf_range(10, 24)}
 	return {"kind": "gaze", "at": Vector3(4, 0, 28), "face": PI, "time": 8.0, "pose": "gaze"}

@@ -23,7 +23,7 @@ func scripts() -> void:
 		for sub in da.get_directories(): if not sub.begins_with("."): todo.append(d.path_join(sub))
 		for f in da.get_files():
 			if not f.ends_with(".gd"): continue
-			var s: Script = load(d.path_join(f)); n += 1; ok(s != null and s.can_instantiate(), "script loads: " + d.path_join(f))
+			var s: Script = load(d.path_join(f)); n += 1; ok(s != null and s.can_instantiate(), "script loads: " + d.path_join(f)); ok(_else_trap(FileAccess.get_file_as_string(d.path_join(f))) == "", "an else that belongs to the wrong if: %s %s" % [f, _else_trap(FileAccess.get_file_as_string(d.path_join(f)))])
 	ok(n > 60, "found the scripts (%d)" % n)
 
 ## The realistic street stands on the town's own plots, and its kit keeps every outline.
@@ -152,3 +152,12 @@ func settings() -> void:
 	var was: Dictionary = S.v.duplicate(true); S.merge({"fov": 500, "deadzone": -3, "fps_cap": 60, "sens": "fast", "nonsense": 1}); ok(S.v.fov == 95 and is_equal_approx(S.v.deadzone, .05) and int(S.v.fps_cap) == 60, "numbers from an edited settings file are brought into range"); ok(S.v.sens == was.sens and not S.v.has("nonsense"), "and words where numbers belong are ignored"); S.v = was
 	for k in S.RANGE: ok(S.defaults.has(k) and is_equal_approx(float(S.in_range(k, S.defaults[k])), float(S.defaults[k])), "the default for %s is inside its range" % k)
 	var q = S.v.quality; S.v.quality = 7; S.apply(); ok(get_viewport().msaa_3d == Viewport.MSAA_4X, "an out-of-range quality from an edited settings file is read as High"); S.v.quality = q; S.apply()
+
+## `if a: x; if b: y` with an `else:` on the next line: the else belongs to b, never to a. It hid three real bugs.
+static func _else_trap(src: String) -> String:
+	var L := src.split("\n")
+	for i in L.size() - 1:
+		var t := L[i].strip_edges(); var x := L[i + 1]; var y := x.strip_edges()
+		if (y.begins_with("else") or y.begins_with("elif ")) and x.length() - x.lstrip("\t").length() == L[i].length() - L[i].lstrip("\t").length() and (t.begins_with("if ") or t.begins_with("elif ")):
+			var j := t.rfind("; if "); if j > 0 and t.find(": ", j) > 0 and t.count("\"", 0, j) % 2 == 0: return "line %d" % (i + 1)
+	return ""
