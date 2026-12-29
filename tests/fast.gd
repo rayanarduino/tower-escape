@@ -11,7 +11,7 @@ func _ready() -> void: run.call_deferred()
 
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
-	scripts(); classes(); swings(); saves(); settings(); map(); street(); city()
+	scripts(); classes(); swings(); saves(); settings(); map(); street(); city(); play()
 	print("fast: %d checks, %d failed, %d ms" % [total, fails, Time.get_ticks_msec() - t0]); get_tree().quit(mini(fails, 100))
 
 ## Every script in the project loads, including ai/ and tools/, which tools/check.gd does not visit.
@@ -96,6 +96,20 @@ func city() -> void:
 			var st: Dictionary = j.steps[k]; ok(k == "" or st.has("goal"), id + "." + k + " says where to go"); ok(st.has("find") or st.at in known, id + "." + k + " can be found")
 			for o in st.opts: if o[1] != "": todo.append(o[1])
 		ok(seen.size() == j.steps.size() + j.ends.size(), id + " has no dead ends")
+## Fishing, dice and the race, without the city around them.
+func play() -> void:
+	for part in ["dawn", "day", "evening", "night"]: for sky in ["clear", "rain", "mist", "snow"]: ok(Pastimes.at_hour(part, sky).size() >= 3, "something bites: %s, %s" % [part, sky])
+	var got := {}; for part in ["dawn", "day", "evening", "night"]: for sky in ["clear", "rain", "mist", "snow"]: for i in 200: got[Pastimes.draw(part, sky, (i + .5) / 200.0)[0]] = 1
+	ok(got.size() == Pastimes.FISH.size(), "every fish can be caught"); ok(Pastimes.draw("night", "clear", 1.0)[0] != "", "the last draw is a fish")
+	ok(Pastimes.settle(10, 5, 25) == 25 and Pastimes.settle(5, 5, 25) == -25 and Pastimes.settle(0, 0, 25) == 0 and Pastimes.settle(0, 17, 5) == -5, "dice are settled"); var r := RandomNumberGenerator.new(); r.seed = 4; var sum := 0
+	for i in 20000: # the best a careful player can do is about even
+		var me := 0
+		while me < 19:
+			var d := r.randi_range(1, 6)
+			if d == 1: me = 0; break
+			me += d
+		sum += Pastimes.settle(me, Pastimes.tam(func() -> int: return r.randi_range(1, 6)), 1)
+	ok(absf(sum / 20000.0) < .09, "dice are close to fair: %.3f a game" % (sum / 20000.0)); ok(Pastimes.post_at(16, 1.0).distance_to(Pastimes.post_at(0, 1.0)) < .1, "the race ends where it began")
 func settings() -> void:
 	var S: Node = get_tree().root.get_node("Settings"); var seen := {}
 	ok(S.file != S.FILE, "tests keep their own settings file, never the player's")

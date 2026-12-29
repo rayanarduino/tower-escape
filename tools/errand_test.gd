@@ -30,6 +30,24 @@ func go() -> void:
 			var bs := pn.find_children("*", "Button", true, false); ok(bs.size() >= s.opts.size(), id + ": the answers are on screen"); (bs[0] as Button).pressed.emit(); await get_tree().process_frame; await get_tree().process_frame; if is_instance_valid(pn): pn.queue_free()
 		ok(Jobs.over(id), id + " can be finished, stopped at '" + Jobs.state(id) + "'")
 	for k in ["jobs", "rest", "guild", "shop_mara", "shop_inn", "talk_Mara", "map"]: var pn := panel(k); await get_tree().process_frame; ok(pn._box.get_child_count() > 0, k + " opens"); pn.queue_free()
+	# pastimes and the room
+	w.player.global_position = Vector3(-14, 0, 112); var pt := w.pastimes; Game.profile.gold = 500; var gold: int = Game.profile.gold; w.own_room._knock(); ok(OwnRoom.owned() and int(Game.profile.gold) == gold - OwnRoom.PRICE, "the room can be bought"); await w.own_room.go(true); await get_tree().create_timer(.6).timeout
+	ok(w.own_room.inside and absf(w.player.global_position.y - w.own_room.global_position.y) < .3, "you stand on your own floor, at %.2f" % (w.player.global_position.y - w.own_room.global_position.y)); w.own_room._read(); w.own_room._gaze(); await w.own_room.go(false); await get_tree().create_timer(.4).timeout; ok(w.player.global_position.y < .5, "and can go down again")
+	for i in pt._rods: var rp: Vector3 = i.global_position; ok(w.crowd.map.clear(rp, rp + Vector3(0, .01, 0), .3), "room to stand at the rod at %s" % rp.snapped(Vector3.ONE))
+	w.player.global_position = pt._rods[0].global_position; await get_tree().physics_frame; var tries := 0
+	while (Pastimes.book().get("fish", {}) as Dictionary).is_empty() and tries < 5:
+		tries += 1; pt._rods[0].use()
+		while pt._line_in and pt._bite <= 0: await get_tree().process_frame
+		if pt._line_in: pt._rods[0].use()
+	ok(not (Pastimes.book().get("fish", {}) as Dictionary).is_empty(), "a fish can be caught")
+	for n in Pastimes.RUNGS.size():
+		w.player.global_position = Vector3(-26, 0, 24); pt._bell.use(); ok(pt._foe != null, "rung %d wakes" % n); if pt._foe == null: break
+		await get_tree().create_timer(.3).timeout; pt._struck = 0; pt._foe.take(9999.0, {"weapon": "sword"}, 1.0, pt._foe.mid()); await get_tree().process_frame; await get_tree().process_frame; ok(int(Pastimes.book().get("ladder", 0)) == n + 1, "rung %d can be won" % n)
+	ok(w._spar == null and not w.in_combat(), "the yard is quiet again"); w.player.global_position = Pastimes.post_at(0, 1.0); pt._race_start()
+	for i in range(1, 17): w.player.global_position = Pastimes.post_at(i, -1.0) + Vector3(0, .1, 0); for k in 4: await get_tree().process_frame
+	ok(float(Pastimes.book().get("race", 0)) > 0 and pt._next < 0, "the race can be finished"); w.player.global_position = Vector3(0, 0, 100); await get_tree().create_timer(.2).timeout
+	var dp := panel("dice"); await get_tree().process_frame; dp._stake = 5; dp._climb = 0; dp._build(); for i in 40: if dp._climb >= 0: dp._throw()
+	ok(dp._climb == -1, "a one always comes in the end"); dp.queue_free()
 	var out := func() -> int: return w.crowd.folk.filter(func(p: Person) -> bool: return p.visible).size()
 	var day: int = out.call(); w.sleep_until(23.0); await get_tree().create_timer(1.0).timeout; var night: int = out.call(); ok(night < day * .65, "fewer people at night: %d by day, %d by night" % [day, night]); ok(w.crowd.folk.all(func(p: Person) -> bool: return p.role != "vendor" or not p.visible), "the stalls are empty at night"); ok(w.errands.person("Hesper Rook").visible, "the night watch is out")
 	w.sleep_until(19.0); await get_tree().create_timer(1.0).timeout; var inn: int = w.crowd.folk.filter(func(p: Person) -> bool: return p.act.get("shop", "") == "inn").size(); ok(inn >= 4, "the inn is busy in the evening: %d" % inn)

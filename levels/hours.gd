@@ -28,6 +28,7 @@ var town: Town
 var h := 10.0
 var day := 0
 var weather := "clear"
+var indoors := false                   ## you are in your own room, under a roof the rain does not know about
 var hold := false                      ## time stands still: pictures, tests
 var air := {}                          ## the weather as it is this moment, on its way to what `weather` asks for
 var _t := 0.0; var _lamp_t := 0.0; var _bell := -1; var _fall: MultiMeshInstance3D; var _fm: ShaderMaterial; var _sky: ShaderMaterial; var _lights: Array[OmniLight3D] = []; var _posts: PackedVector3Array = []; var _cob: Array = []; var _snd: AudioStreamPlayer; var _night_snd: AudioStreamPlayer; var _dry := {}
@@ -110,7 +111,7 @@ func show_now() -> void:
 	_sky.set_shader_parameter("glare", Vector3(1, .93, .75) if up else Vector3.ZERO); _sky.set_shader_parameter("moon", sun.global_basis.z if sun.is_inside_tree() else Vector3.UP)
 	var m := TownMesh.mat(); m.set_shader_parameter("dark", d); m.set_shader_parameter("late", smoothstep(21.5, 24.0, h) if h > 12 else 1.0 - smoothstep(4.6, 6.0, h)); m.set_shader_parameter("wet", air.wet); m.set_shader_parameter("snow", smoothstep(.1, 1.0, air.snow))
 	for c in _cob: var col: Color = c[1]; col = col * lerpf(1.0, .62, air.wet); col = col.lerp(Color(1.75, 1.86, 2.05), smoothstep(.15, 1.0, air.snow) * .92); col.a = 1; c[0].albedo_color = col
-	_fall.visible = float(air.fall) > .02; _fm.set_shader_parameter("amount", air.fall); _fm.set_shader_parameter("is_snow", 1.0 if weather == "snow" or air.snow > .3 else 0.0); _fm.set_shader_parameter("bright", lerpf(1.0, .42, dark_at(h)))
+	_fall.visible = float(air.fall) > .02 and not indoors; _fm.set_shader_parameter("amount", air.fall); _fm.set_shader_parameter("is_snow", 1.0 if weather == "snow" or air.snow > .3 else 0.0); _fm.set_shader_parameter("bright", lerpf(1.0, .42, dark_at(h)))
 	_loud(_snd, float(air.fall) if weather == "rain" else 0.0, -15.0); _loud(_night_snd, smoothstep(.8, 1.0, dark_at(h)) * (1.0 - cover), -30.0)
 func _loud(p: AudioStreamPlayer, k: float, vol: float) -> void:
 	if p == null: return

@@ -32,7 +32,7 @@ func open(k: String, world: Floor1 = null, arg: Variant = null) -> void:
 ## Windows keep a readable width on any screen instead of stretching across it.
 func _fit() -> void:
 	if _box == null: return
-	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0}.get(kind, 760.0); var vs := get_viewport_rect().size
+	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "dice": 760.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
 	var mx := maxf(34.0, (vs.x - wide) / 2); var my := maxf(28.0, (vs.y - tall) / 2)
 	for q in ["left", "right"]: _box.add_theme_constant_override("margin_" + q, int(mx))
 	for q in ["top", "bottom"]: _box.add_theme_constant_override("margin_" + q, int(my))
@@ -47,6 +47,7 @@ func _build(arg: Variant = null) -> void:
 		"talk": _talk()
 		"jobs": _jobs()
 		"rest": _rest()
+		"dice": _dice()
 		"marks": _marks()
 		"notes": _notes()
 		"titles": _titles()
@@ -248,6 +249,31 @@ func _jobs() -> void:
 	if Jobs.done_count() > 0:
 		l.add_child(UI.rule()); l.add_child(UI.label("Settled", 21, UI.EMBER, "sys")); for id: String in Jobs.LIST: if Jobs.over(id): l.add_child(UI.label("%s   ·   %s" % [Jobs.LIST[id].name, Jobs.LIST[id].from], 18, UI.DIM, "ui", true))
 	v.add_child(UI.scroll(l)); _foot(v)
+## Dice with Tam: every throw climbs that many floors, a one and you fall. Then he throws.
+var _climb := -1; var _stake := 0; var _said := ""; var _last_die := 0
+const DAY_LIMIT := 100                ## Tam stops playing for the day when he is this far down
+func _dice() -> void:
+	var b := Pastimes.book(); var day := (w as Town).hours.day; var won: Array = b.get("dice", [day, 0]); if int(won[0]) != day: won = [day, 0]
+	var v := _head("Climb and Fall", "Throw as often as you dare. Each throw climbs that many floors. A one, and you fall. Then Tam throws, and he keeps it if you are level.", "%d gold" % Game.profile.gold); var c := UI.vbox(12); UI.grow(c, true); c.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(c)
+	if _said != "": var sl := UI.label(_said, 24, UI.BONE, "lore", true); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; c.add_child(sl)
+	if _climb >= 0:
+		var n := UI.label("Floor %d" % _climb, 54, UI.GOLD, "display"); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; c.add_child(n); var row := UI.hbox(14); row.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(row); row.add_child(UI.button("Throw", _throw, 190)); var st := UI.button("Stop here", _stand, 190); st.disabled = _climb == 0; row.add_child(st)
+	elif int(won[1]) >= DAY_LIMIT: c.add_child(UI.label("Tam puts the dice in his apron. \"Tomorrow,\" he says. \"I have a roof to keep up.\"", 22, UI.DIM, "lore", true))
+	else:
+		var row := UI.hbox(14); row.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(row)
+		for s in [5, 10, 25]: var q := UI.button("Stake %d gold" % s, func() -> void: _stake = s; _climb = 0; _said = "Your throw."; _build(), 180); q.disabled = int(Game.profile.gold) < s; row.add_child(q)
+	_foot(v, [], "Leave the table")
+func _throw() -> void:
+	var d := randi_range(1, 6); Sfx.ui("ui_click", 0)
+	if d == 1: _said = "A one. You fall from floor %d." % _climb if _climb > 0 else "A one, straight away."; _climb = 0; _finish()
+	else: _climb += d; _said = "A %s." % ["", "one", "two", "three", "four", "five", "six"][d]; _build()
+func _stand() -> void: _said = "You stop at floor %d." % _climb; _finish()
+func _finish() -> void:
+	var him := Pastimes.tam(func() -> int: return randi_range(1, 6)); var g := Pastimes.settle(_climb, him, _stake); _pay(g, _said + ("  Tam falls." if him == 0 else "  Tam stops at floor %d." % him) + ("  You win %d gold." % g if g > 0 else ("  Nobody wins." if g == 0 else "  He takes the %d gold." % _stake)))
+func _pay(g: int, said: String) -> void:
+	var b := Pastimes.book(); var day := (w as Town).hours.day; var won: Array = b.get("dice", [day, 0]); if int(won[0]) != day: won = [day, 0]
+	b["dice"] = [day, int(won[1]) + g]; Game.profile.gold = maxi(0, int(Game.profile.gold) + g); Game.changed.emit(); Game.save(); if g > 0: Sfx.ui("coin")
+	_climb = -1; _said = said; _build()
 func _rest() -> void:
 	var t := w as Town; var v := _head("The Last Lantern", "A narrow room, a clean blanket, a window on the Tower. The Guild pays for climbers' beds.", Hours.words(t.hours.h)); v.add_child(UI.label("Sleep until when?", 22, UI.BONE)); var g := UI.vbox(8); v.add_child(UI.grow(g, true))
 	for q in [["First light", 6.5], ["Mid-morning", 10.0], ["Late afternoon", 16.5], ["Dusk", 18.8], ["Deep night", 23.0]]: g.add_child(UI.button(q[0], func() -> void: t.sleep_until(q[1]); close()))

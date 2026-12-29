@@ -16,6 +16,8 @@ const WALLS := [Color("f4ecdc"), Color("efe0c6"), Color("f7f3ea"), Color("e8d6bc
 var crowd: Crowd
 var hours: Hours
 var errands: ErrandsLive
+var pastimes: Pastimes
+var own_room: OwnRoom
 var _rings: Array[Node3D] = []
 var _sun: DirectionalLight3D
 var _smith: Rig
@@ -23,7 +25,7 @@ var _sails: Node3D
 
 func _build() -> void:
 	mode = "Easy"; rng.seed = 77
-	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people(); errands = ErrandsLive.new(); add_child(errands); errands.town = self
+	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people(); errands = ErrandsLive.new(); add_child(errands); errands.town = self; pastimes = Pastimes.new(); add_child(pastimes); pastimes.setup(self); own_room = OwnRoom.new(); add_child(own_room); own_room.setup(self)
 ## Everything else worth a mark on the map.
 func _chart() -> void:
 	var cols := {"mara": ROOFS[0], "potion": Color("4f8a72"), "bakery": ROOFS[7], "inn": ROOFS[1], "smith": ROOFS[4], "armor": ROOFS[3], "guild": Color("5b4a86"), "barracks": SLATE}
