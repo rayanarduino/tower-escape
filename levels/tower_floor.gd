@@ -126,7 +126,7 @@ func _k_lane(_i: int, q: Dictionary, L: float) -> void:
 func _k_dais(_i: int, q: Dictionary, L: float) -> void:
 	kit.box("wall", at(q, 0, 11.5, .6), Vector3(7.0, 1.2, 5.0)); kit.ramp(q.cx - 3.5, q.cx + 3.5, q.z0 - 6.0, 0, q.z0 - 9.0, 1.2); kit.ramp(q.cx - 3.5, q.cx + 3.5, q.z0 - 17.0, 0, q.z0 - 14.0, 1.2)
 	for x in [-2.9, 2.9]: kit.prop("candles", at(q, x, 13.4, 1.2)); kit.prop("pillar_tall", at(q, x * 2.5, 11.5), 0, Vector3(1, 1.05, 1), Vector3(1.25, 8, 1.25))
-	kit.light(at(q, 0, 11.5, 4.4), kit.flame, 2.2, 10); kit.brazier(at(q, -8.4, 3.2), true); kit.brazier(at(q, 8.4, 3.2)); _wall_torch(q, 17.0); _wall_torch(q, 16.0, false); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 0, 170); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 190, 350); _clutter(q, [[8.6, L - 2.2], [-8.6, L - 2.2]]); _banners(q)
+	kit.light(at(q, 0, 11.5, 4.4), kit.flame, 2.2, 10); kit.brazier(at(q, -8.4, 3.2), true); kit.brazier(at(q, 8.4, 3.2)); _wall_torch(q, 17.0); _wall_torch(q, 16.0, false); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 0, 170); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 190, 350); _clutter(q, [[9.3, L - 1.5], [-9.3, L - 1.5]]); _banners(q)
 func _k_crypt(i: int, q: Dictionary, _L: float) -> void:
 	for z in [4.4, 13.4]: for x in [-4.6, 4.6]:
 		if recipe.secret == i and x < 0 and absf(z - 9.0) < 2.5: continue
