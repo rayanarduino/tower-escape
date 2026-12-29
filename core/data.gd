@@ -65,6 +65,14 @@ const ITEMS := {
 	"thread": {"name": "Mending Thread", "slot": "acc", "price": 0, "rule": "thread", "desc": "Each enemy you defeat closes 4 HP of your wounds."},
 	"belt": {"name": "Belt of the Highest", "slot": "acc", "price": 0, "rule": "belt", "desc": "Below half health, +12% attack speed."},
 	"spare_key": {"name": "The Spare Key", "slot": "acc", "price": 0, "rule": "key", "desc": "Chests hold half as much gold again."},
+	"cushion": {"name": "The Sitter's Cushion", "slot": "acc", "price": 0, "rule": "cushion", "desc": "Stand still out of a fight, and your wounds close by themselves, up to half your health."},
+	"apron": {"name": "The Carver's Apron", "slot": "chest", "price": 0, "armor": 5, "rule": "apron", "desc": "+5 armor. Fire hurts you half as much."},
+	"clapper": {"name": "The Bell's Tongue", "slot": "acc", "price": 0, "rule": "clapper", "desc": "For two seconds after you block a blow, yours do 25% more."},
+	"blindfold": {"name": "The Marksman's Blindfold", "slot": "acc", "price": 0, "rule": "blindfold", "desc": "For a second and a half after a roll, your blows do 15% more."},
+	"last_wick": {"name": "The Last Wick", "slot": "acc", "price": 0, "rule": "wick", "desc": "Potions restore a quarter more."},
+	"epaulette": {"name": "The Captain's Shoulder", "slot": "acc", "price": 0, "rule": "epaulette", "desc": "With two or more enemies close to you, you take 12% less."},
+	"slippers": {"name": "Ward Slippers", "slot": "boots", "price": 0, "armor": 2, "rule": "slippers", "desc": "+2 armor. You make half the noise."},
+	"signet": {"name": "The Castellan's Signet", "slot": "acc", "price": 0, "rule": "signet", "desc": "Everything you learn in the Tower is worth a tenth more XP."},
 	"tamsin_knot": {"name": "Tamsin's Knot", "slot": "acc", "price": 0, "rule": "knot", "hp": 8, "desc": "+8 maximum HP. Once per climb, a killing blow leaves you at 1 HP. It stains the climb."},
 }
 const POTIONS := {

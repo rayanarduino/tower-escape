@@ -135,7 +135,8 @@ const CALLED := {
 }
 
 ## Items that only a Warden drops, once each. The rule is what makes them worth wearing.
-const RELIC := {"warden_easy": "coat", "warden_iron": "bulwark", "warden_ash": "cinder_ring", "warden_shaman": "thread", "champion": "belt", "warden_keys": "spare_key"}
+const RELIC := {"warden_easy": "coat", "warden_iron": "bulwark", "warden_ash": "cinder_ring", "warden_shaman": "thread", "champion": "belt", "warden_keys": "spare_key",
+	"warden_sitter": "cushion", "warden_cook": "apron", "warden_bell": "clapper", "warden_blind": "blindfold", "warden_candle": "last_wick", "warden_captain": "epaulette", "warden_quiet": "slippers", "warden_castellan": "signet"}
 
 ## Tidy counts for the page. Secrets are left out of both numbers until earned.
 static func counts(have: Dictionary) -> Array:

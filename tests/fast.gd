@@ -86,6 +86,10 @@ func city() -> void:
 	ok(Hours.forecast(0, 12) == "clear", "the first day is clear"); var kinds := {}; for d in 64: for h in [1.0, 7.0, 13.0, 19.0]: kinds[Hours.forecast(d, h)] = 1; ok(Hours.forecast(d, h) == Hours.forecast(d, h), "weather repeats")
 	ok(kinds.size() == 4, "all four kinds of weather happen: %s" % [kinds.keys()])
 	ok(Hours.words(0.0) == "12:00 in the morning" and Hours.words(13.6) == "1:30 in the afternoon" and Hours.words(23.9) == "11:30 at night", "the hour in words"); var s := {}; Hours.fresh(s); ok(s.hour == 10.0 and s.day == 0, "an old save starts at ten in the morning")
+	for f in range(2, 11): var wd: String = Floors.get_floor(f).boss; ok(Deeds.RELIC.has(wd), "the Warden of Floor %d leaves something" % f)
+	var rules := {}
+	for k: String in Deeds.RELIC.values(): var it: Dictionary = Data.ITEMS.get(k, {}); ok(it.has("rule") and not rules.has(it.get("rule", "")), "%s changes a rule of its own" % k); rules[it.get("rule", "")] = 1
+	for f in range(3, 11): ok(Floors.hp_mult(f) > Floors.hp_mult(f - 1) and Floors.dmg_mult(f) > Floors.dmg_mult(f - 1) and Floors.warden_mult(f) > Floors.warden_mult(f - 1), "Floor %d is harder than the one below" % f)
 	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(FarFolk.TALK.keys()); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])
 	ok(Folk.PEOPLE.size() == 30, "thirty people with a name"); for p in Folk.PEOPLE: ok(Folk.TALK.get(p.n, []).size() >= 3, p.n + " has something to say")
 	ok(Folk.here(0).size() == 30 and Folk.here(1).size() == 31 and Folk.here(2).size() == 32, "newcomers arrive with the floors"); for who in Folk.LATER: ok(not Folk.find(who).is_empty() and Folk.LATER[who].size() >= 2, who + " has a story that goes on")

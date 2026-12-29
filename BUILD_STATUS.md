@@ -3,6 +3,21 @@
 Engine: Godot 4.6.2 stable. Build 0.7.1, 27 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## Floors 3 to 10, Tidewick and Highcairn (branch tower/floors-3-10, 29 December 2026)
+The version before this is the tag `before-floors-3-10`. Plan: `docs/floors/PLAN_3_10.md`.
+**The floors**
+- Eight new floors, each with one idea of its own: sinking slabs, breathing ovens, a bell that staggers, lamps that hold the dark back, candles that mend, a standard that holds a line, a ward that hears you run, and a judge.
+- Every one has a way past its Warden that is not a killing blow, and the Castellan on Floor 10 counts how many you took. Fighting still opens every gate.
+- Harder with height: from Floor 3 up, enemies gain 12% of their base health and 5.5% of their base damage per floor, and Wardens 7%. No single blow passes 40.
+- Eight new relics, one from each Warden. Wardens mutter while they fight.
+**The cities**
+- The south gate leads to Tidewick after three floors: a harbour on stilts with a tide four times a day, a sea bed to walk on, a lighthouse to climb, shells, a wreck, a ferry and sea fishing.
+- The west gate leads to Highcairn after six: a mining city in the snow with three terraces, a lift and a long stair down, ore to strike on the beat, a cairn and a bell.
+- Each has ten named people, three errands with three endings, three shops with meals of their own, a map, and about thirty more people walking about. The road takes hours of the day.
+- Both are built on `levels/far_city.gd`. A new city needs its places, its people and its words.
+- Tests: `tools/floor3_test`, `tools/floors_test` (FLOOR=n), `tools/cities_test` (CITY=name). No human playtest yet.
+- Robots now climb with the gear a climber would own by that floor. BOTS_HERE
+
 ## Test: the realistic street (branch slice/combined, not in the main game)
 Two versions of the same street, made separately, are now one: the scanned street of pull request 4 with the Knight, goblins and combat of pull request 3. 40 m of South Avenue on the town's own plots. Open it from the title's Debug page (editor, or the two "Realistic street" builds). F5, F6, F7 quality; F8 speed test; F9 goblins on or off; Esc menu.
 - Every shop, house, lamp, bunting line and loose thing of the avenue has its place in `levels/street_plan.gd`, which the town reads too. The built town was identical before and after the move.

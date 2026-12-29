@@ -1,7 +1,7 @@
 class_name Unlit
 extends HighFloor
 ## Floor 6. What lives here will not come into lamplight. A lamp is a wall, for a while; every lamp in a room at once is a morning.
-const TALK := [["Did you hear that?", "Yes.", "It was me."], ["Who moved the wall?", "That is my back.", "Sorry, wall."], ["I painted you.", "It is all black.", "It is very like you."], ["Is it night?", "It is always night.", "Then good night."], ["Somebody lit one.", "Where?", "Do not look. It gets in."], ["There were nine portraits.", "And now?", "They are looking for the ninth."]]
+const TALK := [["Did you hear that?", "Yes.", "It was me."], ["Who moved the wall?", "That is my back.", "Sorry, wall."], ["I painted you.", "It is all black.", "It is very like you."], ["Is it night?", "It is always night.", "Then good night."], ["Somebody lit one.", "Where?", "Do not look. It gets in."], ["There were nine portraits.", "And now?", "They are looking for the ninth."], ["Is the picture safe?", "The light has not found it.", "Then let it sleep."], ["Do you see the cat?", "I see no cat.", "Then it is a good cat."], ["Why do you count the steps?", "The lamp is on the third stair.", "Then use two."]]
 const MUTTER := ["Warm. Warmer.", "You breathe on the left.", "Stand still. It is kinder.", "I heard your buttons."]
 func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER; lamp_burns = {"Easy": 34.0, "Normal": 27.0}.get(mode, 22.0)
 func _dress(i: int, q: Dictionary, L: float) -> void:

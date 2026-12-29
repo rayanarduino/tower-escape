@@ -1,6 +1,6 @@
 # Tower Escape, partial build 0.7.1
 
-A single-player third-person fantasy action RPG in Godot 4.6.2. **This build is partial.** It has the walled city of Aldermere, with the Tower at its centre, the whole of Floor 1 and an early version of Floor 2. Later floors are not in this build. Drafts of Floors 3 to 10 sit in `core/floors.gd`, switched off.
+A single-player third-person fantasy action RPG in Godot 4.6.2. **This build is partial.** It has the walled city of Aldermere, with the Tower at its centre, Floors 1 to 10, and two smaller cities outside the walls, Tidewick and Highcairn.
 
 ## Play it (Windows)
 Unzip the Windows build anywhere, keep the files together and run `TowerEscape.exe`. There are two Windows builds: the ARM one is for laptops with a Snapdragon processor, the other is for Intel and AMD. Windows may warn that the publisher is unknown, because the build is not signed. If it runs slowly, set Quality to Low and lower the 3D resolution scale in Options > Video. If it will not start, run `TowerEscape.exe --rendering-method gl_compatibility`.
@@ -23,6 +23,8 @@ Saves live in `%APPDATA%\Godot\app_userdata\Tower Escape\tower_escape_v1`.
 - **Wardens change at half health.** The gold line on their health bar shows where.
 - **Clearing a floor** gives you a choice of one reward out of three, and the first win over each Warden gives a relic that changes a rule.
 - **Achievements and titles** are in the menu. Many titles come from how you climb. People in town notice the ones you wear.
+- **Each floor is harder than the last:** more health, heavier blows, bigger groups. Each has one idea of its own, and a way past its Warden that is not a killing blow.
+- **Two roads leave Aldermere.** The south gate opens to Tidewick after three floors, the west gate to Highcairn after six. The walk takes hours, so look at the sky. A sign in each city leads home.
 - **Something is different on every climb** of Floor 1.
 - Not everything in the Tower has to be killed.
 - **Speed test:** Options > Video, while in town. It takes half a minute and says how the game runs on your computer. The result is saved as `speedtest.txt` beside the saves.

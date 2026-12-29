@@ -15,6 +15,7 @@ func go() -> void:
 		var want := Vector3(q.day[0], 0, q.day[1]); var d := p.global_position.distance_to(want); ok(d < 2.5, "%s stands %.1f m from the right place" % [q.n, d]); ok(p.visible, q.n + " is out by day")
 		var id: int = w.crowd.map.star.get_closest_point(want); ok(w.crowd.map.star.get_point_position(id).distance_to(want) < 9.0, q.n + " is near a street")
 	for id: String in Jobs.LIST:
+		if Jobs.LIST[id].has("town"): continue # tools/cities_test does those, where they live
 		var guard := 0; for need in String(Jobs.LIST[id].get("need", "")).split(" ", false): if "=" in need: Jobs.book()[need.get_slice("=", 0)] = "=" + need.get_slice("=", 1)
 		while not Jobs.over(id) and guard < 9:
 			guard += 1; var s := Jobs.step(id); var pn: Panels

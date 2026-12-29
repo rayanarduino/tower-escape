@@ -1,7 +1,7 @@
 class_name CandleChapel
 extends HighFloor
 ## Floor 7. The candles mend the choir. Snuff them, and they stay hurt; snuff them in the hymn's own order, and the service is over.
-const TALK := [["Sing up.", "I do not know the words.", "Nobody does. Sing up."], ["Is this the end?", "It is the middle.", "It was the middle yesterday."], ["Who blew that out?", "I sneezed.", "Kneel, and sneeze quietly."], ["I lit nine hundred.", "I counted eight.", "Eight hundred?", "Eight."], ["My knees hurt.", "Offer it up.", "To whom? His hurt too."], ["Amen.", "Not yet.", "Amen now?"]]
+const TALK := [["Sing up.", "I do not know the words.", "Nobody does. Sing up."], ["Is this the end?", "It is the middle.", "It was the middle yesterday."], ["Who blew that out?", "I sneezed.", "Kneel, and sneeze quietly."], ["I lit nine hundred.", "I counted eight.", "Eight hundred?", "Eight."], ["My knees hurt.", "Offer it up.", "To whom? His hurt too."], ["Amen.", "Not yet.", "Amen now?"], ["Is the song long?", "It has twelve verses left.", "Then hum the first."], ["Is the pitch right?", "The cat left the room.", "Then we start again."], ["Can you hold a key?", "I dropped it.", "Then we sing without one."], ["Do you know the words?", "I only know the hum.", "Then hum with me."]]
 const MUTTER := ["More light.", "Just one more.", "Do not blow. Please, do not blow."]
 var _order := {}; var _done_ := {}; var _spoiled := {}
 func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER

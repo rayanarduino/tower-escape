@@ -449,7 +449,7 @@ func check_student() -> void:
 	feat("student")
 ## Does something worn carry this rule?
 func rule(k: String) -> bool:
-	for sl in ["off", "chest", "acc1", "acc2"]: var it := equipped(sl); if not it.is_empty() and Data.ITEMS.get(it.id, {}).get("rule", "") == k: return true
+	for sl in ["off", "chest", "boots", "acc1", "acc2"]: var it := equipped(sl); if not it.is_empty() and Data.ITEMS.get(it.id, {}).get("rule", "") == k: return true
 	return false
 ## Things true of this climb only.
 func run(k: String, n := 0.0) -> float:
@@ -528,7 +528,8 @@ func stain() -> void:
 		if profile.trial.cp != null: profile.trial.cp.flawless = false
 		save()
 
-func gain_xp(n: int) -> void: if in_trial(): profile.trial.gain.xp += n; changed.emit()
+func gain_xp(n: int) -> void:
+	if in_trial(): profile.trial.gain.xp += roundi(n * 1.1) if n > 0 and rule("signet") else n; changed.emit()
 func gain_gold(n: int) -> void:
 	if not in_trial(): return
 	if n > 0: n = roundi(n * (1.0 + Rules.title_sum(cur().eq_titles, "gold")))
