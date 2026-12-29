@@ -77,6 +77,35 @@ const TALK := {
 	"Wren Hale": ["Armour does not make you brave. It makes you noisy.", "My daughter wants to do the enamel. I said, on a pot first."],
 	"Registrar Voss": ["Everyone who goes in is written down. It is the least we can do. It is also, I am afraid, the most.", "I do not wish climbers luck. I wish them a second line."],
 	"Brannoch Vey": ["Steel is honest. It bends or it breaks, and it does not tell you afterwards that it meant to.", "Bring it back blunt. Blunt means you used it, and you brought it back."]}
+## People who come to Aldermere because somebody is getting somewhere. from: the floor that has to be cleared first.
+const ARRIVED := [
+	{"n": "Wat Sorrel, mason", "role": "folk", "f": false, "from": 1, "day": [8.0, 28.6, 280, "hips"], "eve": "inn"},
+	{"n": "Perpetua Dunn, wine merchant", "role": "folk", "f": true, "from": 2, "day": [-6.2, 109.4, 70, "wave"], "eve": [-6.2, 109.4, 70, "wave"]}]
+## Where somebody stands once that many floors are done.
+const MOVED := {"Halvard Stone, who climbed": [2, [-8.8, 27.4, 160, "gaze"]]}
+static func here(floors: int) -> Array:
+	var o := PEOPLE.duplicate(); o.append_array(ARRIVED.filter(func(p: Dictionary) -> bool: return floors >= int(p.from)))
+	return o.map(func(p: Dictionary) -> Dictionary:
+		if not MOVED.has(p.n) or floors < int(MOVED[p.n][0]): return p
+		var q := p.duplicate(true); q.day = MOVED[p.n][1]; return q)
+## Eight stories that go on as floors fall, one step for each, and what the newcomers say. The last step reached is what they tell you first.
+const LATER := {
+	"Wat Sorrel, mason": ["They pay me by the floor. So it is boots. They are good boots. I would like you to look at the laces.", "Up to the knee! My wife has bought a hat. Please do not stop."],
+	"Perpetua Dunn, wine merchant": ["", "It came down the Tower steps by itself, about a bucket an hour. I put a barrel under it. That is the whole of my business."],
+	"Halvard Stone, who climbed": ["You have seen the first floor, then. You did not say it was easy. Thank you. People say that.", "I thought I would stand a little closer. That is all. I am only standing."],
+	"Nan Arlen": ["I went and sat by the Tower door while you were in there. On the step. A girl sat down next to me. We did not say anything, and it was a very good talk.", "I have started leaving Hob's lamp unlit. I did not decide to. I just noticed, on the Thursday."],
+	"Captain Holloway": ["So it can be done. I stood at the window after they told me, and I thought about Edric until the tea was cold.", "I looked him up in the Registrar's book. Edric Holloway, tanner. The spelling is his own. I have asked them to leave it as it is."],
+	"Mistress Yarrow, schoolteacher": ["I asked them again. Twenty-two climbers now. I hold you responsible. The duck has not changed its mind.", "We did sums. If one person clears two floors, how many are left? Somebody cried. It was me, a little."],
+	"Percival Inkle, map seller": ["Somebody bought the blank sheet. They drew one room on it, and a door. I have put it in the window. It is not for sale.", "Two floors on the blank sheet now. I have been out to look at the Tower twice. I had never noticed that it was tall."],
+	"Crispin Ledger, tax clerk": ["They have sent me a box! For the form! It says \"Other\". I have been at it all morning.", "There is a second box. I think I may be in charge of something."],
+	"Old Berta, midwife": ["Two babies since you came down, and both of them named after you. One is a girl. She will manage.", "They ask me if it is a good time to have a child. I say it has never been a good time. I say that you should see their faces."],
+	"Brother Ansel, bell ringer": ["I rang it once for the first floor. The Sister says it was eleven times. I was happy.", "Two! I rang two. I counted on my fingers. There is a pigeon that will not forgive me."],
+	"Mortimer Leek, gravedigger": ["I filled in the one I keep dug. I was going to dig it again after. Then I planted leeks in it.", "It is a very good leek, that one. I do not think I shall enter it for a prize. I go and look at it."]}
+## What somebody has to say today: the step their story has reached, then what they always say.
+static func lines(who: String, floors: int) -> Array:
+	var o := []; var l: Array = LATER.get(who, [])
+	for i in range(mini(floors, l.size()) - 1, -1, -1): if l[i] != "": o.append(l[i])
+	o.append_array(TALK.get(who, [])); return o
 static func find(who: String) -> Dictionary:
-	for p in PEOPLE: if p.n == who: return p
+	for p in PEOPLE + ARRIVED: if p.n == who: return p
 	return {}

@@ -35,6 +35,14 @@ Two versions of the same street, made separately, are now one: the scanned stree
 
 Tests: `tools/errand_test.tscn` walks every errand and pastime, `tools/floor1_test.tscn` runs the chase and the ending, and `tests/fast.gd` checks all the words and rules. Notices, greetings and small talk were drafted by the Nemotron worker, then chosen and edited.
 
+## The city follows the climb (branch city/grows, 29 December 2026)
+Everything here comes from the highest floor cleared (`levels/growth.gd`, `ai/folk.gd`), so old saves show it at once.
+- A statue beside the Tower door, paid for by the floor: a tied-up block of stone, then boots, then legs up to the knee.
+- A banner over the south avenue counts the floors done and the floors left.
+- A mason arrives after Floor 1 and a wine merchant after Floor 2, with a stall of what ran down the Tower steps. Halvard Stone moves nearer the Tower.
+- Nine townspeople have stories that go on by one step a floor. Two steps are written.
+- Not done: people who leave, and the change every tenth floor.
+
 ## Floor 2, The Cellars (branch floor2/cellars, 29 December 2026)
 Until now Floor 2 was Floor 1's masonry in red. Brief: `docs/floors/02.md`.
 - Its own look: oak beams, hanging hams, cheese racks, ice, half-made casks, and the Great Tun, a cask as big as a house.

@@ -56,7 +56,7 @@ func populate() -> void:
 	for k in 3: var p := _add("porter", _name(folk.size()) + ", porter", k == 1, Vector3(50, 0, -90)); Outfit.hold(p.rig, "crate"); p.rig.load_.visible = false
 	for k in ([12, 26, 34][q]):
 		var fem: bool = k % 2 == 1; var p := _add("folk", "%s, %s" % [_name(folk.size()), JOBS[k % JOBS.size()]], fem, Vector3.ZERO); var h: Array = town.homes[randi() % town.homes.size()] if not town.homes.is_empty() else [Vector3(0, 0, 90), 0.0]; p.home = h[0]; p.home_yaw = h[1]
-	for fp in Folk.PEOPLE: # and the ones with something to say
+	for fp in Folk.here(int(Game.profile.highest) if Game.has_profile() else 0): # and the ones with something to say
 		var p := _add(fp.role, fp.n, fp.f, Vector3(fp.day[0], 0, fp.day[1]), deg_to_rad(fp.day[2])); p.named = fp; p.home = p.position; var best := 1e9; for hm in town.homes: var dd: float = p.position.distance_squared_to(hm[0]); if dd < best: best = dd; p.home = hm[0]; p.home_yaw = hm[1]
 	randomize()
 ## Standing room as near as possible to where somebody was meant to be.
@@ -261,7 +261,7 @@ func reply(p: Person, i: int) -> String:
 	if TALK.has(p.who) and (Jobs.remember(p.who).is_empty() or i % 2 == 1): return TALK[p.who][i % TALK[p.who].size()]
 	var past := Jobs.remember(p.who)
 	if not past.is_empty() and i % 2 == 0: return past[(i / 2) % past.size()]
-	if Folk.TALK.has(p.who): var ls: Array = Folk.TALK[p.who]; return ls[(i / 2 if not past.is_empty() else i) % ls.size()]
+	var ls := Folk.lines(p.who, int(Game.profile.highest)); if not ls.is_empty(): return ls[(i / 2 if not past.is_empty() else i) % ls.size()]
 	if p.role in ["guard", "royal"]: return GUARD[(p.idx + i) % GUARD.size()]
 	if p.child: return ["We are playing Warden. You can be the Warden.", "I am going to climb it when I am nine.", "Dot says there is a star in there. In a room. An actual star."][(p.idx + i) % 3]
 	return SMALL[(p.idx * 3 + i) % SMALL.size()]

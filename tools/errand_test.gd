@@ -10,7 +10,7 @@ func go() -> void:
 	SaveStore.dir = "user://et/"; Game.create(0, "T", false, "Knight", "Easy"); Game.profile.lore_seen = true; Game.profile.guide_done = true; Game.profile.highest = 2; Game.profile.gold = 100
 	w = Town.new(); get_tree().root.add_child(w); while not w.crowd.ready_: await get_tree().process_frame
 	w.hours.hold = true; w.hours.set_to(11.0, "clear"); w.crowd.resettle(); await get_tree().create_timer(1.0).timeout; var asked := []; w.ask.connect(func(k: String) -> void: asked.append(k))
-	for q in Folk.PEOPLE:
+	for q in Folk.here(2):
 		var p := w.errands.person(q.n); ok(p != null, q.n + " exists"); if p == null: continue
 		var want := Vector3(q.day[0], 0, q.day[1]); var d := p.global_position.distance_to(want); ok(d < 2.5, "%s stands %.1f m from the right place" % [q.n, d]); ok(p.visible, q.n + " is out by day")
 		var id: int = w.crowd.map.star.get_closest_point(want); ok(w.crowd.map.star.get_point_position(id).distance_to(want) < 9.0, q.n + " is near a street")
