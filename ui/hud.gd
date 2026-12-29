@@ -99,7 +99,7 @@ func _process(dt: float) -> void:
 	if _line_t > 0: _line_t -= dt; _line.modulate.a = clampf(_line_t * 3, 0, 1); if _line_t <= 0: _line.visible = false
 	_boss_note.visible = _boss != null and is_instance_valid(_boss) and not _boss.dead or w._boss_state == 1
 	_prompt.text = w.inter.prompt if w.inter and not p.frozen and not p.dead and not w.in_combat() else ""
-	_map.visible = Settings.v.minimap and not w is SliceStreet; _place.visible = _map.visible; _place.text = place_name(); var lift := 0.0 if _map.visible else -208.0; _pend.offset_top = 236 + lift; _pend.offset_bottom = 266 + lift; _toast.offset_top = 268 + lift; _toast.offset_bottom = 468 + lift
+	_map.visible = Settings.v.minimap and not w is SliceStreet; _place.visible = _map.visible; _place.text = place_name() + ("   ·   " + Hours.words((w as Town).hours.h).replace(" in the ", ", ").replace(" at ", ", ") if w is Town and (w as Town).hours else ""); var lift := 0.0 if _map.visible else -208.0; _pend.offset_top = 236 + lift; _pend.offset_bottom = 266 + lift; _toast.offset_top = 268 + lift; _toast.offset_bottom = 468 + lift
 	var c := Game.cur(); var id: String = c.get("sel_potion", "health"); _pot.text = "%s × %d" % [Data.POTIONS[id].name, c.potions[id]]
 	if Game.in_trial():
 		var g: Dictionary = Game.profile.trial.gain; _pend.text = "Pending  %d XP   %d gold" % [g.xp, g.gold] + ("   Lives %d" % Game.profile.trial.lives if Game.profile.trial.mode == "Easy" else "")

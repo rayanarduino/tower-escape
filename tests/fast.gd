@@ -11,7 +11,7 @@ func _ready() -> void: run.call_deferred()
 
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
-	scripts(); classes(); swings(); saves(); settings(); map(); street()
+	scripts(); classes(); swings(); saves(); settings(); map(); street(); city()
 	print("fast: %d checks, %d failed, %d ms" % [total, fails, Time.get_ticks_msec() - t0]); get_tree().quit(mini(fails, 100))
 
 ## Every script in the project loads, including ai/ and tools/, which tools/check.gd does not visit.
@@ -81,6 +81,21 @@ func saves() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveStore.dir)); SaveStore.dir = keep
 
 ## Input map: defaults never collide, and every action a controller player needs has a button or a menu route.
+## The hours of the city, and the small jobs people ask of you.
+func city() -> void:
+	ok(Hours.forecast(0, 12) == "clear", "the first day is clear"); var kinds := {}; for d in 64: for h in [1.0, 7.0, 13.0, 19.0]: kinds[Hours.forecast(d, h)] = 1; ok(Hours.forecast(d, h) == Hours.forecast(d, h), "weather repeats")
+	ok(kinds.size() == 4, "all four kinds of weather happen: %s" % [kinds.keys()])
+	ok(Hours.words(0.0) == "12:00 in the morning" and Hours.words(13.6) == "1:30 in the afternoon" and Hours.words(23.9) == "11:30 at night", "the hour in words"); var s := {}; Hours.fresh(s); ok(s.hour == 10.0 and s.day == 0, "an old save starts at ten in the morning")
+	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick"])
+	for id: String in Jobs.LIST:
+		var j: Dictionary = Jobs.LIST[id]; var seen := {}; var todo := [""]; ok(j.from in known and j.steps[""].at == j.from, id + " starts with somebody real")
+		while not todo.is_empty():
+			var k: String = todo.pop_back(); if seen.has(k): continue
+			seen[k] = 1
+			if k.begins_with("="): ok(j.ends.has(k) and j.after.has(k) and j.after[k][0] in known, id + k + " is remembered"); continue
+			var st: Dictionary = j.steps[k]; ok(k == "" or st.has("goal"), id + "." + k + " says where to go"); ok(st.has("find") or st.at in known, id + "." + k + " can be found")
+			for o in st.opts: if o[1] != "": todo.append(o[1])
+		ok(seen.size() == j.steps.size() + j.ends.size(), id + " has no dead ends")
 func settings() -> void:
 	var S: Node = get_tree().root.get_node("Settings"); var seen := {}
 	ok(S.file != S.FILE, "tests keep their own settings file, never the player's")

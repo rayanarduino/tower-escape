@@ -25,6 +25,11 @@ func cone(c: Vector3, r0: float, r1: float, h: float, col: Color, n := 8, cap :=
 		var a := TAU * i / n + turn; var d := TAU * (i + 1) / n + turn; var p := Vector3(cos(a), 0, sin(a)); var q := Vector3(cos(d), 0, sin(d)); var out := (p + q).normalized() + Vector3(0, .2, 0)
 		quad(c + p * r0, c + q * r0, c + q * r1 + Vector3(0, h, 0), c + p * r1 + Vector3(0, h, 0), col, out)
 		if cap and r1 > .01: tri(c + Vector3(0, h, 0), c + p * r1 + Vector3(0, h, 0), c + q * r1 + Vector3(0, h, 0), col, Vector3.UP)
+## A smooth egg, for small living things.
+func ball(c: Vector3, r: Vector3, col: Color, seg := 9, rings := 6) -> void:
+	for i in rings:
+		var a := PI * i / rings - PI / 2; var a2 := PI * (i + 1) / rings - PI / 2
+		for k in seg: var b := TAU * k / seg; var b2 := TAU * (k + 1) / seg; var p := c + Vector3(cos(a) * cos(b), sin(a), cos(a) * sin(b)) * r; var q := c + Vector3(cos(a) * cos(b2), sin(a), cos(a) * sin(b2)) * r; var p2 := c + Vector3(cos(a2) * cos(b), sin(a2), cos(a2) * sin(b)) * r; var q2 := c + Vector3(cos(a2) * cos(b2), sin(a2), cos(a2) * sin(b2)) * r; quad(p, q, q2, p2, col, (p + q2) / 2 - c)
 func blob(c: Vector3, r: float, col: Color, seg := 7) -> void:
 	for j in 4:
 		var b0 := -PI / 2 + PI * j / 4; var b1 := -PI / 2 + PI * (j + 1) / 4

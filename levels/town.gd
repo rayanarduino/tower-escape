@@ -15,6 +15,7 @@ const WALLS := [Color("f4ecdc"), Color("efe0c6"), Color("f7f3ea"), Color("e8d6bc
 
 var crowd: Crowd
 var hours: Hours
+var errands: ErrandsLive
 var _rings: Array[Node3D] = []
 var _sun: DirectionalLight3D
 var _smith: Rig
@@ -22,7 +23,7 @@ var _sails: Node3D
 
 func _build() -> void:
 	mode = "Easy"; rng.seed = 77
-	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people()
+	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people(); errands = ErrandsLive.new(); add_child(errands); errands.town = self
 ## Everything else worth a mark on the map.
 func _chart() -> void:
 	var cols := {"mara": ROOFS[0], "potion": Color("4f8a72"), "bakery": ROOFS[7], "inn": ROOFS[1], "smith": ROOFS[4], "armor": ROOFS[3], "guild": Color("5b4a86"), "barracks": SLATE}
@@ -37,7 +38,11 @@ func room_name(_i: int) -> String: return NAME
 func first_goal() -> String: return "Go to the Tower" if Game.profile.guide_done else "Walk up the avenue to the Tower"
 func tense() -> bool: return true      # people run in the open; the slow walk belongs to the dungeon
 func in_combat() -> bool: return _spar != null and is_instance_valid(_spar) and _spar.engaged()
-func goal() -> Variant: return Vector3(0, 2.2, TOWER_R + 3.0)
+func goal() -> Variant: var g: Variant = errands.goal() if errands and crowd and crowd.ready_ else null; return g if g != null else Vector3(0, 2.2, TOWER_R + 3.0)
+## A night at the inn: the clock jumps, and everybody is where that hour would have them.
+func sleep_until(hour: float) -> void: hours.pass_time(fposmod(hour - hours.h - .01, 24.0) + .01); crowd.resettle(); jobs_changed(); Game.save(); Game.notice.emit("You slept well. It is %s." % Hours.words(hours.h), "good")
+## The small jobs changed: marks, things in the street and the line at the top of the screen follow.
+func jobs_changed() -> void: errands.refresh(); var s := errands.words(); objective.emit(s if s != "" else first_goal())
 ## A climb takes the better part of a morning. The city does not wait for you.
 func start_trial() -> void: hours.pass_time(3.0); super()
 func _visibility(_all := false) -> void: pass
@@ -267,7 +272,7 @@ func _main_street() -> void:
 	_furn(t.done(), _in(s, Vector3(2.9, 0, -3.5)), s.yaw, Vector3(2.4, 2, 1.6)); kit.light(_in(s, Vector3(2.9, 1.1, -2.2)), Color(1, .6, .3), 1.1, 4.0, false)
 	t = TownMesh.new(); for i in 5: t.blob(Vector3(-1.7 + i * .8, 1.18, .05), .16, [Color("d99a4e"), Color("e8bd78"), Color("c47f38")][i % 3], 8)
 	_mesh(t.done(), null, _in(s, Vector3(1.4, 0, -1.2)), true, s.yaw)
-	s = _plot("inn"); _counter(s, Vector3(4.6, 0, -3.0), 5.0, 0, Color("6b4630")); _shelf(s, Vector3(4.6, 0, -4.95), 5.4, 0, CityParts.bottles, 4); s.spots = [Vector3(3.4, 0, -1.9), Vector3(5.6, 0, -1.9)]; s["keep"] = Vector3(4.6, 0, -4.0); s["seats"] = []; _use(_in(s, Vector3(4.6, 0, -2.0)), "Order a meal", func() -> void: ask.emit("shop_inn"), 2.4)
+	s = _plot("inn"); _counter(s, Vector3(4.6, 0, -3.0), 5.0, 0, Color("6b4630")); _shelf(s, Vector3(4.6, 0, -4.95), 5.4, 0, CityParts.bottles, 4); s.spots = [Vector3(3.4, 0, -1.9), Vector3(5.6, 0, -1.9)]; s["keep"] = Vector3(4.6, 0, -4.0); s["seats"] = []; _use(_in(s, Vector3(4.6, 0, -2.0)), "Order a meal", func() -> void: ask.emit("shop_inn"), 2.4); _use(_in(s, Vector3(-6.2, 0, 1.9)), "Take a room upstairs", func() -> void: ask.emit("rest"), 2.2)
 	for q in [Vector3(-3.4, 0, -3.9), Vector3(.0, 0, -4.0), Vector3(1.6, 0, 1.9), Vector3(5.2, 0, 1.8)]:
 		_table(s, q)
 		for i in 3:
