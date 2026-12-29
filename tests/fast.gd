@@ -87,6 +87,7 @@ func city() -> void:
 	ok(kinds.size() == 4, "all four kinds of weather happen: %s" % [kinds.keys()])
 	ok(Hours.words(0.0) == "12:00 in the morning" and Hours.words(13.6) == "1:30 in the afternoon" and Hours.words(23.9) == "11:30 at night", "the hour in words"); var s := {}; Hours.fresh(s); ok(s.hour == 10.0 and s.day == 0, "an old save starts at ten in the morning")
 	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])
+	ok(Folk.PEOPLE.size() == 30, "thirty people with a name"); for p in Folk.PEOPLE: ok(Folk.TALK.get(p.n, []).size() >= 3, p.n + " has something to say")
 	for id: String in Jobs.LIST:
 		var j: Dictionary = Jobs.LIST[id]; var seen := {}; var todo := [""]; ok(j.from in known and j.steps[""].at == j.from, id + " starts with somebody real")
 		while not todo.is_empty():

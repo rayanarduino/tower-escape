@@ -14,6 +14,23 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - On the owner's laptop (Adreno X1-85, 1280x720), the street alone, before the characters: high about 50 ms a frame, medium 29 to 36. Laptop quality not measured. The combined street has not been timed on a graphics card.
 - Not done: motion capture, women, other classes, townsfolk, street sounds of its own.
 
+## The living city and the rest of Floor 1 (branch city/alive, 29 December 2026)
+**The city**
+- An hour of the day that moves (dawn, day, evening, night) and weather (clear, mist, rain, snow). Lamps and windows light up, the market shuts, the inn fills, patrols carry lanterns. A room at the inn passes the time.
+- Thirty named people with a place by day and by evening, and things to say. Greetings and chats follow the hour and the weather.
+- Sixteen errands with choices that people remember. One of them, the hearing about the Tower door, changes what stands beside it, and each answer has its own consequence after Floor 2.
+- Things to do: a race round the wall, the captain's ladder, fishing, dice, the notice board, and the players on the stage, who act out your climbs and get them wrong.
+- A room of your own over the inn, with a window on the Tower and your trophies.
+- The Watch warns, fines, and gives you a night in the cells. The map takes a pin, and shows who wants a word.
+
+**Floor 1**
+- The golden goblin, on half of all climbs: chase it through three rooms. It never counts as a fight and a climb is complete without it.
+- Small things that differ between climbs (dark hall, spilled coins, a lost cat that can come home with you), chosen by the climb's own seed.
+- Each Warden has its own entrance. Whoever finishes without being hit gets a quiet ending, and a mark on the Wall of Names.
+- No combat number was changed.
+
+Tests: `tools/errand_test.tscn` walks every errand and pastime, `tools/floor1_test.tscn` runs the chase and the ending, and `tests/fast.gd` checks all the words and rules. Notices, greetings and small talk were drafted by the Nemotron worker, then chosen and edited.
+
 ## New in 0.7.1
 Outside review of 0.7, checked item by item.
 - Settings read from file are checked against a range and type; damaged values fall back to the default. Test and tool runs use a throwaway settings file.

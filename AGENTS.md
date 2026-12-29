@@ -73,6 +73,8 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 | `actors/real_look.gd`, `real_motion.gd` | Realistic bodies and gear on the game's own skeleton; art scripts in `tools/slice_art/` |
 | `levels/city_fill.gd`, `fill_mesh.gd`, `critters.gd` | What fills the streets, by district; animals |
 | `ai/person.gd`, `ai/crowd.gd`, `ai/streets.gd` | Townsfolk and the street graph they walk |
+| `ai/folk.gd`, `core/jobs.gd`, `ai/errands.gd` | Named people; errands (text and choices); their marks and objects in the street |
+| `levels/hours.gd`, `pastimes.gd`, `mummers.gd`, `own_room.gd` | Hour and weather; race, ladder, fishing, board; the stage; the player's room |
 | `ui/` | Panels, HUD, `mini_map.gd`, title |
 | `tests/`, `tools/` | Tests, bots, random player, screenshot tools |
 
@@ -90,15 +92,15 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 
 ## Where things stand
 
-_Build 0.7.1, 28 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
+_Build 0.7.1 and the living city, 29 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
-- Done: city with shops, castle, temple, market, walls and about 80 townsfolk with routines; Floors 1 and 2; six classes; status card, marks, titles, 44 achievements, relics.
-- 0.7: new swing system for all melee weapons, real two-handed hammer, shield on the arm, air attacks, step-in and cancels, body lean, interpolation on, exact collision, ledge catching, solid city edge, minimap and full map, filled districts, animals, boats, plus menu/save audit fixes.
+- Done: Floors 1 and 2; six classes; authored swings; status card, marks, titles, relics.
+- City (branch `city/alive`): hours and weather, 30 named people, 16 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Check with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
 - Work on a branch and open a pull request; `main` is where builds are cut.
-- 0.7.1: outside review worked through (settings, old saves, navigation start, map shapes, delayed effects), fast test tier.
-- **Realistic street** (test, title Debug page, `levels/slice_street.tscn`): 40 m of the south avenue from scanned materials, with the realistic Knight and goblins, fought by the game's own rules. Off in the main game. After touching it run `godot --headless --fixed-fps 60 -s tools/slice_test.gd`; photograph and time it with `tools/slice_shots.gd`. On the owner's laptop high was 20 frames a second before the characters went in. Next: his verdict, then a frame rate to aim at.
-- Next: owner's `speedtest.txt` and real frame rate on his ARM laptop (plaza is about 2M triangles; look there first); camera in boss fights and tight rooms; balance review after step-in/cancels.
-- Later: city stories and jobs (Stage 4), faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 plan (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
+- Realistic test street (own scene, the game itself is unchanged): tag `street-look-1` is the look the owner approved; keep it. Pull request 14 makes it faster and smoother.
+- Next: the owner plays the city and Floor 1; then the approved look on the avenue and plaza of the real game; then Floor 2.
+- Also open: frame rate on the owner's ARM laptop (plaza is about 2M triangles; look there first); camera in tight rooms; balance review after step-in/cancels.
+- Later: the city growing as floors fall (Stage 4), faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 3 to 100 (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 
 ## Reviewing or optimising
 
