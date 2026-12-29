@@ -111,11 +111,19 @@ func nearest() -> Enemy:
 
 func free0() -> bool: return p.state == Player.S.FREE
 func reach_of() -> float: return p.weapon().reach + .2
+## The robot cannot read a room. This stands in for a player who has seen what the floor is about: every few seconds of a fight, one candle out or one blow on the standard.
+func idea() -> void:
+	if not w is HighFloor: return
+	var h := w as HighFloor; var lit: Array = h._wicks.filter(func(W: Dictionary) -> bool: return W.room == h.room_i and W.lit); lit.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.h > b.h)
+	if lit.size() > (1 if h.fighting_warden() else 0): h.snuff(lit[0]); return
+	for d in h._dummies.duplicate():
+		if d is HighFloor.Standard and d.global_position.distance_to(p.global_position) < 14.0: d.struck({"dmg": 22.0}, d.global_position + Vector3(0, 1, 0)); return
 func fight() -> void:
 	var n := 0; var circ := 1.0
 	while not foes().is_empty() or w._boss_state in [1, 2, 3]:
 		if p.dead: return
 		n += 1
+		if n % 240 == 0: idea()
 		if n > 60 * 240: out("fight ran too long"); return
 		if w._boss_state in [1, 2]: mv = Vector2.ZERO; await tick(); continue
 		var tgt: Node3D = nearest()
