@@ -1,10 +1,11 @@
 class_name Kitchens
 extends HighFloor
 ## Floor 4. The ovens breathe out on a beat, and do not mind who is standing there. It has been eight o'clock for a long time.
-const TALK := [["Is it done?", "It is black.", "Then it is done."], ["Who put salt in the salt?", "It was already salt.", "Now it is twice."], ["The oven sneezed.", "Ovens do not sneeze.", "Then who burned your hat?"], ["Eight o'clock.", "It was eight before.", "It is a long eight."], ["I peeled a stone.", "Why?", "It was in with the potatoes."], ["Stir it.", "It is stirring me.", "Then you are nearly soup."], ["What is for supper?", "Supper.", "Again?"]]
+const TALK := [["Is it done?", "It is black.", "Then it is done."], ["Who put salt in the salt?", "It was already salt.", "Now it is twice."], ["The oven sneezed.", "Ovens do not sneeze.", "Then who burned your hat?"], ["Eight o'clock.", "It was eight before.", "It is a long eight."], ["I peeled a stone.", "Why?", "It was in with the potatoes."], ["Stir it.", "It is stirring me.", "Then you are nearly soup."], ["What is for supper?", "Supper.", "Again?"], ["Is the bread burnt?", "It is a brick.", "Then build with it."], ["Why is the spoon bent?", "I stirred a rock.", "Then use the rock."], ["Did you salt the turnips?", "I salted the air.", "Then the air is dinner."], ["How many potatoes?", "Seven in the pot.", "Then we need eight."]]
+const MUTTER := ["Eight o'clock.", "Elbows off the table.", "It is nearly done.", "Who let you in my kitchen?", "Hold still. It is only carving."]
 var _hand: Node3D; var _pushes := 0; var _clock: Interactable; var _clock_t := 0.0
 
-func _build() -> void: super(); _gossip.talk = TALK
+func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER
 func _dress(i: int, q: Dictionary, L: float) -> void:
 	if i == 0: kit.panel(at(q, -5.9, 5.0, 1.8), 90, "[ Kitchens ]\nThe floor glows first.\nThen it does not matter\nwho you work for.", Vector2(2.2, 1.15)); return
 	if q.kind in ["hall", "cover", "dais"]: ovens(q); _pans(q, L)

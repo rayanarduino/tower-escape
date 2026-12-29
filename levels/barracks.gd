@@ -2,8 +2,9 @@ class_name Barracks
 extends HighFloor
 ## Floor 8. They hold because the standard stands. Knock it down and they are only tired; then somebody could tell them so.
 const TALK := [["Who goes there?", "Me.", "You went there yesterday."], ["Left, right.", "Which is left?", "The one that hurts."], ["When does the war end?", "Friday.", "It was Friday."], ["I polished my helmet.", "That is a pot.", "It is a clean pot."], ["Hold the line.", "What is it tied to?", "Hold it anyway."], ["Permission to sit?", "Denied.", "Permission to fall over?"]]
+const MUTTER := ["Hold the line.", "What is the order?", "Has it come? The order?", "Stand down, somebody. Somebody say it."]
 var _horns := {}
-func _build() -> void: super(); _gossip.talk = TALK
+func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER
 func _dress(i: int, q: Dictionary, L: float) -> void:
 	if i == 0: kit.panel(at(q, -5.9, 5.0, 1.8), 90, "[ Standing Orders ]\nWhile the standard stands,\nso do we. When it falls,\nlisten for the horn.", Vector2(2.2, 1.15)); return
 	if q.pack == "": return

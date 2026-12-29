@@ -7,12 +7,13 @@ const NEED := 5
 const WEIGHS := {"weak": 1, "goblin": 1, "archer": 1, "shaman": 1, "stalker": 1, "warrior": 2, "brute": 3}
 ## Where the pan is, and where the stones wait, in each kind of room.
 const PLACE := {"dais": [[-7.0, 18.0], [[8.4, 7.0], [8.4, 9.4], [-8.4, 6.4]]], "cover": [[8.4, 9.4], [[-9.2, 9.0], [-9.4, 17.0], [4.6, 22.6]]], "lane": [[-8.6, 18.6], [[3.8, 5.4], [3.8, 25.0], [-6.0, 4.2]]]}
-const TALK := [["You said it was feathers.", "It is feathers.", "It is a lot of feathers."], ["Whose turn is it?", "It was mine yesterday.", "Then you know the way."], ["What is in the box?", "The box.", "It is a very good box."], ["My back aches.", "Which part?", "The part behind the front."], ["You are heavier than me.", "I had lunch.", "You had MY lunch."], ["This step sticks.", "Every third one does.", "I count four."]]
+const TALK := [["You said it was feathers.", "It is feathers.", "It is a lot of feathers."], ["Whose turn is it?", "It was mine yesterday.", "Then you know the way."], ["What is in the box?", "The box.", "It is a very good box."], ["My back aches.", "Which part?", "The part behind the front."], ["You are heavier than me.", "I had lunch.", "You had MY lunch."], ["This step sticks.", "Every third one does.", "I count four."], ["I left my kettle at the bottom.", "I left mine at the top.", "Then we meet in the middle, with cups."], ["The step sticks up.", "I hammered it flat yesterday.", "It remembers."], ["Tie the rope to the sack and pull.", "I pulled. The sack stayed.", "Then you are the sack."]]
+const MUTTER := ["I am sorry. I must move my left boot.", "I would rather share my bread than fight.", "My knees creak. Do not mind them.", "I was told that it would only be a moment.", "Let us sit, and talk.", "Please do not make me get up."]
 
 var _pans: Array = []        ## [room, middle, plate, block, pointer, stones on it, how far down]
 var _seat: Node3D; var _on_seat := 0; var _seat_need := 4; var _huge: Node3D
 
-func _build() -> void: super(); _gossip.talk = TALK + Gossip.TALK
+func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER + Gossip.TALK
 
 func _dress(i: int, q: Dictionary, L: float) -> void:
 	if i == 0: _well(q); return

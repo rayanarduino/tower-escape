@@ -159,5 +159,12 @@ func _ascent() -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	if player == null or player.dead: return
-	_tick_bell(dt); _tick_lamps(dt); _tick_wicks(dt); _tick_own(dt)
+	_tick_bell(dt); _tick_lamps(dt); _tick_wicks(dt); _tick_mutter(dt); _tick_own(dt)
 func _tick_own(_dt: float) -> void: pass
+## What a Warden says under its breath while it is trying to hit you. Never the same thing twice running.
+var mutter: Array = []; var _say_t := 6.0; var _muttered := -1
+func _tick_mutter(dt: float) -> void:
+	if mutter.is_empty() or not fighting_warden(): return
+	_say_t -= dt
+	if _say_t > 0: return
+	_say_t = randf_range(9.0, 14.0); _muttered = (_muttered + 1 + randi() % maxi(1, mutter.size() - 1)) % mutter.size(); Gossip.float_over(boss, mutter[_muttered], 2.6)

@@ -2,7 +2,8 @@ class_name Unlit
 extends HighFloor
 ## Floor 6. What lives here will not come into lamplight. A lamp is a wall, for a while; every lamp in a room at once is a morning.
 const TALK := [["Did you hear that?", "Yes.", "It was me."], ["Who moved the wall?", "That is my back.", "Sorry, wall."], ["I painted you.", "It is all black.", "It is very like you."], ["Is it night?", "It is always night.", "Then good night."], ["Somebody lit one.", "Where?", "Do not look. It gets in."], ["There were nine portraits.", "And now?", "They are looking for the ninth."]]
-func _build() -> void: super(); _gossip.talk = TALK; lamp_burns = {"Easy": 34.0, "Normal": 27.0}.get(mode, 22.0)
+const MUTTER := ["Warm. Warmer.", "You breathe on the left.", "Stand still. It is kinder.", "I heard your buttons."]
+func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER; lamp_burns = {"Easy": 34.0, "Normal": 27.0}.get(mode, 22.0)
 func _dress(i: int, q: Dictionary, L: float) -> void:
 	if i == 0: kit.panel(at(q, -5.9, 5.0, 1.8), 90, "[ The Gallery ]\nThey will not come\ninto lamplight.\nLamps do not last.", Vector2(2.2, 1.15)); return
 	_portraits(q, L); if SPOT3.has(q.kind): for s in SPOT3[q.kind]: lamp_at(at(q, s[0], s[1]), i)

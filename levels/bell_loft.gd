@@ -1,10 +1,11 @@
 class_name BellLoft
 extends HighFloor
 ## Floor 5. The bell has weight. Hold your guard or be off the ground when it goes; they never learned to. (Every fifth floor ends on a landing to rest on.)
-const TALK := [["What?", "I said what?", "What?"], ["It rang.", "I felt it in my teeth.", "You have two teeth."], ["Eleven rings yesterday.", "Twelve.", "One of them was my head."], ["I put wax in my ears.", "Does it help?", "It is Tuesday."], ["Do not pull that rope.", "Which rope?", "The one you are holding."], ["He never hears it.", "Lucky.", "He never hears supper either."]]
+const TALK := [["What?", "I said what?", "What?"], ["It rang.", "I felt it in my teeth.", "You have two teeth."], ["Eleven rings yesterday.", "Twelve.", "One of them was my head."], ["I put wax in my ears.", "Does it help?", "It is Tuesday."], ["Do not pull that rope.", "Which rope?", "The one you are holding."], ["He never hears it.", "Lucky.", "He never hears supper either."], ["Is the echo gone?", "It is hiding in the wall.", "Then call it back."], ["Did you hear a knock?", "I heard a clock.", "Then it is eight."]]
+const MUTTER := ["SPEAK UP.", "WAS THAT THE BELL?", "NO VISITORS BEFORE NOON.", "WHAT?"]
 var _pulls := {}; var _rope_t := 0.0; var _ropes: Array = []; var _tied := 0; var _hang := 0.0
 
-func _build() -> void: super(); _gossip.talk = TALK; _toll_every = {"Easy": 19.0, "Normal": 16.0}.get(mode, 13.0); _toll = 8.0
+func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER; _toll_every = {"Easy": 19.0, "Normal": 16.0}.get(mode, 13.0); _toll = 8.0
 func _dress(i: int, q: Dictionary, L: float) -> void:
 	if i == 0: kit.panel(at(q, -5.9, 5.0, 1.8), 90, "[ When it goes ]\nHold your guard,\nor be off the ground.\nNobody told the goblins.", Vector2(2.2, 1.15)); return
 	if q.kind == "thorns": return

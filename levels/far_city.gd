@@ -49,6 +49,12 @@ func deck(x0: float, x1: float, z0: float, z1: float, along_x := false, y := 0.0
 			var p := Vector3((x0 + x1) / 2, y - .06, (z0 + z1) / 2) + (Vector3(b, 0, a) if along_x else Vector3(a, 0, b)); t.box(p, Vector3(s - .02, .12, pw - .02) if along_x else Vector3(pw - .02, .12, s - .02), c, Basis(), 63 - 4)
 	for q in [[Vector3((x0 + x1) / 2, y - .28, z0 + .1), Vector3(x1 - x0, .34, .2)], [Vector3((x0 + x1) / 2, y - .28, z1 - .1), Vector3(x1 - x0, .34, .2)], [Vector3(x0 + .1, y - .28, (z0 + z1) / 2), Vector3(.2, .34, z1 - z0)], [Vector3(x1 - .1, y - .28, (z0 + z1) / 2), Vector3(.2, .34, z1 - z0)]]: t.box(q[0], q[1], col.darkened(.42))
 	t.box(Vector3((x0 + x1) / 2, y - .17, (z0 + z1) / 2), Vector3(x1 - x0 - .1, .04, z1 - z0 - .1), col.darkened(.42)); _mesh(t.done(), null); _solid(Vector3((x0 + x1) / 2, y - .3, (z0 + z1) / 2), Vector3(x1 - x0, .6, z1 - z0)); map_rects.append([Rect2(x0, z0, x1 - x0, z1 - z0), col])
+## A straight flight of steps from one place to a higher one, in any direction. `a` and `b` are the middle of its two ends.
+func flight(a: Vector3, b: Vector3, w: float, col := STONE) -> void:
+	var d := b - a; var L := Vector2(d.x, d.z).length(); var yaw := atan2(d.x, d.z); var n := maxi(2, roundi(absf(d.y) / .19)); var t := TownMesh.new(); var bs := Basis(Vector3.UP, yaw)
+	for i in n: var y := lerpf(a.y, b.y, (i + (1.0 if d.y > 0 else 0.0)) / n); var p := a + bs * Vector3(0, 0, L * (i + .5) / n); t.box(Vector3(p.x, y - .35, p.z), Vector3(w, .7, L / n + .03), col.darkened(.05 * (i % 2)), bs)
+	for s in [-1.0, 1.0]: t.box((a + b) / 2 + bs * Vector3(s * (w / 2 - .06), -.30, 0), Vector3(.16, .8, d.length()), col.darkened(.14), bs * Basis(Vector3.RIGHT, -atan2(d.y, L)))
+	_mesh(t.done()); var e := atan2(d.y, L); kit.col_box((a + b) / 2 + bs * (Basis(Vector3.RIGHT, -e) * Vector3(0, -.25, 0)) + Vector3(0, .05, 0), Vector3(w, .5, d.length() + .25), Vector3(-e, yaw, 0))
 ## Posts and two ropes. Solid enough to lean on, low enough to jump.
 func rail(a: Vector3, b: Vector3, col := Color("7a5b40")) -> void:
 	var L := a.distance_to(b); var n := maxi(1, roundi(L / 2.4)); var d := (b - a) / n; var yaw := atan2(d.x, d.z); var t := TownMesh.new(); var bs := Basis(Vector3.UP, yaw)

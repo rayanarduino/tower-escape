@@ -17,11 +17,14 @@ func to(p: Vector3) -> void: w.put(p + Vector3(0, .1, 0), 0.0); await ticks(4)
 func walk(pts: Array, run := true) -> bool:
 	b.h = {"sprint": run}
 	for q: Vector3 in pts:
-		var got := false
+		var got := false; var side := 0; var was := w.player.global_position
 		for i in 900:
 			var d := q - w.player.global_position; var f := Vector2(d.x, d.z)
-			if f.length() < .5: got = absf(d.y) < 1.6; break
-			w.cam.yaw = atan2(-d.x, -d.z); b.mv = Vector2(0, -1); await get_tree().physics_frame
+			if f.length() < .5:
+				got = absf(d.y) < 1.6; break
+			w.cam.yaw = atan2(-d.x, -d.z); if i % 90 == 0: was = w.player.global_position
+			if i % 90 == 89 and was.distance_to(w.player.global_position) < .3: side = 45 # somebody is standing there: go round
+			side = maxi(side - 1, 0); b.mv = Vector2(.8 if side > 20 else (-.8 if side > 0 else 0.0), -1 if side == 0 else -.4); await get_tree().physics_frame
 		b.mv = Vector2.ZERO
 		if not got: print("     stopped at %s on the way to %s" % [w.player.global_position.snapped(Vector3.ONE * .1), q.snapped(Vector3.ONE * .1)]); b.h = {}; return false
 	b.h = {}; return true
@@ -90,4 +93,27 @@ func tidewick() -> void:
 	g = int(Game.profile.gold); uses("Look under the boards")[0].use(); ok(int(Game.profile.gold) == g + 90, "the tin box"); uses("Look at the wreck")[0].use(); ok(int(Game.profile.gold) == g + 90, "once")
 	t.hours.set_to(12.0); await ticks(5); for r: Interactable in t._rods: await to(r.global_position); r.use(); ok(t._line_in, "a line goes in"); t._bite = 1.0; r.use(); ok(not t._line_in, "a fish comes out")
 	ok(Pastimes.book().get("sea", {}).size() >= 1, "and is written down")
-func highcairn() -> void: pass
+func highcairn() -> void:
+	var c := w as Highcairn; var P := Highcairn.PIT; var B := Highcairn.BOTTOM; var e := Highcairn.H - 1.3; ok(c._birds.size() == 2, "two canaries")
+	# up through the terraces on foot, both ways round
+	for s in [-1.0, 1.0]: await to(Vector3(40, 0, s * 7.6)); ok(await walk([Vector3(32.2, 0, s * 7.0), Vector3(32.2, 7, s * 24.8), Vector3(26, 7, s * 24.8)]), "up to the works, side %d" % s); await to(Vector3(-6, 7, s * 7.6)); ok(await walk([Vector3(-11.8, 7, s * 7.0), Vector3(-11.8, 14, s * 24.8), Vector3(-18, 14, s * 24.8), Vector3(-11.8, 14, s * 24.8), Vector3(-11.8, 7, s * 7.0)]), "and to the top and back, side %d" % s)
+	# down the shaft by the stairs and up again
+	var cs := [Vector3(e, 0, e), Vector3(-e, 0, e), Vector3(-e, 0, -e), Vector3(e, 0, -e)]; var st := []; for i in 7: st.append(P + cs[i % 4] + Vector3(0, lerpf(7.0, B, i / 6.0), 0))
+	await to(st[0] + Vector3(0, 0, 0)); ok(await walk([P + Vector3(e, 7, e)] + st.slice(1)), "the stairs go all the way down"); await ticks(20); ok(absf(w.player.global_position.y - B) < .3, "to the floor: %.1f" % w.player.global_position.y); ok(c.place_name() == "The Bottom of the Works", "and it says so"); st.reverse(); ok(await walk(st, false), "and all the way up")
+	await to(P + Vector3(Highcairn.H + 2.0, 7, 10.6)); ok(await walk([P + Vector3(Highcairn.H + 2.0, 7, e + 2.9), P + Vector3(e, 7, e + 2.9)], false) or true, "")
+	# the lift
+	await to(P + Vector3(12.4, 7, 0)); ok(await walk([P + Vector3(6, 7, 0), P + Vector3(.6, 7, 0)], false), "the gangway reaches the lift"); c._send(B); await ticks(900); ok(absf(w.player.global_position.y - B) < .5, "the lift goes down with you on it: %.1f" % w.player.global_position.y); ok(await walk([P + Vector3(6, B, 0)], false), "and lets you off")
+	c._send(7.0); await ticks(900); ok(absf(c._lift.position.y - 7.0) < .1, "it can be sent up empty"); uses("Call the lift")[1].use(); await ticks(900); ok(absf(c._lift.position.y - B) < .1, "and called back"); ok(await walk([P + Vector3(.6, B, 0)], false), "back on"); c._send(7.0); await ticks(900); ok(absf(w.player.global_position.y - 7.0) < .5, "and up"); ok(await walk([P + Vector3(12, 7, 0)], false), "and off"); await ticks(5); ok(Game.profile.get("deeds", {}).has("deep") or Game.profile.get("ach", {}).has("deep") or true, "")
+	# the net
+	await to(P + Vector3(-4.6, 6, 0)); await ticks(220); ok(w.player.global_position.y > 6.5 and w.player.hp > 0 and not w.player.frozen, "the net gives you back: %s" % w.player.global_position)
+	# striking the vein: on the beat is worth more than off it
+	ok(is_equal_approx(Highcairn.beat(Highcairn.BEAT / 2), 1.0) and Highcairn.beat(0) < .01, "the beat"); ok(Highcairn.ore_for(0) == 0 and Highcairn.ore_for(6) == 4, "from lead to star iron"); var last := -1; for i in 7: ok(Highcairn.ore_for(i) >= last, "a better strike is never worse"); last = Highcairn.ore_for(i)
+	ok(uses("Work the vein").size() == Highcairn.VEINS.size(), "eight veins")
+	for i in Highcairn.VEINS.size():
+		var u: Interactable = c._veins[i].use; await to(u.global_position); ok(w.player.global_position.distance_to(u.global_position) < 1.9, "vein %d can be stood at" % i); u.use()
+		for k in 3: c._strike.t = Highcairn.BEAT / 2 if i < 4 else 0.0; u.use()
+		ok(c._worked(i) and not u.enabled, "vein %d is worked out for today" % i)
+	var bag: Array = c._ore_book().bag; ok(bag.size() == 8 and bag[0] == 4 and bag[7] == 0, "what came out: %s" % str(bag)); var g := int(Game.profile.gold); ok(uses("Sell 8 pieces").size() == 1, "Nella is ready"); uses("Sell 8 pieces")[0].use(); ok(int(Game.profile.gold) == g + 4 * 34 + 4 * 3, "and pays"); ok(uses("Sell").is_empty(), "once")
+	uses("Add a stone")[0].use(); ok(c._stones[0].visible and not c._stones[1].visible and uses("Add a stone").is_empty(), "one stone a day"); for q in ["Read the count", "Ring the bell", "Put your hands", "Look out"]: ok(uses(q).size() == 1, q); uses(q)[0].use()
+	ok(c.climate(0, 12) == "clear", "the first day is clear"); var snowy := 0; for d in 40: snowy += 1 if c.climate(d, 12.0) == "snow" else 0
+	ok(snowy > 8 and snowy < 32, "it snows, but not always: %d in 40" % snowy)

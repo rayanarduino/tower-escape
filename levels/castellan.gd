@@ -2,10 +2,11 @@ class_name CastellansHall
 extends HighFloor
 ## Floor 10. He judges what you did on the way up, and each of his rooms asks again something an earlier floor asked.
 const TALK := [["State your name.", "You know my name.", "State it anyway."], ["Is he in a good mood?", "He has never been in one.", "Has he tried?"], ["What did they do?", "They came up.", "All the way up?"], ["Stand up straight.", "I am.", "Straighter than that."], ["Guilty.", "Of what?", "It does not say."]]
+const MUTTER := ["You will wipe your feet.", "In this hall, we announce ourselves.", "I was called something. It was a good name.", "State your business."]
 ## Every Warden who could be let off, and what is said of it here.
 const WITNESS := {"sitter": "The Sitter says that somebody held it for him.", "carver": "The Carver says that it is nine o'clock.", "ringer": "The Ringer says nothing. He says it kindly.", "marksman": "The Marksman says that it was warm.", "eater": "The Candle Eater says thank you.", "captain": "The Captain has stopped. He says that you may tell anyone.", "nurse": "The Quiet One was not heard to complain."}
 var _ticket := 0; var _call := 0; var _call_t := 0.0; var _queue := true; var _speak: Interactable
-func _build() -> void: super(); _gossip.talk = TALK; _toll_every = 0.0
+func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER; _toll_every = 0.0
 static func let_off() -> int: return WITNESS.keys().filter(func(k: String) -> bool: return String(Game.cur().story.get(k, "")) == "relieved").size()
 static func has_names() -> bool: return range(3, 10).all(func(f: int) -> bool: return f in Game.cur().ledger)
 func _dress(i: int, q: Dictionary, L: float) -> void:

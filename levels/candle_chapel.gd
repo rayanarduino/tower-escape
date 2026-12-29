@@ -2,8 +2,9 @@ class_name CandleChapel
 extends HighFloor
 ## Floor 7. The candles mend the choir. Snuff them, and they stay hurt; snuff them in the hymn's own order, and the service is over.
 const TALK := [["Sing up.", "I do not know the words.", "Nobody does. Sing up."], ["Is this the end?", "It is the middle.", "It was the middle yesterday."], ["Who blew that out?", "I sneezed.", "Kneel, and sneeze quietly."], ["I lit nine hundred.", "I counted eight.", "Eight hundred?", "Eight."], ["My knees hurt.", "Offer it up.", "To whom? His hurt too."], ["Amen.", "Not yet.", "Amen now?"]]
+const MUTTER := ["More light.", "Just one more.", "Do not blow. Please, do not blow."]
 var _order := {}; var _done_ := {}; var _spoiled := {}
-func _build() -> void: super(); _gossip.talk = TALK
+func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER
 func _dress(i: int, q: Dictionary, _L: float) -> void:
 	if i == 0: kit.panel(at(q, -5.9, 5.0, 1.8), 90, "[ Order of Service ]\nThe light mends them.\nThe shortest candle\nhas waited longest.", Vector2(2.2, 1.15)); return
 	if q.kind == "hall": # pews

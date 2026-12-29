@@ -97,6 +97,8 @@ const LIST := {
 	"low_tide": {"g": 3, "name": "Under the Floorboards", "how": "Reach the lighthouse on foot, across the bottom of the sea."},
 	"shells": {"g": 3, "name": "Good Business", "how": "Sell thirty shells to Pim Cockle."},
 	"argue": {"g": 3, "name": "Your Turn", "how": "Watch the lighthouse answer the Tower, from the gallery."},
+	"ore": {"g": 3, "name": "Something You Would Kick", "how": "Bring Nella Voss a piece of star iron."},
+	"stone": {"g": 3, "name": "One More Stone", "how": "Add seven stones to the cairn, on seven different days."},
 	"deep": {"g": 3, "name": "The Other Direction", "how": "Ride the lift to the bottom of Highcairn, and climb back out by the stairs."},
 	"talk": {"g": 3, "name": "Good Neighbour", "how": "Speak with 20 different people.", "title": "neighbour"},
 	"watched": {"g": 3, "name": "Known to the Watch", "how": "Give the guards a reason five times.", "tally": ["warned", 5], "title": "known"},
