@@ -23,7 +23,7 @@ func go() -> void:
 	SaveStore.dir = "user://floor2_test_%d/" % OS.get_process_id(); Floors.released = 2
 	# the Cold Store
 	await start("Normal", seed_for(""), [], 1); await ticks(30); var sl := of("r1"); ok(sl.size() == 4 and sl.all(func(e: Enemy) -> bool: return e.asleep), "everybody is asleep")
-	await go_to(w.at(w.plan[1], 0, 1.5)); ok(use("Wind"), "the box can be wound")
+	await go_to(w.at(w.plan[1], 0, 1.5)); ok(use("Wind"), "the box can be wound"); await go_to(w.at(w.plan[1], -1.6, 8.4)); w._mumble = 0; await ticks(70); ok(sl.any(func(e: Enemy) -> bool: return e.get_children().any(func(c: Node) -> bool: return c is Label3D and "..." in c.text)), "somebody talks in their sleep")
 	for i in 12: w.make_noise(sl[0].global_position, 20, "swing"); await ticks(6)
 	ok(sl.all(func(e: Enemy) -> bool: return e.asleep), "nobody hears a thing while it plays"); await go_to(w.at(w.plan[1], 3.0, 2.0)); ok(use("Take the musical"), "the box can be taken"); await ticks(200)
 	ok(sl.filter(func(e: Enemy) -> bool: return not e.asleep).size() >= 1, "and the silence wakes one"); ok(Game.flag("box"), "the box is remembered")

@@ -49,6 +49,7 @@ Until now Floor 2 was Floor 1's masonry in red. Brief: `docs/floors/02.md`.
 - Its own look: oak beams, hanging hams, cheese racks, ice, half-made casks, and the Great Tun, a cask as big as a house.
 - Ways through besides fighting: a musical box that keeps the Cold Store asleep, and a cord that opens the Great Tun; the coopers drink, nod off, and the gate opens.
 - The Keeper of Keys has an entrance and two prisoners in real cages. Afterwards they walk back in by themselves. Leaving them the keys changes later climbs, and the city notices.
+- Sleepers talk in their sleep when you come near.
 - On some climbs one barrel is not a barrel, or the Cooperage lamps have burned down.
 - No combat number changed. Nightmare robots with sword and spear, three seeds each: 4 of 6 cleared before, 5 of 6 after. Frame time on the laptop, medium, 1280x720: 12.6 to 16.5 ms before, 12.8 to 16.9 after.
 - Test: `tools/floor2_test.tscn`. No human playtest yet.
