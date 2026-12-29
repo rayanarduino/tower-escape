@@ -22,7 +22,7 @@ shade, at evening, and under the inn's lanterns.
 
 Warm stone and whitewash carry the street; each shop owns one clear colour,
 and its keeper wears a quieter version of it. Nobody wears the Tower's gold
-except the Guild clerk's seal cord: gold means the Tower.
+except the Registrar's seal cord: gold means the Tower.
 
 | Where | Colour | Use |
 |---|---|---|
@@ -35,7 +35,7 @@ except the Guild clerk's seal cord: gold means the Tower.
 | The Last Lantern | warm amber light, deep plum-brown wood | Innkeeper's waistcoat; lantern glow is the evening key light |
 | The Cinder Anvil | charcoal, iron grey, ember orange (sparingly) | Smith's apron; ember only in the forge, not on clothes |
 | Hale and Daughter | madder red `#b5544a` | Armourer's lacing and daughter's ribbon |
-| Climbers' Guild | slate violet `#5b4a86`, parchment, one gold cord | Clerk's coat; gold cord is the only gold on the street |
+| Climbers' Guild | slate violet `#5b4a86`, parchment, one gold cord | Registrar's coat; gold cord is the only gold on the street |
 | Bunting (z 70 to 124) | the seven shop colours, faded one step | Festival only; everyday street keeps bunting down or sun-faded |
 
 Rules that keep it readable:
@@ -58,7 +58,7 @@ Heights are for the shared humanoid skeleton; keep the upright walk and the
 liked movement feel. Build means silhouette first: at 20 m you should know
 who it is from outline and one colour before you see a face.
 
-### 1. Mara Venn, keeper of Mara's Stores
+### 1. Mara, keeper of Mara's Stores
 
 - **Age / build:** 52, 1.68 m, sturdy, upright, forearms of someone who lifts
   crates daily. Moves briskly, stops square-on to talk.
@@ -72,21 +72,21 @@ who it is from outline and one colour before you see a face.
 - **Where / doing:** her doorway and the crates outside it, checking lists,
   calling prices. The street's memory: she knows everyone's name.
 
-### 2. Tomas Reed, herbalist of The Green Bottle
+### 2. Odile, alchemist of The Green Bottle
 
-- **Age / build:** 34, 1.80 m, lean and slightly stooped from bending over
-  beds and benches. Slow, careful hands.
-- **Face / hair:** pale olive skin, dark brown hair tied back, short beard
-  with a pale streak, green-stained fingertips.
+- **Age / build:** 44, 1.66 m, lean and slightly stooped from bending over
+  beds and benches. Slow, careful hands; knees that complain on stairs.
+- **Face / hair:** pale olive skin, dark brown hair tied back with a pale
+  streak at one temple, green-stained fingertips.
 - **Clothes:** sage-green long coat with big patch pockets, off-white shirt,
   bottle-green sash at the waist, brown trousers tucked into soft boots.
   A bandolier of small corked bottles across the chest, glass catching light.
-- **Recognise him by:** the bottle bandolier and the sash; faint green glass
-  glints when he turns.
-- **Where / doing:** window boxes and herb bundles by his door, sniffing,
+- **Recognise her by:** the bottle bandolier and the sash; faint green glass
+  glints when she turns.
+- **Where / doing:** window boxes and herb bundles by her door, sniffing,
   trimming, labelling. Window shows rows of green bottles, backlit.
 
-### 3. Pell Ader, baker of Pell's Bakery
+### 3. Pell, baker of Pell's Bakery
 
 - **Age / build:** 41, 1.72 m, round and strong, flour to the elbows by
   mid-morning. Cheerful, talks with his hands.
@@ -100,22 +100,21 @@ who it is from outline and one colour before you see a face.
 - **Where / doing:** doorway with trays, feeding the oven visible through the
   window, handing the first loaf to whoever is passing. Smell sells it.
 
-### 4. Sera Lonn, innkeeper of The Last Lantern
+### 4. Tam Orrel, innkeeper of The Last Lantern
 
-- **Age / build:** 47, 1.75 m, tall and composed, posture like a former
-  climber. Unhurried; the street slows near her door.
-- **Face / hair:** deep brown skin, black hair in a long braid over one
-  shoulder with a single amber bead, calm eyes, one old scar through an
-  eyebrow.
-- **Clothes:** deep plum-brown waistcoat over a cream blouse with wide
-  sleeves, long dark skirt with an embroidered amber hem, leather belt with
-  a small lantern hook (empty by day). Shawl over one arm in the evening.
-- **Recognise her by:** the braid with the amber bead and the plum waistcoat;
-  at night she stands in her own lantern light.
+- **Age / build:** 47, 1.78 m, tall and composed, posture like a former
+  climber. Unhurried; the street slows near his door.
+- **Face / hair:** deep brown skin, black hair tied back with a single
+  amber bead his gran wore, calm eyes, one old scar through an eyebrow.
+- **Clothes:** deep plum-brown waistcoat over a cream shirt with wide
+  sleeves, dark trousers with an embroidered amber cuff, leather belt with
+  a small lantern hook (empty by day). A towel over one arm in the evening.
+- **Recognise him by:** the amber bead and the plum waistcoat; at night he
+  stands in his own lantern light.
 - **Where / doing:** inn steps at opening and closing, chalking the board,
   watching the avenue. Rooms, rumours and the day's last news live here.
 
-### 5. Bram Kett, smith of The Cinder Anvil
+### 5. Brannoch Vey, smith of The Cinder Anvil
 
 - **Age / build:** 58, 1.78 m, broad chest and shoulders, arms like rope,
   slight limp he ignores. Economical movement.
@@ -143,35 +142,35 @@ who it is from outline and one colour before you see a face.
 - **Where / doing:** her doorway with a breastplate on a stand, tapping
   metal, fitting climbers. Window: armour pieces on stands, red awning above.
 
-### 7. Ivo Marr, clerk of the Climbers' Guild
+### 7. Registrar Voss, keeper of the Climbers' Guild
 
-- **Age / build:** 63, 1.74 m, slight and precise, ink on the right cuff,
+- **Age / build:** 63, 1.70 m, slight and precise, ink on the right cuff,
   walks as if the street were a ledger: straight lines, no hurry.
-- **Face / hair:** pale skin, white hair combed back, neat white moustache,
+- **Face / hair:** pale skin, white hair combed back into a tight bun,
   pince-nez. Kind eyes, formal mouth.
 - **Clothes:** slate-violet long coat with parchment-pale collar and cuffs
-  (they catch evening light), cream waistcoat, dark trousers, polished
-  shoes. The Guild seal on a single gold cord at his chest; a ledger under
+  (they catch evening light), cream waistcoat, dark skirt, polished
+  shoes. The Guild seal on a single gold cord at her chest; a ledger under
   one arm, always.
-- **Recognise him by:** violet coat, gold cord, ledger. The only formal
+- **Recognise her by:** violet coat, gold cord, ledger. The only formal
   silhouette on the street.
 - **Where / doing:** Guild steps at bell times, reading names, pinning
-  notices. He is how the Tower enters the street's day.
+  notices. She is how the Tower enters the street's day.
 
-### 8. Nia Solt, lamplighter and street sweeper
+### 8. Fenn, lamplighter and street sweeper
 
-- **Age / build:** 19, 1.62 m, slight and quick, everywhere at once. The
+- **Age / build:** 19, 1.68 m, slight and quick, everywhere at once. The
   street's youngest worker and its early riser.
 - **Face / hair:** golden-brown skin, black curly hair cut short, a gap
   tooth, perpetually amused.
 - **Clothes:** mustard-yellow short jacket (sun-faded, not bright), striped
   shirt, patched brown trousers rolled at the calf, bare ankles, worn shoes.
   Long lamplighter's pole over one shoulder at dusk, broom by day, a ring of
-  lamp keys and a small oil can at her belt.
-- **Recognise her by:** the pole at dusk and the mustard jacket; she is the
+  lamp keys and a small oil can at his belt.
+- **Recognise him by:** the pole at dusk and the mustard jacket; he is the
   moving point of light the evening street is timed by.
 - **Where / doing:** the whole avenue: sweeping at dawn, lamps at dusk,
-  errands between. She connects the seven shops; small jobs start with her.
+  errands between. He connects the seven shops; small jobs start with him.
 
 ## Dressing the crowd from these eight
 
@@ -182,7 +181,7 @@ until the speed gate passes. Variants, in order of cheapness:
    jacket and skirt colours rotate through the seven shop colours, faded one
    step for non-keepers.
 2. **Hair and skin swaps** across the full range, keeping each keeper's
-   signature (Mara's knot, Sera's braid, Wren's plait) unique to them.
+   signature (Mara's knot, Tam's amber bead, Wren's plait) unique to them.
 3. **One prop each:** basket, bundle, tray, ledger, tool roll, child on hip,
    dog lead. A prop reads faster than a face at distance.
 4. **Age by posture and hair**, not by new bodies: stoop, pace and grey do
