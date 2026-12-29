@@ -191,7 +191,7 @@ func flick_lock(side: float) -> void:
 func _best_lock(skip: Enemy) -> Enemy:
 	var best: Enemy = null; var bs := 1e9; var cf := -cam.cam.global_basis.z if cam else fwd()
 	for e in world.enemies:
-		if e.dead or e == skip: continue
+		if e.dead or e.calm or e == skip: continue
 		var d := e.global_position - global_position; var L := d.length()
 		if L > 18: continue
 		var ang := rad_to_deg(Vector2(cf.x, cf.z).angle_to(Vector2(d.x, d.z)))

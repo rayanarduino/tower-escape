@@ -285,7 +285,7 @@ func tricks(G: Node) -> void:
 
 ## Everything a floor asks for must be somewhere a climber can stand.
 func floor_two(G: Node) -> void:
-	Floors.released = 2; SaveStore.erase(5); G.create(5, "Two", false, "Knight", "Normal"); G.profile.highest = 1; G.profile.floor = 2; G.begin_trial(5); var T := TowerFloor.new(); get_tree().root.add_child(T); await ticks(6)
+	Floors.released = 2; SaveStore.erase(5); G.create(5, "Two", false, "Knight", "Normal"); G.profile.highest = 1; G.profile.floor = 2; G.begin_trial(5); var T := TowerFloor.make(2); get_tree().root.add_child(T); await ticks(6)
 	ok(T.fl == 2 and T.plan.size() == 5, "Floor 2 stands"); var start: Vector3 = T.player.global_position
 	for i: Interactable in T.find_children("*", "", true, false).filter(func(x: Node) -> bool: return x is Interactable and not x.get_parent() is Person):
 		if i.global_position.z < T.rc.z: continue

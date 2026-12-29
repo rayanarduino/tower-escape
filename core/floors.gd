@@ -12,7 +12,7 @@ const FIRST := {"name": "The Castle Below", "page": "Edric Holloway, tanner. Tit
 
 const LIST := [
 	{"name": "The Cellars", "hint": "Low rooms, long shadows. Things down here sleep lightly.", "goal": "Go down before you go up",
-		"theme": {"dado": Color(.50, .17, .20), "trim": Color(.80, .47, .28), "carpet": Color(.46, .15, .18), "stone": Color(.90, .88, .78), "floor": Color(.70, .72, .62), "fog": Color(.08, .12, .09), "amb": Color(.40, .47, .42), "flame": Color(1, .70, .34), "shaft": Color(.70, .82, .68)},
+		"theme": {"dado": Color(.36, .33, .27), "trim": Color(.58, .38, .24), "carpet": Color(.36, .24, .16), "stone": Color(.90, .88, .78), "floor": Color(.70, .72, .62), "fog": Color(.08, .12, .09), "amb": Color(.40, .47, .42), "flame": Color(1, .70, .34), "shaft": Color(.70, .82, .68)},
 		"rooms": [["crypt", "The Cold Store", "kgkk", 0, 3], ["hall", "The Cooperage", "kc", -4, 5], ["casks", "The Cask Run", "", 0, 0], ["chains", "The Winch Room", "gl", -3, 0]],
 		"asleep": [1], "adds": "kk", "addline": "Two cages swing open behind it.",
 		"secret": 2, "chest": 4, "boss": "warden_keys", "signs": {1: "They only just got off to sleep. Please.", 4: "Two chains. One gate. Bring a friend."},

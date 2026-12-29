@@ -33,6 +33,8 @@ const LIST := {
 	# ---- Floor 2
 	"f2_in": {"g": 1, "name": "Down Before Up", "how": "Set foot on Floor 2."},
 	"f2_clear": {"g": 1, "name": "Every Lock", "how": "Clear Floor 2 on any difficulty.", "title": "cellar_rat"},
+	"round": {"g": 1, "name": "This Round Is Yours", "how": "Open the Cooperage without a fight."},
+	"keys_left": {"g": 1, "name": "Within Reach", "how": "Leave the Keeper's keys where they can be found."},
 	"lullaby": {"g": 1, "name": "Let Them Sleep", "how": "Leave the Cold Store without waking anyone.", "title": "soft_shoes"},
 	"casks": {"g": 1, "name": "Last Orders", "how": "Cross the Cask Run without being hit."},
 	# ---- the fight

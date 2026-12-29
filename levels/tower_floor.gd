@@ -15,6 +15,9 @@ var plan: Array = []                  ## one Dictionary per room: kind, name, pa
 var _filled := {}
 var _chain_n := {}
 
+## Floors with rooms of their own have a class of their own.
+static func make(n: int) -> TowerFloor: return load("res://levels/cellars.gd").new() if n == 2 else TowerFloor.new()
+
 func _build() -> void:
 	fl = Game.trial_floor(); recipe = Floors.get_floor(fl); boss_room = recipe.rooms.size() + 1
 	_theme(); _layout()
@@ -74,7 +77,7 @@ func _room(i: int) -> void:
 		if absf(tx - q.cx) < q.hw - .3: kit.torch(Vector3(tx, 2.0, q.z1 + .15), 0, s < 0, 2.8)
 	call("_k_" + q.kind, i, q, L)
 	if secret: _secret(i, q, sz)
-	if fl == 2 and i > 0: _tuns(i, q, L)
+	_dress(i, q, L)
 	if recipe.chest == i: _chest(at(q, q.hw - .8, L * .42, 1.9 if q.kind == "lane" else 0.0), -90, "chest", func() -> void: _gold(30 + 10 * fl); Game.gain_potion("health"); Game.gain_potion("mana"); Game.notice.emit("%d gold, a Health Potion and a Mana Potion" % (30 + 10 * fl), "good"))
 	if recipe.signs.has(i): kit.sign_text(recipe.signs[i], Vector3(q.ix, 3.3 if h < 5 else 4.6, q.z1 + .06) if absf(q.ix - q.ox) > 4.0 and q.hw > 6 else at(q, -q.hw + .05, minf(L * .12 + 1.2, 4.0), 2.0), 0 if absf(q.ix - q.ox) > 4.0 and q.hw > 6 else 90, 38, Color(.80, .76, .66), 620)
 	# the way on
@@ -85,14 +88,8 @@ func _room(i: int) -> void:
 	if last: kit.box("vault", Vector3(q.ox, 5.6, (n0 + n1) / 2), Vector3(7, .4, 4.4))
 	else: kit.vault(q.ox - 2, q.ox + 2, n1, n0, 3.2, 1.0)
 
-## The great casks that give the Cellars their name, three to a wall.
-func _tuns(i: int, q: Dictionary, L: float) -> void:
-	if q.kind == "casks": return
-	var x: float = q.hw - (1.0 if q.kind != "crypt" else .95); var zs: Array = [1.9] if q.kind == "crypt" else ([14.6, 12.4] if q.kind == "chains" else [L - 5.4, L - 3.2])
-	for z in zs:
-		if recipe.chest == i and absf(z - L * .42) < 2.0: continue
-		var b := Kit.prop("barrel"); kit.room.add_child(b); b.position = at(q, x + .75, z, .92); b.rotation_degrees = Vector3(0, 0, 90); b.scale = Vector3(1.9, 1.5, 1.9); kit.col_box(at(q, x + .1, z, .9), Vector3(1.6, 1.8, 1.7)); kit.box("wood", at(q, x, z - .55, .12), Vector3(1.5, .24, .18), false); kit.box("wood", at(q, x, z + .55, .12), Vector3(1.5, .24, .18), false)
-		kit.box("trim", at(q, x - .72, z, .62), Vector3(.16, .07, .07), false); kit.box("dark", at(q, x - .74, z, .012), Vector3(.5, .012, .5), false)
+## What only this floor has in its rooms.
+func _dress(_i: int, _q: Dictionary, _L: float) -> void: pass
 func _locks(q: Dictionary) -> bool: return q.pack != "" and not sleeps(plan.find(q)) or q.kind in ["seals", "chains"]
 func _pillars(q: Dictionary, xs: Array, zs: Array) -> void:
 	for z in zs: for x in xs: kit.prop("pillar_tall", at(q, x, z), 0, Vector3(1, 1.05, 1), Vector3(1.25, 8, 1.25))

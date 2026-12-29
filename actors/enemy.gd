@@ -71,6 +71,7 @@ var debug := ""
 var stagger_seed := 0.0
 var immortal := false
 var deaf := false                   ## behind a door: hears nothing until you come through it
+var calm := false                   ## wants no part of it: sees nobody, answers nobody, cannot be hurt
 var asleep := false                 ## wakes for noise or a blow, not for a careful shadow
 var elite := false
 var stolen := 0                     ## gold a Cutpurse is running with
@@ -115,7 +116,7 @@ func engaged() -> bool: return ai in [A.COMBAT, A.ATTACK, A.STUN]
 # ---------------------------------------------------------------- senses
 func _perceive(dt: float) -> void:
 	var p := world.player
-	if p == null or p.dead: _see = false; return
+	if p == null or p.dead or calm: _see = false; return
 	if asleep:
 		_see = false; _aware = maxf(0, _aware - dt * .04); if rig.posture != "doze": rig.posture = "doze"
 		if global_position.distance_to(p.global_position) < 1.1 and p.velocity.length() > 2.6: _stir(1.0)
@@ -136,7 +137,7 @@ func _perceive(dt: float) -> void:
 	elif not engaged(): _aware = maxf(0, _aware - dt * .25)
 
 func hear(pos: Vector3, kind: String) -> void:
-	if dead or deaf or engaged() or ai in [A.SCRIPT, A.BEG, A.FLEE]: return
+	if dead or calm or deaf or engaged() or ai in [A.SCRIPT, A.BEG, A.FLEE]: return
 	if asleep and kind == "step" and world.player and Vector2(world.player.velocity.x, world.player.velocity.z).length() < 2.8: _aware = minf(.9, _aware + .09); return   # a walker is nearly nobody
 	if asleep: last_seen = pos; _stir(.5 if global_position.distance_to(pos) > 4.5 else .75); return
 	last_seen = pos
@@ -168,7 +169,7 @@ func alert(silent := false) -> void:
 			if e != self and not e.dead and not e.engaged() and e.global_position.distance_to(global_position) < 11 and (e.encounter == encounter or world.los(eye(), e.eye())): e.call_deferred("called", last_seen)
 
 func called(pos: Vector3) -> void:
-	if dead or deaf or engaged() or asleep or ai in [A.SCRIPT, A.BEG, A.FLEE]: return
+	if dead or calm or deaf or engaged() or asleep or ai in [A.SCRIPT, A.BEG, A.FLEE]: return
 	last_seen = pos; get_tree().create_timer(.25 + randf() * .4, false).timeout.connect(func() -> void: if not dead: alert(true))
 
 func _mode(s: A) -> void:
@@ -593,7 +594,7 @@ func hear_hit(origin: Vector3) -> void:
 	last_seen = origin; _seen_t = world.now; alert()
 
 func take(dmg: float, a: Dictionary, loc: float, pt: Vector3) -> bool:
-	if dead: return false
+	if dead or calm: return false
 	if ai == A.SCRIPT and encounter == "duel":   # he lets nobody win before the bow
 		Sfx.at("parry", pt, 0, .8); world.fx(pt, "parry"); if world.has_method("start_duel"): world.call("start_duel", self)
 		return false
