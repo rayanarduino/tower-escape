@@ -6,6 +6,11 @@ const HAM := Color("a8563f"); const CHEESE := Color("e2b95a"); const ICE := Colo
 const TUNE := [1.0, 1.26, 1.5, 1.26, 1.68, 1.5, 1.26, 1.12]     # the same eight notes
 const TAP := Vector3(6.2, 0, 15.0)
 
+## Said in their sleep. Drafted by the Nemotron worker, chosen and edited here.
+const MUMBLE := ["...the big cheese needs turning...", "...left boot. Always the left boot...", "...one sock. There were two...", "...he said good night. Once...", "...ham number four hangs too high...", "...the tap is dripping. Not me...", "...I did hang up my apron...",
+	"...cork twelve is in my pocket...", "...mind the beam...", "...same corner. Every night, the same corner...", "...the empty ones roll...", "...I dream about sitting down...", "...seven bottles. There were eight...", "...save me a bun...", "...cold steps...", "...third rung. Do not trust it..."]
+var _mumble := 4.0; var _said := -1
+
 static func oddity(s: int) -> String: return ["", "barrel", "", "lamps"][absi(hash("cellar%d" % s)) % 4]
 static func emptied() -> bool: return Game.profile.story.get("keys", "") == "left"
 
@@ -223,6 +228,18 @@ func _hidden(dt: float) -> void:
 	_shelf = 1.0; Sfx.at("creak", _hide_at, 3, 1.4); _hider.create_tween().tween_property(_hider, "position", _hider.position + Vector3(.9, .25, .5), .35); _hider.create_tween().tween_property(_hider, "rotation:x", 1.5, .4)
 	var e := spawn("weak", _hide_at, atan2(player.global_position.x - _hide_at.x, player.global_position.z - _hide_at.z), "r4"); line.emit("", "One of these is not a barrel."); e.call_deferred("alert")
 
+func _murmur(dt: float) -> void:
+	_mumble -= dt
+	if _mumble > 0: return
+	_mumble = 1.0; var who: Enemy = null; var best := 7.5
+	for e in enemies:
+		if not is_instance_valid(e) or e.dead or not e.asleep: continue
+		var d := e.global_position.distance_to(player.global_position); if d < best and los(player.chest(), e.eye()): best = d; who = e
+	if who == null or in_combat(): return
+	_mumble = randf_range(7.0, 11.0); _said = (_said + 1 + randi() % 5) % MUMBLE.size(); var l := Label3D.new(); l.text = MUMBLE[_said]; l.font = preload("res://assets/fonts/sys.ttf"); l.font_size = 44; l.pixel_size = .0042; l.outline_size = 12; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.modulate = Color(.86, .90, .80, 0); l.outline_modulate = Color(.05, .07, .06, 0)
+	who.add_child(l); l.position.y = who.height * .8; Sfx.at("gob_hurt", who.eye(), -20, .55); var t := l.create_tween(); t.tween_property(l, "modulate:a", .95, .5); t.parallel().tween_property(l, "outline_modulate:a", .9, .5); t.parallel().tween_property(l, "position:y", l.position.y + .25, 3.8)
+	t.tween_property(l, "modulate:a", 0.0, .7); t.parallel().tween_property(l, "outline_modulate:a", 0.0, .7); t.tween_callback(l.queue_free)
+
 func _tune(dt: float) -> void:
 	var here: bool = room_i <= 1 and not Game.flag("box") and is_instance_valid(_box)
 	if _wound > 0:
@@ -236,4 +253,4 @@ func _tune(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	if player == null or player.dead: return
-	_tune(dt); _drink(dt); _hidden(dt)
+	_tune(dt); _drink(dt); _hidden(dt); _murmur(dt)
