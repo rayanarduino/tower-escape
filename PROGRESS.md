@@ -13,7 +13,7 @@ Follows docs/GIANT_PROMPT.md. Update before every stop. **Run `tools/check_all.s
 | 6 Look and sound | Partial: filled city, animals, minimap and map in; one realistic street with the Knight and goblins as a test beside the main game; more faces and bodies, music and voices not started | Pictures, tools/slice_test.gd, times on the owner's laptop for the street alone |
 | 7 Tutorial | Not started | |
 | 8 Plan for 100 floors | Not started | |
-| 9 Floors | Partial: Floor 2 is in, early. Drafts of 3 to 10 are switched off | Tests, bot climbs |
+| 9 Floors | Partial: Floor 2 has its own look, landmark, sleepers, the Tun, cages and a remembered choice (docs/floors/02.md). Drafts of 3 to 10 are switched off | Tests, bot climbs |
 | 10 Endings | Not started | |
 | 11 Release | Not started; ARM export preset in, builds not cut yet | |
 
