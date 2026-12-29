@@ -21,5 +21,16 @@ const PLAY := [
 	["The shop is shut. The bell rang.", "I rang it twice.", "Twice means open late."], ["You need a paper to go in.", "I drew one.", "It is a horse.", "It is a paper ABOUT a horse."], ["A hundred steps. I win.", "I counted ninety-nine.", "You forgot the top one."],
 	["Goblins pay in buttons.", "I do not take buttons.", "Then you have lost a customer."], ["No swords in the shop.", "It is a walking stick.", "Then walk."], ["This apple is one silver.", "It has a worm in it.", "The worm is free."],
 	["You are the Warden. Fall down.", "I fell down last time.", "You did it too well. They want it again."], ["Tie the rope to a post.", "There is no post.", "Tie it to Bram, then."], ["I am guarding the square.", "I am guarding it as well.", "Then who is it from?"], ["Dogs cannot carry money.", "It is in my mouth.", "Put it on the counter. Not like that."]]
+## Two guards with a whole night in front of them.
+const WATCH := [
+	["My feet are blocks of ice.", "Stamp them on the stones.", "I should like to keep the toes."], ["Another lamp has gone out.", "That makes seven since the bell.", "He is late with the eighth."], ["The captain said my name today.", "What for? Standing very still?", "For standing very still, yes."],
+	["Why are you knitting?", "To keep my hands awake.", "I take a large boot."], ["If something came, what would we do?", "Shout.", "And then?", "Shout louder."], ["A rat ran over my boot.", "Did it salute?", "It did not even slow down."],
+	["I dropped my glove in the canal.", "The canal will keep it warm.", "I shall write to it."], ["How long until morning?", "Four hours, if the clock is right.", "It is never right.", "Then there is hope."], ["Your coat is missing a button.", "I gave it to somebody.", "The BUTTON?"],
+	["Did you hear a step?", "That was my knee.", "It wants to come in."], ["I can see every crack in the wall.", "It is the moon.", "I liked it better before."], ["I saved half my bread.", "What for?", "For now."]]
+## Two old people who have been married for forty years, and will not be told.
+const COUPLE := [
+	["Your button is undone.", "So is your shoe.", "Sit down. We will do them both."], ["You dropped your glove.", "I dropped it on purpose.", "Give me your hand, then."], ["Lean on my arm.", "I have my own stick.", "It is not for you. It is for me."],
+	["You are carrying too much.", "You are carrying nothing.", "Somebody has to have their hands free."], ["You forgot your coat.", "It is on the hook.", "I know. I am wearing it."], ["We bought sugar yesterday.", "I bought sugar today.", "Then it will have to be jam."],
+	["Your hat has blown away.", "I let it go.", "Thank you."], ["You are walking on my heels.", "You are walking on my toes.", "People will think that we are dancing."], ["I saved you the last piece.", "I saved YOU the last piece.", "Then who has eaten it?"], ["That cheese is too strong.", "You said that last time.", "It has been practising."]]
 ## Weather comes before the hour: people talk about whatever is falling on them.
 static func key(part: String, weather: String) -> String: return weather if HELLO.has(weather) else (part if HELLO.has(part) else "")

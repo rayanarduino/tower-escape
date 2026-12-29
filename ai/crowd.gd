@@ -270,15 +270,19 @@ const CHATS := [
 	["I dreamt about the top again.", "What was there?", "A door. Just another door."], ["Pell burned the first batch.", "He burns the first batch every day.", "I like the burnt ones."], ["My girl wants to climb.", "What did you say?", "I said after supper."],
 	["The rings look faster to you?", "They always look faster to you.", "One day I will be right."], ["Guard at the east gate smiled at me.", "He was squinting.", "Let me have this."], ["What would you wish for?", "A longer lunch.", "Be serious.", "I was."]]
 func converse(a: Person, b: Person) -> void:
+	if a.role == "elder" and b.role == "elder" and a.female != b.female and randf() < .8: _talk.append([a, b, StreetTalk.COUPLE[randi() % StreetTalk.COUPLE.size()], 0, .6]); return
 	var sky := StreetTalk.key(town.hours.part(), town.hours.weather); var from: Array = StreetTalk.CHATS[sky] if StreetTalk.CHATS.has(sky) and randf() < .6 else CHATS
 	_talk.append([a, b, from[randi() % from.size()], 0, .6])
-## Children do not stop to talk. They argue while they run, when you are near enough to hear it.
+## Children do not stop to talk: they argue while they run. Guards at night do not stop either, since they are not going anywhere. Only when you are near enough to hear it.
 var _game := []; var _game_t := 6.0
 func _playing(dt: float) -> void:
 	_game_t -= dt; if _game_t > 0: return
 	if _game.is_empty():
 		_game_t = 2.0; var near := folk.filter(func(p: Person) -> bool: return p.child and p.visible and p.mode in [Person.M.WALK, Person.M.DO] and p.act.get("kind", "") == "play" and p.global_position.distance_to(town.player.global_position) < 16.0)
 		for a: Person in near: for b: Person in near: if a != b and _game.is_empty() and a.global_position.distance_to(b.global_position) < 9.0 and randf() < .6: _game = [a, b, StreetTalk.PLAY[randi() % StreetTalk.PLAY.size()], 0]
+		if _game.is_empty() and town.hours.part() == "night":
+			near = folk.filter(func(p: Person) -> bool: return p.role == "guard" and p.visible and p.mode == Person.M.DO and p.global_position.distance_to(town.player.global_position) < 16.0)
+			for a: Person in near: for b: Person in near: if a != b and _game.is_empty() and a.global_position.distance_to(b.global_position) < 10.0 and randf() < .6: _game = [a, b, StreetTalk.WATCH[randi() % StreetTalk.WATCH.size()], 0]
 		if _game.is_empty(): return
 	var ls: Array = _game[2]; var s: Person = _game[_game[3] % 2]
 	if _game[3] >= ls.size() or not is_instance_valid(s) or not s.visible or s.busy(): _game = []; _game_t = randf_range(12.0, 26.0); return
