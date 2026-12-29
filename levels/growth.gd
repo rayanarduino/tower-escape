@@ -13,7 +13,7 @@ static func floors() -> int: return int(Game.profile.highest) if Game.has_profil
 static func words(n: int) -> String: return PLAQUE[n] if n < PLAQUE.size() else "Every floor, it is a little more of somebody. It is beginning to look like you, and the mason says he has not noticed."
 
 static func build(town: Town) -> void:
-	var n := floors(); town.kit.begin("growth"); _statue(town, n)
+	var n := floors(); town.kit.begin("growth"); _statue(town, n); _drawer(town)
 	if n >= 1: _banner(town, n)
 	if n >= 2: _wine(town)
 
@@ -67,3 +67,13 @@ static func _wine(town: Town) -> void:
 	t.box(Vector3(1.55, .42, 0), Vector3(.8, .84, 1.0), POLE); t.box(Vector3(1.55, .87, 0), Vector3(.92, .06, 1.12), PLANK)
 	for j in 5: t.cone(Vector3(1.32 + .22 * (j % 3), .90, -.3 + .28 * int(j / 2.0)), .05, .06, .13, Color("d8d2c4"), 8)
 	town._furn(t.done(), at, PI / 2, Vector3(3.4, 1.4, 1.2), Vector3(.4, 0, 0)); town._sign("Tower Wine", at + Vector3(.75, 1.75, -.5), 90, 54); town._use(at + Vector3(1.4, 0, -1.2), "Taste the Tower wine", func() -> void: Sfx.at("slosh", at, -4); town.line.emit("Perpetua Dunn, wine merchant", "First cup is free. What do you taste? Everybody says stairs."), 1.6)
+
+## Sabine Wort's table, and the drawer of letters that nobody came for.
+const DRAWER := Vector3(12.0, 0, 25.4)
+static func _drawer(town: Town) -> void:
+	var t := TownMesh.new(); t.box(Vector3(0, .76, 0), Vector3(1.15, .06, .62), PLANK); t.box(Vector3(0, .64, 0), Vector3(1.0, .18, .52), POLE); t.box(Vector3(.12, .64, .30), Vector3(.52, .13, .10), PLANK.lightened(.08)); t.ball(Vector3(.12, .64, .36), Vector3.ONE * .025, TRIM, 6, 4)
+	for x in [-.48, .48]: for z in [-.23, .23]: t.box(Vector3(x, .30, z), Vector3(.07, .60, .07), POLE)
+	for i in 4: t.box(Vector3(-.32 + i * .02, .80 + i * .012, .02), Vector3(.24, .010, .30), Color("fbf3df").darkened(.03 * i), Basis(Vector3.UP, i * .23)); t.box(Vector3(.02 + i * .07, .725, .30), Vector3(.05, .07, .02), Color("f1e6cc").darkened(.05 * (i % 2)), Basis(Vector3.RIGHT, .3))
+	t.cone(Vector3(.40, .79, -.12), .05, .04, .09, Color("2c3350"), 8); t.box(Vector3(.42, .95, -.12), Vector3(.012, .24, .03), Color("f4f0e6"), Basis(Vector3.BACK, -.35))
+	var yaw := .35; var fw := Vector3(sin(yaw), 0, cos(yaw)); town._furn(t.done(), DRAWER, yaw, Vector3(1.2, .85, .7)); var k := [randi() % Pages.DRAWER.size()]
+	town._use(DRAWER + fw * .9, "Look in the drawer", func() -> void: var l: Array = Pages.DRAWER[k[0] % Pages.DRAWER.size()]; k[0] += 1; town.line.emit(l[0], l[1]), 1.7)

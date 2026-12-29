@@ -21,6 +21,7 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - Thirty named people with a place by day and by evening, and things to say. Greetings and chats follow the hour and the weather.
 - Eighteen errands with choices that people remember. One of them, the hearing about the Tower door, changes what stands beside it, and each answer has its own consequence after Floor 2.
 - Things to do: a race round the wall, the captain's ladder, fishing, dice, the notice board, and the players on the stage, who act out your climbs and get them wrong.
+- Children argue about the rules of their games when you are near. Sabine's drawer holds letters nobody fetched. Floors 1 and 2 have a page left by an earlier climber, a different one each climb.
 - A room of your own over the inn, with a window on the Tower and your trophies.
 - The Watch warns, fines, and gives you a night in the cells. The map takes a pin, and shows who wants a word.
 
