@@ -29,7 +29,11 @@ original; no hidden content in signs, goods or text.
 - Loose, knockable things already placed in `street_plan.gd` (`LOOSE`)
   stay where they are; dressing must not duplicate or block them.
 
-## The seven, gate to Tower
+## The seven, Tower to gate
+
+The Tower stands at z 0 and the south gate at about z 152, so z rises
+toward the gate: Mara and the smith (z 75-76) are nearest the Tower, the
+inn (z 114) is at the gate end. Listed in that order.
 
 ### 1. Mara's Stores (left, z 75.5, awning blue `#4d86c6`)
 
