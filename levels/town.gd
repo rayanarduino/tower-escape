@@ -40,7 +40,23 @@ func room_name(_i: int) -> String: return NAME
 func first_goal() -> String: return "Go to the Tower" if Game.profile.guide_done else "Walk up the avenue to the Tower"
 func tense() -> bool: return true      # people run in the open; the slow walk belongs to the dungeon
 func in_combat() -> bool: return _spar != null and is_instance_valid(_spar) and _spar.engaged()
-func goal() -> Variant: var g: Variant = errands.goal() if errands and crowd and crowd.ready_ else null; return g if g != null else Vector3(0, 2.2, TOWER_R + 3.0)
+## Somebody was frightened by a drawn blade. A flurry counts once.
+var frights := 0; var _fright_at := -99.0
+func fuss() -> void:
+	if now - _fright_at < 2.5: return
+	frights = 1 if now - _fright_at > 60.0 else frights + 1; _fright_at = now
+	if frights == WatchHouse.WARN: Game.notice.emit("The Watch has seen you. Put it away.", "bad")
+	elif frights >= WatchHouse.FINE: frights = 0; ask.emit("fine")
+## A night in the cells: out at first light, in front of the Watch.
+func cells() -> void:
+	Game.profile.story["cells"] = int(Game.profile.story.get("cells", 0)) + 1; hours.pass_time(fposmod(6.8 - hours.h - .01, 24.0) + .01); player.global_position = crowd.spot(Vector3(-52.0, 0, -91.5), .6); player.velocity = Vector3.ZERO; player.reset_physics_interpolation(); crowd.resettle(); jobs_changed(); Game.save(); Game.notice.emit("They give you your sword back. It is %s." % Hours.words(hours.h), "")
+## A place picked on the map. It lasts until you get there.
+var pin: Variant = null
+func set_pin(p: Variant) -> void: pin = p; if p != null: Sfx.ui("confirm")
+func goal() -> Variant:
+	if pin != null: if player.global_position.distance_to(pin * Vector3(1, 0, 1)) < 7.0: pin = null
+	return pin + Vector3(0, 2.0, 0) if pin != null else _errand_goal()
+func _errand_goal() -> Variant: var g: Variant = errands.goal() if errands and crowd and crowd.ready_ else null; return g if g != null else Vector3(0, 2.2, TOWER_R + 3.0)
 ## A night at the inn: the clock jumps, and everybody is where that hour would have them.
 func sleep_until(hour: float) -> void: hours.pass_time(fposmod(hour - hours.h - .01, 24.0) + .01); crowd.resettle(); jobs_changed(); Game.save(); Game.notice.emit("You slept well. It is %s." % Hours.words(hours.h), "good")
 ## The small jobs changed: marks, things in the street and the line at the top of the screen follow.

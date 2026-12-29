@@ -117,6 +117,7 @@ func board() -> void:
 func plays() -> void:
 	ok(Mummers.bill({}) == ["door"] and Mummers.bill({"deaths": 2}) == ["fall"] and Mummers.bill({"highest": 2, "deaths": 1}) == ["higher", "warden", "fall"], "the bill follows your climbs"); ok(Mummers.next({"highest": 1, "story": {"play": {"shows": ["warden"]}}}) == "warden" and Mummers.next({"highest": 1, "deaths": 1, "story": {"play": {"shows": ["warden"]}}}) == "fall", "a play you have not seen comes first")
 	for k in Mummers.PLAYS: for b in Mummers.PLAYS[k].beats: ok(b.size() == 3 and b[0] in [0, 1, 2, 3] and not "{" in Mummers.words(b[1], {"name": "Ash", "cls": "Knight", "deaths": 3}), "a line of '%s' can be said" % k)
+	for n in 5: ok(WatchHouse.cell(n).size() == 3 and WatchHouse.cell(n)[2].size() == 2, "somebody is in cell %d" % n)
 	var g = Game.profile
 	Game.profile = {"highest": 1, "story": {"jobs": {}}}; ok(not Jobs.open_to("night_window") and Jobs.open_to("hearing"), "the hearing opens after one floor"); Game.profile.highest = 2; ok(not Jobs.open_to("night_window"), "what follows needs your choice"); Jobs.book()["hearing"] = "=guard"; ok(Jobs.open_to("night_window") and not Jobs.open_to("last_lamp") and not Jobs.open_to("forged"), "and only the one you made"); Game.profile = g
 ## What changes from climb to climb on Floor 1.

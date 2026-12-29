@@ -32,7 +32,7 @@ func open(k: String, world: Floor1 = null, arg: Variant = null) -> void:
 ## Windows keep a readable width on any screen instead of stretching across it.
 func _fit() -> void:
 	if _box == null: return
-	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "dice": 760.0, "board": 1040.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
+	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "dice": 760.0, "board": 1040.0, "fine": 760.0, "cell": 760.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
 	var mx := maxf(34.0, (vs.x - wide) / 2); var my := maxf(28.0, (vs.y - tall) / 2)
 	for q in ["left", "right"]: _box.add_theme_constant_override("margin_" + q, int(mx))
 	for q in ["top", "bottom"]: _box.add_theme_constant_override("margin_" + q, int(my))
@@ -49,6 +49,8 @@ func _build(arg: Variant = null) -> void:
 		"rest": _rest()
 		"dice": _dice()
 		"board": _board()
+		"fine": _fine()
+		"cell": _cell()
 		"marks": _marks()
 		"notes": _notes()
 		"titles": _titles()
@@ -275,6 +277,14 @@ func _pay(g: int, said: String) -> void:
 	var b := Pastimes.book(); var day := (w as Town).hours.day; var won: Array = b.get("dice", [day, 0]); if int(won[0]) != day: won = [day, 0]
 	b["dice"] = [day, int(won[1]) + g]; Game.profile.gold = maxi(0, int(Game.profile.gold) + g); Game.changed.emit(); Game.save(); if g > 0: Sfx.ui("coin")
 	_climb = -1; _said = said; _build()
+func _fine() -> void:
+	var t := w as Town; var again := int(Game.profile.story.get("cells", 0)) > 0; var v := _head("The City Watch", ""); v.add_child(UI.scroll(UI.label("\"%s There are children here, and washing. It is %d gold, or it is a night with us. The beds are not bad.\"" % ["You again." if again else "All right, climber, that is enough.", WatchHouse.COST], 24, UI.BONE, "lore", true)))
+	var pay := UI.button("Pay the fine.  (%d gold)" % WatchHouse.COST, func() -> void: Game.profile.gold = int(Game.profile.gold) - WatchHouse.COST; Game.changed.emit(); Game.save(); Sfx.ui("coin"); close(); Game.notice.emit("Fined %d gold. It goes towards the washing." % WatchHouse.COST, "")); pay.disabled = int(Game.profile.gold) < WatchHouse.COST; pay.alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(pay)
+	var go := UI.button("Go along quietly.", func() -> void: t.cells(); kind = "cell"; _build()); go.alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(go)
+func _cell(answer := -1) -> void:
+	var c := WatchHouse.cell(int(Game.profile.story.get("cells", 1)) - 1); var v := _head(c[0], "The cells, some time after midnight"); v.add_child(UI.scroll(UI.label(c[1] if answer < 0 else c[2][answer][1], 24, UI.BONE, "lore", true)))
+	if answer < 0: for i in c[2].size(): var b := UI.button(c[2][i][0], func() -> void: UI.clear(_box); _cell(i); _grab.call_deferred()); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(b)
+	else: _foot(v, [], "Morning")
 func _board() -> void:
 	var v := _head("Notices", "Pinned up by whoever had a pin. New ones every day.", ""); var two := UI.hbox(26); UI.grow(two); var cols := [UI.vbox(16), UI.vbox(16)]; for c in cols: UI.grow(c); two.add_child(c)
 	var all := []; for n in Notices.about(Game.profile): all.append([n])
@@ -586,8 +596,13 @@ var _hintl: Label
 
 func _map_page() -> void:
 	var town: bool = w.hub_mode; var v := _head("Map", "", (w as Floor1).room_name(w.room_i)); var h := UI.hbox(24); UI.grow(h, true); v.add_child(h); var m := MiniMap.new(w, true); m.process_mode = PROCESS_MODE_ALWAYS; UI.grow(m, true); m.custom_minimum_size = Vector2(420, 420); h.add_child(m)
-	var l := UI.vbox(7); l.custom_minimum_size.x = 268; h.add_child(l); l.add_child(UI.label("Places" if town else "This floor", 22, UI.EMBER, "sys"))
-	if town: for q in MiniMap.LEGEND: var row := UI.hbox(10); l.add_child(row); var ic := Icon.new(); ic.k = q[0]; ic.custom_minimum_size = Vector2(26, 26); row.add_child(ic); var t := UI.label(q[1], 17, UI.BONE, "ui", true); UI.grow(t); row.add_child(t)
+	var l := UI.vbox(0 if town else 7); l.custom_minimum_size.x = 268; h.add_child(l); l.add_child(UI.label("Places" if town else "This floor", 22, UI.EMBER, "sys"))
+	if town:
+		var tn := w as Town; var where := {}; for q in MiniMap.places(tn): where[q[0]] = q[1]
+		for q in MiniMap.LEGEND:
+			var row := UI.hbox(8); l.add_child(row); var ic := Icon.new(); ic.k = q[0]; ic.custom_minimum_size = Vector2(24, 24); row.add_child(ic); var at: Vector3 = where.get(q[0], Vector3.ZERO)
+			var b := UI.button(String(q[1]).get_slice(":", 0), func() -> void: tn.set_pin(null if tn.pin == at else at); m.queue_redraw()); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size", 16); b.custom_minimum_size = Vector2(0, 27); b.clip_text = true; b.tooltip_text = q[1]; UI.grow(b); row.add_child(b)
+		l.add_child(UI.label("Gold: somebody wants a word", 16, UI.DIM, "ui", true))
 	else: for t in ["Rooms appear once you have walked in them.", "Red: an enemy that has noticed you.", "Blue: something you can use."]: l.add_child(UI.label(t, 18, UI.BONE, "ui", true))
 	_foot(v)
 class Icon extends Control:

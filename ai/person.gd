@@ -87,7 +87,7 @@ func _notice(p: Player, pl: Vector3, pd: float, dt: float) -> void:
 	var swing: bool = p.state == Player.S.ATTACK or p.state == Player.S.DRAW
 	if swing and pd < 4.6 and mode != M.ALARM and crowd.yard_far(p.global_position) and act.get("kind", "") != "sit":
 		if mode == M.CHAT: _end_chat()
-		mode = M.ALARM; t = randf_range(2.4, 3.6); _v = 0
+		mode = M.ALARM; t = randf_range(2.4, 3.6); _v = 0; crowd.town.fuss()
 		if role in ["guard", "royal"]:
 			rig.posture = ""; rig.combat = true; if crowd.warn(): Game.tally("warned")
 			if crowd.shout(): say(["Put that away, climber. Not in the streets.", "Blades down. The Tower is that way.", "Swing at the straw men, not the citizens."][randi() % 3])

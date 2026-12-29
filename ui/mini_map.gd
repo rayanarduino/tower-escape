@@ -15,6 +15,11 @@ func _process(_dt: float) -> void:
 	if not big or Engine.get_process_frames() % 6 == 0: queue_redraw()
 
 ## A room is on the map once you have set foot in it, and not before. Secret rooms keep their secret.
+## On the large map a click sets a pin, and a click on the pin takes it away.
+func _gui_input(e: InputEvent) -> void:
+	if not big or not (w is Town) or not (e is InputEventMouseButton) or not e.pressed or e.button_index != MOUSE_BUTTON_LEFT: return
+	var v: Vector2 = (e.position - size / 2) / (minf(size.x, size.y) / SPAN); if v.length() > 148.0: return
+	var p := Vector3(v.x, 0, v.y); var t := w as Town; t.set_pin(null if t.pin != null and t.pin.distance_to(p) < 7.0 else p); queue_redraw(); accept_event()
 func _walk() -> void:
 	var k := key()
 	if not _seen.has(k): _seen = {k: {}}
@@ -37,6 +42,9 @@ func _town() -> void:
 		var k := S / SPAN; for q in places(w as Town): _icon(c + Vector2(q[1].x, q[1].z) * k, q[0], 1.15)
 		var f := UI.font("ui_bold")
 		for q in names(): var at: Vector2 = c + q[1] * k; var tw := f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x; draw_string_outline(f, at - Vector2(tw / 2, -5), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 6, Color(.05, .04, .03, .85)); draw_string(f, at - Vector2(tw / 2, -5), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UI.BONE)
+		var tn := w as Town
+		if tn.crowd and tn.crowd.ready_: for fp in tn.crowd.folk: if Jobs.with(fp.who) != "" and fp.visible: var gp := c + Vector2(fp.global_position.x, fp.global_position.z) * k; for q in [[7.0, Color(.05, .04, .03, .9)], [5.0, UI.GOLD]]: draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -q[0] * 1.3), gp + Vector2(q[0], 0), gp + Vector2(0, q[0] * 1.3), gp + Vector2(-q[0], 0)]), q[1])
+		if tn.pin != null: var pn := c + Vector2(tn.pin.x, tn.pin.z) * k; draw_circle(pn, 13, Color(1, .32, .22, .25)); draw_line(pn, pn + Vector2(0, -20), Color(.98, .95, .88), 2.5, true); draw_circle(pn + Vector2(0, -21), 6.5, Color(1, .32, .22)); draw_circle(pn + Vector2(0, -21), 2.4, Color.WHITE)
 		var pp := w.player.global_position; _me(c + Vector2(pp.x, pp.z) * k, PI - w.player.facing, 1.3); return
 	draw_circle(c, R + 3, Color(.03, .028, .025, .85))
 	if t: # a disc cut from the picture
@@ -103,10 +111,11 @@ func _me(at: Vector2, a: float, k: float) -> void:
 # ---------------------------------------------------------------- places
 static func places(t: Town) -> Array:
 	var o: Array = [["tower", Vector3(0, 0, Town.TOWER_R + 2)], ["mirror", Vector3(24, 0, 30)], ["yard", Vector3(-26, 0, 22)]]
+	o.append(["board", Pastimes.BOARD]); o.append(["stage", Mummers.AT])
 	for id in ["mara", "potion", "bakery", "inn", "smith", "armor", "guild"]: if t.doors.has(id): o.append([id, t.doors[id].c])
 	return o
 static func names() -> Array: return [["The Tower", Vector2(0, -6)], ["Castle Aldermere", Vector2(0, -122)], ["Market Square", Vector2(100, 8)], ["Temple of the Wish", Vector2(-106, 0)], ["The Green", Vector2(-72, -72)], ["Clock Square", Vector2(74, 78)], ["The Orchard", Vector2(-76, 82)], ["Mill Quarter", Vector2(76, -82)], ["South Gate", Vector2(0, 144)], ["City Watch", Vector2(-58, -110)], ["Stables", Vector2(56, -110)]]
-const LEGEND := [["tower", "The Tower Door"], ["smith", "The Cinder Anvil: buy, sell and repair"], ["armor", "Hale and Daughter: armor"], ["mara", "Mara's Stores: weapons and supplies"], ["potion", "The Green Bottle: potions"], ["bakery", "Pell's Bakery: a meal before a climb"], ["inn", "The Last Lantern: meals"], ["guild", "Climbers' Guild: your record"], ["mirror", "The Mirror: strengths and titles"], ["yard", "Training yard"]]
+const LEGEND := [["tower", "The Tower Door"], ["smith", "The Cinder Anvil: buy, sell and repair"], ["armor", "Hale and Daughter: armor"], ["mara", "Mara's Stores: weapons and supplies"], ["potion", "The Green Bottle: potions"], ["bakery", "Pell's Bakery: a meal before a climb"], ["inn", "The Last Lantern: meals"], ["guild", "Climbers' Guild: your record"], ["mirror", "The Mirror: strengths and titles"], ["yard", "Training yard"], ["board", "Notice board"], ["stage", "The players' stage"]]
 func _icon(at: Vector2, k: String, s: float) -> void: icon(self, at, k, s)
 static func icon(ci: CanvasItem, at: Vector2, k: String, s: float) -> void:
 	var col: Color = {"tower": Color("4f9dff"), "smith": Color("e07a3c"), "armor": Color("9fb4c8"), "potion": Color("58b85a"), "bakery": Color("e2a04a"), "inn": Color("c98a3a"), "guild": Color("8f6ad0"), "mara": Color("4d86c6"), "mirror": Color("7cc6f2"), "yard": Color("c9a24e")}.get(k, UI.EMBER)
@@ -121,6 +130,8 @@ static func icon(ci: CanvasItem, at: Vector2, k: String, s: float) -> void:
 		"guild": ci.draw_colored_polygon(PackedVector2Array([p.call(-3.6, -6), p.call(3.6, -6), p.call(3.6, 6), p.call(0, 3), p.call(-3.6, 6)]), i)
 		"mara": ci.draw_circle(p.call(0, 1.6), 4.4 * s, i); ci.draw_colored_polygon(PackedVector2Array([p.call(-3, -5.6), p.call(3, -5.6), p.call(1.4, -2), p.call(-1.4, -2)]), i)
 		"mirror": ci.draw_arc(at, 4.4 * s, 0, TAU, 20, i, 1.8 * s); ci.draw_line(p.call(-1.6, 1.8), p.call(1.8, -1.8), i, 1.3 * s)
+		"board": ci.draw_rect(Rect2(p.call(-5, -5), Vector2(10, 7) * s), i); ci.draw_line(p.call(-3.4, 2), p.call(-3.4, 6), i, 1.6 * s); ci.draw_line(p.call(3.4, 2), p.call(3.4, 6), i, 1.6 * s)
+		"stage": ci.draw_arc(p.call(0, -1), 4.6 * s, 0, PI, 14, i, 2.0 * s); ci.draw_circle(p.call(-2.6, -3.4), 1.3 * s, i); ci.draw_circle(p.call(2.6, -3.4), 1.3 * s, i)
 		"yard": ci.draw_line(p.call(-4.4, 4.4), p.call(4.4, -4.4), i, 2 * s); ci.draw_line(p.call(4.4, 4.4), p.call(-4.4, -4.4), i, 2 * s)
 
 # ---------------------------------------------------------------- the town picture
