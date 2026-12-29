@@ -45,7 +45,7 @@ static func _statue(town: Town, n: int) -> void:
 
 ## Over the avenue, from roof to roof, in the city's blue. They have left room for more figures.
 static func _banner(town: Town, n: int) -> void:
-	var t := TownMesh.new(); var y := 6.0; var z := 64.0; var w := 6.6
+	var t := TownMesh.new(); var y := 6.0; var z := 69.2; var w := 6.6
 	for s in [-1.0, 1.0]: t.box(Vector3(s * 7.6, 3.6, z), Vector3(.16, 7.2, .16), POLE); t.ball(Vector3(s * 7.6, 7.3, z), Vector3.ONE * .16, TRIM, 8, 5); town._post(Vector3(s * 7.6, 0, z), .1, 7.2)
 	var seg := 14; var sag := func(u: float) -> float: return y - .5 * (1.0 - u * u)
 	for i in seg:
