@@ -243,7 +243,7 @@ func spawn(eid: String, pos: Vector3, yaw := 0.0, enc := "") -> Enemy:
 	var e := super(eid, pos, yaw, enc); var hm := Floors.hp_mult(fl); var dm := Floors.dmg_mult(fl); e.def = e.def.duplicate(true)
 	if e.boss: hm = {"Easy": .75, "Normal": 1.0, "Hard": 1.15, "Nightmare": 1.3, "Hell": 1.5}[mode] * Floors.warden_mult(fl)
 	else: e.def.xp = int(e.def.xp * (1 + .1 * (fl - 1))); e.def.gold = int(e.def.gold * (1 + .1 * (fl - 1)))
-	e.max_hp = roundf(e.max_hp * hm); e.hp = e.max_hp
+	e.max_hp = roundf(e.max_hp * hm * Floors.mode_mult(fl, mode)); e.hp = e.max_hp
 	for m in e.def.moves.values(): m.dmg = minf(40.0, roundf(m.dmg * dm))
 	return e
 

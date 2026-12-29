@@ -57,7 +57,7 @@ const LIST := [
 		"page": "Nurse Tamsin Grey. She learned to walk without a sound so they could sleep. Then she learned to stop breathing."},
 	{"name": "The Castellan's Hall", "hint": "The master of the lower Tower. He was told you were coming.", "goal": "Take the hall",
 		"theme": {"stone": Color(1.02, .95, .88), "floor": Color(.86, .60, .56), "fog": Color(.17, .06, .05), "amb": Color(.55, .46, .44), "flame": Color(1, .60, .30), "shaft": Color(1, .80, .56)},
-		"rooms": [["hall", "The Petitioners", "wgl", 0, -5], ["lane", "The Gallery of Arms", "wgaal", 4, 0], ["thorns", "The Red Carpet", "", 0, 0], ["dais", "The Judgement Floor", "bgg", 0, 5], ["cover", "The Household Guard", "wgs", -5, 0]],
+		"rooms": [["hall", "The Petitioners", "wgl", 0, -5], ["lane", "The Gallery of Arms", "wgaal", 4, 0], ["thorns", "The Red Carpet", "", 0, 0], ["dais", "The Judgement Floor", "bgg", 0, 5], ["cover", "The Household Guard", "wbs", -5, 0]],
 		"secret": 4, "chest": 2, "boss": "warden_castellan", "adds": "gg", "signs": {1: "State your name. State your business. State your name.", 4: "Guilty. Guilty. Guilty. Not here."},
 		"page": "This one is not scratched out. It says: Lord Castellan. Under it, in the same hand: what was I called?"},
 ]
@@ -73,5 +73,7 @@ static func page(f: int) -> String: return get_floor(f).page
 ## Enemies grow with height: gently on the first two floors, then by a clear step on every floor after. No single blow passes 40, whatever the floor.
 static func hp_mult(f: int) -> float: return 1.0 + .06 * (mini(f, 2) - 1) + .12 * maxi(0, f - 2)
 static func dmg_mult(f: int) -> float: return 1.0 + .03 * (mini(f, 2) - 1) + .055 * maxi(0, f - 2)
+## The harder watches also stand longer from Floor 3 up, because by then a climber wears what those watches drop.
+static func mode_mult(f: int, m: String) -> float: return 1.0 if f < 3 else {"Hard": 1.05, "Nightmare": 1.15, "Hell": 1.2}.get(m, 1.0)
 ## A Warden is one person, and grows by its own table; this is what height adds on top.
 static func warden_mult(f: int) -> float: return 1.0 + .07 * maxi(0, f - 2)

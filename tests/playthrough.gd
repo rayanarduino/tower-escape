@@ -85,7 +85,7 @@ func use() -> void:
 
 func walk(to: Vector3, tol := .7, fight_ := true) -> bool:
 	var route := func() -> PackedVector3Array: return PackedVector3Array([p.global_position, to]) if w is Town else w.path(p.global_position, to)
-	var path: PackedVector3Array = route.call(); var i := 1; var n := 0; var stuck := 0; var last := p.global_position; var rp := 0
+	var path: PackedVector3Array = route.call(); var i := 1; var n := 0; var stuck := 0; var last := p.global_position; var rp := 0; var side := 0
 	while p.global_position.distance_to(to) > tol:
 		if p.dead or not is_instance_valid(p): return false
 		if fight_ and not foes().is_empty(): await fight(); path = route.call(); i = 1; continue
@@ -93,11 +93,13 @@ func walk(to: Vector3, tol := .7, fight_ := true) -> bool:
 		var q: Vector3 = path[i] if path.size() > 0 else to; var d := q - p.global_position; d.y = 0
 		if d.length() < .4: i += 1; n += 1; await tick(); if n > 2400: return false
 		if d.length() < .4: continue
-		face(d, .3); mv = Vector2(d.x, d.z).rotated(p.cam.yaw).normalized(); await tick(); n += 1
+		face(d, .3); mv = Vector2(d.x, d.z).rotated(p.cam.yaw).normalized(); side = maxi(side - 1, 0)
+		if side > 0: mv = mv.rotated(1.35 if rp % 2 else -1.35) # pressed against a corner: step round it, as anybody would
+		await tick(); n += 1
 		if p.global_position.distance_to(last) < .02: stuck += 1
 		else: stuck = 0
 		last = p.global_position
-		if stuck > 90: rp += 1; stuck = 0; P["jump"] = 1
+		if stuck > 90: rp += 1; stuck = 0; side = 40; P["jump"] = 1
 		if n > 2400 or rp > 3: mv = Vector2.ZERO; out("cannot reach %s from %s, path %s state %d vel %s frozen %s" % [to, p.global_position, path.slice(0, 4), p.state, p.velocity, p.frozen]); return false
 	mv = Vector2.ZERO; return true
 

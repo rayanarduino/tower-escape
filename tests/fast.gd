@@ -89,6 +89,7 @@ func city() -> void:
 	for f in range(2, 11): var wd: String = Floors.get_floor(f).boss; ok(Deeds.RELIC.has(wd), "the Warden of Floor %d leaves something" % f)
 	var rules := {}
 	for k: String in Deeds.RELIC.values(): var it: Dictionary = Data.ITEMS.get(k, {}); ok(it.has("rule") and not rules.has(it.get("rule", "")), "%s changes a rule of its own" % k); rules[it.get("rule", "")] = 1
+	ok(Floors.mode_mult(2, "Nightmare") == 1.0 and Floors.mode_mult(3, "Normal") == 1.0 and Floors.mode_mult(3, "Nightmare") > Floors.mode_mult(3, "Hard"), "harder watches stand longer, from Floor 3")
 	for f in range(3, 11): ok(Floors.hp_mult(f) > Floors.hp_mult(f - 1) and Floors.dmg_mult(f) > Floors.dmg_mult(f - 1) and Floors.warden_mult(f) > Floors.warden_mult(f - 1), "Floor %d is harder than the one below" % f)
 	for sc: GDScript in [LongStair, Kitchens, BellLoft, Unlit, CandleChapel, Barracks, QuietWard, CastellansHall]: var cm := sc.get_script_constant_map(); ok(cm.MUTTER.all(func(x: Variant) -> bool: return x is String) and not "MUTTER +" in FileAccess.get_file_as_string(sc.resource_path), "%s: a Warden mutters words" % sc.resource_path.get_file())
 	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(FarFolk.TALK.keys()); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])

@@ -8,7 +8,7 @@ The version before this is the tag `before-floors-3-10`. Plan: `docs/floors/PLAN
 **The floors**
 - Eight new floors, each with one idea of its own: sinking slabs, breathing ovens, a bell that staggers, lamps that hold the dark back, candles that mend, a standard that holds a line, a ward that hears you run, and a judge.
 - Every one has a way past its Warden that is not a killing blow, and the Castellan on Floor 10 counts how many you took. Fighting still opens every gate.
-- Harder with height: from Floor 3 up, enemies gain 12% of their base health and 5.5% of their base damage per floor, and Wardens 7%. No single blow passes 40.
+- Harder with height: from Floor 3 up, enemies gain 12% of their base health and 5.5% of their base damage per floor, and Wardens 7%. Hard adds 5% health to that and Nightmare 15%. No single blow passes 40.
 - Eight new relics, one from each Warden. Wardens mutter while they fight.
 **The cities**
 - The south gate leads to Tidewick after three floors: a harbour on stilts with a tide four times a day, a sea bed to walk on, a lighthouse to climb, shells, a wreck, a ferry and sea fishing.
