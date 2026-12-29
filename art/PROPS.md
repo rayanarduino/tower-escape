@@ -21,8 +21,8 @@ Everything original; no hidden content in signs, goods or text.
 - Loose, knockable things (`LOOSE`: barrels, crates, baskets, pots at
   about 7 m from the middle) stay where they are. Fixed props must not
   duplicate, block or trap them; leave 0.8 m clear around each cluster.
-- Bunting crosses at z 70, 82, 94.5, 108 and 124 (`BUNTING`). Nothing
-  tall stands under a crossing except the lamps that carry it.
+- Bunting crosses at z 70, 82, 94.5, 108 and 124 (`BUNTING`), tied at
+  7.4 m with its middle at 5.9 m, well above heads, signs and jumps.
 - Shared materials only: warm stone, whitewash, wood, canvas, iron,
   ceramic, linen, leaf green. One accent colour per prop, taken from the
   nearest shop in `art/STYLE.md`; gold means the Tower and stays off
@@ -38,7 +38,7 @@ empty ground to keep around the footprint for walking and NPC routes.
 
 | Prop | Footprint | Where | Notes |
 |---|---|---|---|
-| Lamp post | 0.35 x 0.35, h 3.6 | 7.6 m line, z 70/82/98/110/125/137 | Iron post, warm glass; the evening key light. Clear 0.6 m. Bunting ties at 3.2 m |
+| Lamp post | 0.35 x 0.35, h 3.6 | 7.6 m line, z 70/82/98/110/125/137 | Iron post, warm glass; the evening key light. Clear 0.6 m |
 | Bench | 1.8 x 0.55, h 0.85 | Against walls between shops, facing the avenue; plaza edges | Wood slats, iron ends. Back to the wall, never mid-pavement. Clear 0.9 m in front |
 | Planter | 1.2 x 0.5, h 0.55 | Under windows (sill 0.95 m), clear of doorways | Stone or wood box, leaf green with one flower colour echoing the shop. Clear 0.5 m |
 | Market stall | 2.4 x 1.6, h 2.6 | Plaza and market edge only, never on the avenue walk | Canvas awning in one shop colour, goods on the counter at 1.0 m. Clear 1.2 m on the selling side |
@@ -48,24 +48,27 @@ empty ground to keep around the footprint for walking and NPC routes.
 | Sign post | 0.25 x 0.25, h 2.8 | Plaza corners and avenue junctions only | Wood, arms naming districts in plain words. Clear 0.6 m |
 | Bollard | 0.3 x 0.3, h 0.75 | Gate mouth and plaza entries, in a row | Stone with an iron ring. Gaps of 1.4 m or more so nobody queues through them |
 | Tree in a grate | 1.4 x 1.4 grate, canopy from 2.6 m | Plaza and wide corners, never narrowing the avenue | Trunk clear of routes; canopy above head height and clear of bunting. Clear 0.7 m round the grate |
-| Bicycle/cart rest | 2.0 x 0.7, h 1.1 | Side wall near Mara's Stores and the inn yard | Wood rail, one handcart resting. Clear 0.9 m; the cart is scenery, not a loose thing |
-| Bunting span | across the avenue, lowest point 3.0 m | z 70, 82, 94.5, 108, 124 | Canvas flags in the shop colours, no gold. Above heads, below window heads (2.65 m is the shop band; spans tie to lamps and walls above it) |
+| Cart rest | 2.0 x 0.7, h 1.1 | Side wall near Mara's Stores and the inn yard | Wood rail, one handcart resting. Clear 0.9 m; the cart is scenery, not a loose thing |
+| Bunting span | across the avenue, tied at 7.4 m, lowest point 5.9 m | z 70, 82, 94.5, 108, 124 | Canvas flags in the shop colours, no gold. Ties to walls and tall poles, never to the 3.6 m lamps; clear of signs and of a jumping climber |
 
-## Placing them, gate to Tower
+## Placing them, Tower to gate
 
-- **Gate to z 82 (Mara's Stores, the Cinder Anvil):** working end of the
-  avenue. Trough and cart rest on the inn side of the story, planters
-  under windows, benches only where a wall gap allows. Keep the smith's
-  front the clearest on the street.
+The Tower stands at z 0 and the south gate at about z 152, so z rises
+toward the gate.
+
+- **Tower end, to z 82 (Mara's Stores, the Cinder Anvil):** working end
+  of the avenue, nearest the Tower. Cart rest by Mara's side wall,
+  planters under windows, benches only where a wall gap allows. Keep the
+  smith's front the clearest on the street.
 - **z 82 to 108 (Green Bottle, bakery, armourer, Guild):** the social
   stretch. Benches facing each other across the avenue where fronts
   allow, planters echoing each shop colour, the notice board on the
   plaza side near the Guild. Bunting at 82, 94.5 and 108 does the
   decorating; props stay low.
-- **z 108 to the Tower (the Last Lantern, market houses):** evening
-  stretch. Lamps and the inn's warm windows carry it; trough by the inn,
-  stalls only where the plaza opens, bollards where the avenue meets the
-  plaza so the crowd route reads without a fence.
+- **z 108 to the gate (the Last Lantern, market houses):** evening
+  stretch. Lamps and the inn's warm windows carry it; trough and cart
+  rest by the inn yard, bollards at the gate mouth so the crowd route
+  reads without a fence.
 - **Plaza:** fountain edge or open centre (never both crowded), stalls
   round the edge facing in, sign posts at the corners, trees at the wide
   corners, benches on the sunny side. The route from avenue mouth to
