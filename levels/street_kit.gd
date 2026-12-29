@@ -8,6 +8,8 @@ extends RefCounted
 const TEX := "res://assets/slice/tex/"
 ## Average colour of each scan, from tools/slice_assets.py, how strongly it shows through the paint, relief, and extra roughness.
 const SCAN := {"plaster": [Color("aba3a0"), 1.0, 1.0, .05], "timber": [Color("6d655a"), .85, 1.0, 0.0], "stone": [Color("b5a793"), .9, 1.1, 0.0], "roof": [Color("905739"), .75, 1.2, -.05], "cobble": [Color("958f84"), .85, 1.2, 0.0], "slab": [Color("bab79e"), .8, .7, 0.0], "plank": [Color("433122"), .45, .7, -.05]}
+## How wet the ground is after the night's rain, and how much its tone wanders.
+const WET := {"cobble": [1.0, 1.0], "slab": [.6, .5]}
 const STONE := Color("d8cfbe")
 const WOOD := Color("7d5638")
 const IRON := Color("3a3d44")
@@ -54,6 +56,7 @@ func _materials() -> void:
 		if not on: m.set_shader_parameter("rough_add", -.35 if k == "metal" else 0.0); continue
 		for q in [["albedo_tex", "_diff"], ["normal_tex", "_nor"], ["arm_tex", "_arm"]]: m.set_shader_parameter(q[0], load(TEX + k + q[1] + ".jpg"))
 		m.set_shader_parameter("mean", SCAN[k][0]); m.set_shader_parameter("contrast", SCAN[k][1]); m.set_shader_parameter("relief", SCAN[k][2]); m.set_shader_parameter("rough_add", SCAN[k][3])
+		if WET.has(k): m.set_shader_parameter("wet", WET[k][0]); m.set_shader_parameter("vary", WET[k][1])
 ## Three different noises in one picture, with mipmaps.
 func _rgb(i: Image) -> Image:
 	i.convert(Image.FORMAT_L8); var o := Image.create(256, 256, false, Image.FORMAT_RGB8)
@@ -314,7 +317,7 @@ func _awning(q: Dictionary, hd: float) -> void:
 
 # ================================================================ road, curbs, pavement
 func _street(turn: Basis, z0: float, z1: float) -> void:
-	rng.seed = 5; _near = true; _m = KitMesh.new(); var at := Transform3D(turn, Vector3.ZERO); _home = at; var stone := Color("b9b0a2"); var hw := EDGE - .4
+	rng.seed = 5; _near = true; _m = KitMesh.new(); var at := Transform3D(turn, Vector3.ZERO); _home = at; var stone := Color("9c9489"); var hw := EDGE - .4
 	# the road rises to its middle so rain runs to the sides; cart wheels have polished two tracks
 	var top := func(x: float) -> float: return .055 * (1.0 - pow(x / hw, 2.0)) - .02
 	var w := func(x: float) -> float: return 1.0 - .35 * exp(-pow((absf(x) - 1.5) / .35, 2.0)) - .45 * pow(absf(x) / hw, 8.0)
