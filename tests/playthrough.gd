@@ -255,7 +255,7 @@ func grow() -> void:
 	var g: Dictionary = G.profile; g.highest = fl - 1; g.floor = fl; g.level = 3 + int(1.3 * (fl - 1)); var pts: int = (g.level - 1) * int(Data.DIFF[mode].points); var ks := ["int" if weapon == "staff" else ("dex" if weapon == "bow" else "str"), "vit", "def"]
 	for i in pts: g.attr[ks[i % 3]] += 1
 	if fl > 2: # what two or more banked floors have left in a climber's hands: a Warden's gift each time, and the chests
-		var rar := mini(int(Data.DIFF[mode].rarity) + int(fl >= 7), 4); for id in [weapon, "head", "chest", "legs", "boots", "ring_keen", "ring_hale"].slice(0, 2 + fl): var it: Dictionary = G.add_item(g, id, rar); g.equip[{"ring_keen": "acc1", "ring_hale": "acc2"}.get(id, G.slot_of(id))] = it.uid
+		var worn := OS.get_environment("GEAR"); var rar := mini(int(Data.DIFF[mode if worn == "" else worn].rarity) + int(fl >= 7), 4); for id in [weapon, "head", "chest", "legs", "boots", "ring_keen", "ring_hale"].slice(0, 2 + fl): var it: Dictionary = G.add_item(g, id, rar); g.equip[{"ring_keen": "acc1", "ring_hale": "acc2"}.get(id, G.slot_of(id))] = it.uid
 	g.potions.health = 5; g.skills.append("ember_lance"); G.save()
 
 func run_tower() -> String:
