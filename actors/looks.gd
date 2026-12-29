@@ -17,6 +17,7 @@ const PRESETS := {
 	"bomber": {"scale": .86, "skin": Color(.62, .60, .30), "hunch": .32, "tunic_mat": "leather_dark", "tunic": Color(.30, .20, .14), "mantle": true, "hood_mat": "cloth_red", "hood_col": Color(.62, .24, .08), "eye": Color(1, .5, .1), "eye_glow": 2.6, "weapon": "", "extra": "pots"},
 	"horn": {"scale": .88, "skin": Color(.50, .64, .36), "hunch": .18, "tunic_mat": "cloth_red", "tunic": Color(.60, .14, .10), "mantle": true, "hood_mat": "cloth_bone", "hood_col": Color(.80, .72, .54), "weapon": "", "extra": "horn"},
 	"thief": {"scale": .78, "skin": Color(.58, .66, .44), "hunch": .40, "tunic_mat": "cloth_black", "tunic": Color(.16, .15, .20), "hood": true, "hood_mat": "cloth_black", "hood_col": Color(.18, .14, .24), "eye": Color(1, .9, .4), "eye_glow": 2.4, "hide": ["Boots"], "weapon": "", "extra": "sack"},
+	"golden": {"scale": .80, "skin": Color(.90, .72, .26), "hunch": .30, "tunic_mat": "cloth_red", "tunic": Color(.62, .12, .16), "mantle": true, "hood_mat": "gold", "hood_col": Color(1, .82, .40), "eye": Color(1, .95, .6), "eye_glow": 3.4, "hide": ["Boots"], "weapon": "", "extra": "hoard"},
 	"jailer": {"scale": 1.12, "skin": Color(.52, .54, .34), "hunch": .22, "tunic_mat": "leather_dark", "tunic": Color(.24, .18, .16), "armor": true, "armor_mat": "iron", "armor_tint": Color(.7, .66, .60), "hood": true, "hood_mat": "sack", "hood_col": Color(.46, .38, .28), "weapon": "w_club", "weapon_scale": 1.6, "heavy": true, "extra": "keys"},
 	"duelist": {"scale": 1.02, "skin": Color(.56, .60, .50), "hunch": .02, "tunic_mat": "cloth_bone", "tunic": Color(.76, .72, .64), "mantle": true, "hood_mat": "cloth_blue", "hood_col": Color(.20, .28, .50), "eye": Color(.7, .9, 1), "eye_glow": 2.0, "weapon": "w_sword", "weapon_scale": 1.12},
 	"brute": {"scale": 1.10, "skin": Color(.60, .55, .36), "hunch": .24, "tunic_mat": "sack", "tunic": Color(.60, .50, .40), "mantle": true, "hood_mat": "leather_dark", "hood_col": Color(.30, .18, .13), "weapon": "w_hammer", "heavy": true},
@@ -66,6 +67,10 @@ static func _extra(r: Rig, k: String) -> void:
 			for i in 7: t.cone(Vector3(0, -.16 + i * .055, .02 + pow(i, 1.7) * .008), .020 + i * .010, .030 + i * .010, .065, Color("e8d8b0") if i % 2 else Color("cbb27c"), 9)
 			t.cone(Vector3(0, .22, .24), .095, .115, .03, Color("d9b24a"), 10)
 		"cask": t.cone(Vector3(0, .98, -.36), .15, .21, .22, Color("8a5a38"), 11); t.cone(Vector3(0, 1.20, -.36), .21, .15, .22, Color("946342"), 11); t.cone(Vector3(0, 1.05, -.36), .20, .205, .035, Color("4a4e58"), 11); t.cone(Vector3(0, 1.31, -.36), .205, .20, .035, Color("4a4e58"), 11)
+		"hoard": # a sack too full to close
+			t.blob(Vector3(0, 1.14, -.34), .30, Color("a5472f"), 10); t.cone(Vector3(0, 1.36, -.32), .15, .19, .08, Color("7f3323"), 10); var gr := RandomNumberGenerator.new(); gr.seed = 5
+			for i in 16: var a := gr.randf() * TAU; var q := gr.randf() * .15; t.cone(Vector3(cos(a) * q, 1.43 + gr.randf() * .06, -.32 + sin(a) * q), .035, .035, .012, Color("ffcf4a"), 8, true, gr.randf())
+			t.cone(Vector3(.10, 1.42, -.26), .03, .05, .12, Color("ffd95e"), 8)
 		"sack": t.blob(Vector3(0, 1.16, -.30), .22, Color("9c8258"), 9); t.cone(Vector3(0, 1.34, -.28), .08, .13, .10, Color("7e6844"), 9); t.box(Vector3(0, 1.33, -.28), Vector3(.17, .03, .17), Color("d9b24a"))
 		"keys":
 			for i in 4: t.box(Vector3(-.24 - i * .02, .86 - i * .03, .12 - i * .05), Vector3(.03, .20, .015), Color("d9b24a")); t.cone(Vector3(-.24 - i * .02, .95 - i * .03, .12 - i * .05), .045, .045, .015, Color("d9b24a"), 8)

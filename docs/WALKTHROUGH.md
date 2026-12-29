@@ -9,6 +9,8 @@
 
 **Enemies with a trick.** Powder Goblin: hit the pot before its fuse ends and it flies back. Hornblower: any wound stops the horn, so reach it first. Cutpurse: it takes your gold and runs; catch it and you get more back. The Old Blade: when its sword is raised and shining, wait. Cellar Cooper: it rolls casks, and they hurt its friends too.
 
+**The Golden Goblin.** Some climbs, a while after the hall falls quiet, it comes out to show you its sack. It never fights. It runs faster than you walk and slower than you sprint, and it tires: strike then. Five blows of any weapon catch it, and every blow pays. Near the end it makes for the rubble by the north door, so be there first.
+
 **Floor 2.** The Cold Store is asleep: walk, do not run or swing, and you can pass. On the Cask Run one lane is always clear and the order repeats. In the Winch Room, clear the room and pull both chains.
 
 A broken blade over an enemy means that attack cannot be parried. Block it or leave.

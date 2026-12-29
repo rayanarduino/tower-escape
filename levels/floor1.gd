@@ -427,6 +427,7 @@ func _populate(r: int) -> void:
 			var e := spawn(q[0], Vector3(q[1], 0, q[2]), PI, "patrol"); e.fire_points = [Vector3(-8.5, 0, -30), Vector3(8.5, 0, -33), Vector3(8, 0, -21), Vector3(0, 0, -36), Vector3(-8.6, 0, -15), Vector3(8.4, 0, -36.4)]
 			if k < 2: e.patrol = [Vector3(-3.4 + 6.8 * k, 0, -33.4), Vector3(3.2 - 6.4 * k, 0, -31.6 - k), Vector3(0, 0, -27.5 - 2.5 * k)]; e._pi = k
 			k += 1
+	elif r <= 1: _golden_soon()
 	_cell_guard()
 	if r <= 3 and Watch.event(mode, sd) == "duel" and not Game.flag("duel_done"): _old_blade()
 	if r <= 4 and not Game.flag("gauntlet"):
@@ -440,6 +441,20 @@ func _wave_two() -> void:
 		var e := spawn(id, Vector3(-9.4 + k * 2.0, 0, -97.5), 0, "gauntlet"); e.fire_points = [Vector3(8.6, 1.9, -82), Vector3(8.6, 1.9, -90), Vector3(-9.6, 0, -88)]; var tw := e.create_tween(); tw.tween_interval(1.6); tw.tween_callback(func() -> void: e.called(player.global_position)); k += 1
 
 # ================================================================ people in the way
+## It waits for quiet, then for you to have a moment, and shows itself by the way out.
+func _golden_soon() -> void:
+	if not Game.in_trial() or not Watch.golden(int(Game.profile.trial.seed)) or Game.flag("golden_seen"): return
+	var t := create_tween(); t.tween_interval(3.0); t.tween_callback(func() -> void: if room_i == 1 and not in_combat() and not player.dead: golden())
+func golden() -> GoldenGoblin:
+	var g := GoldenGoblin.new(); g.setup(self, "golden", Vector3(3.2, 0, -33.6), 0.0); g.encounter = "golden"; g.name = "golden"; _size["golden"] = 1
+	g.points = [Vector3(-8.4, 0, -29.5), Vector3(8.4, 0, -33.2), Vector3(8.0, 0, -20.6), Vector3(-8.4, 0, -15.6), Vector3(7.0, 0, -13.6), Vector3(0, 0, -36.2), Vector3(-3.0, 0, -22.0), Vector3(-7.2, 0, -21.6), Vector3(2.6, 0, -27.0)]; g.exit = Vector3(-7.4, 0, -36.0)
+	enemies.append(g); add_child(g); g.reset_physics_interpolation(); fx(g.mid(), "gold"); Sfx.at("coin", g.mid(), 2, 1.2); line.emit("", "Something laughs, and jingles."); g.over.connect(_golden_over.bind(g)); return g
+func _golden_over(caught: bool, g: GoldenGoblin) -> void:
+	if not caught: line.emit("", "A crack in the stones, a last coin rolling. It will be back, and richer."); return
+	Game.feat("golden"); _reward(0, g.purse() * 4, "The Golden Goblin")
+	var pool := ["ring_keen", "ring_hale", "charm_wit", "charm_swift"]; var r := RandomNumberGenerator.new(); r.seed = hash("hoard%d" % int(Game.profile.trial.seed))
+	Pickup.drop(self, nav_point(g.global_position + Vector3(.6, 0, 0)), "item", pool[r.randi() % 4], mini(Data.DIFF[mode].rarity + 1, 3)); objective.emit("Lift the bar on the north door")
+
 ## Someone is locked in the cells, and something large has the key.
 var _tam: Rig
 var _tam_t := -1.0
@@ -519,7 +534,7 @@ func _on_cleared(enc: String) -> void:
 	match enc:
 		"patrol":
 			Game.set_flag("hall_done"); if spotted == 0: Game.feat("bell_wave")
-			objective.emit("Lift the bar on the north door")
+			objective.emit("Lift the bar on the north door"); _golden_soon()
 		"gauntlet":
 			var more: bool = _wave == 0 and mode != "Easy"
 			if more: _wave_two()

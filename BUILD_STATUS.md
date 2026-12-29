@@ -14,6 +14,10 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - On the owner's laptop (Adreno X1-85, 1280x720), the street alone, before the characters: high about 50 ms a frame, medium 29 to 36. Laptop quality not measured. The combined street has not been timed on a graphics card.
 - Not done: motion capture, women, other classes, townsfolk, street sounds of its own.
 
+## Coming next: Floor 1
+- The Golden Goblin (`actors/golden.gd`): on about one climb in three it comes out once the hall is quiet, and runs. Any blow shakes gold loose, five catch it, and it can be left alone. It never fights. One new achievement.
+- `tests.tscn -- golden` runs one part of the tests by name.
+
 ## New in 0.7.1
 Outside review of 0.7, checked item by item.
 - Settings read from file are checked against a range and type; damaged values fall back to the default. Test and tool runs use a throwaway settings file.

@@ -170,6 +170,7 @@ const EN := {
 	"thief": {"name": "Cutpurse", "hp": 30.0, "xp": 22, "gold": 0, "walk": 2.0, "run": 6.1, "h": 1.40, "r": .34, "range": 1.2, "react": .6, "circles": .9, "tip": "It wants your gold, then the way out.",
 		"moves": {
 			"snatch": {"dmg": 4, "reach": 1.6, "su": .42, "ac": .15, "re": .45, "shape": "arc", "a0": 60, "a1": -60, "clip": "SlashH_R2L", "steal": true, "step": .8, "min": .0, "max": 2.4}}},
+	"golden": {"name": "Golden Goblin", "hp": 5.0, "xp": 60, "gold": 0, "walk": 2.0, "run": 6.0, "h": 1.36, "r": .36, "range": 1.2, "react": .2, "turn": 900.0, "tip": "It never fights. Let it tire, then strike.", "moves": {}},
 	"jailer": {"name": "The Jailer", "hp": 150.0, "xp": 90, "gold": 60, "walk": 1.2, "run": 3.6, "h": 1.98, "r": .5, "range": 2.0, "turn": 170.0, "react": 1.3, "elite": true, "tip": "Slow to turn. The chain pulls, so do not stand at its end.",
 		"moves": {
 			"swat": {"dmg": 15, "reach": 2.1, "su": .62, "ac": .20, "re": .90, "shape": "arc", "a0": 80, "a1": -80, "clip": "Slash2"},

@@ -23,6 +23,7 @@ const LIST := {
 	"jailer": {"g": 0, "name": "Keys, Please", "how": "Defeat the Jailer."},
 	"duel": {"g": 0, "name": "A Proper Fight", "how": "Accept a duel in the Tower, and win it.", "title": "worthy"},
 	"thief": {"g": 0, "name": "Finders, Keepers", "how": "Catch a Cutpurse before it gets away.", "title": "thief_taker"},
+	"golden": {"g": 0, "name": "All That Glitters", "how": "Catch the Golden Goblin."},
 	"horn": {"g": 0, "name": "Held Breath", "how": "Stop a Hornblower before the horn sounds."},
 	"bell_wave": {"g": 0, "name": "Nobody Told Them", "how": "Clear the Hall without anyone seeing you first."},
 	"swift": {"g": 0, "name": "In a Hurry", "how": "Clear Floor 1 in under five minutes.", "title": "hurried"},

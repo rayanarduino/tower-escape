@@ -7,7 +7,7 @@ Follows docs/GIANT_PROMPT.md. Update before every stop. **Run `tools/check_all.s
 |---|---|---|
 | 1 Foundations | Working: city welding, speed test, save check done | Draw calls counted; real frame rate not known |
 | 2 Combat | Working: enemy tricks, mode tactics, authored swings, air attacks, step-in and cancels done; upgrade paths for weapons not started | Tests, filmstrips, bot climbs |
-| 3 Floor 1 | Working: watches, events, prisoner, duel, Warden turns done; Golden Goblin not built | Tests, bot climbs, pictures. No human playtest |
+| 3 Floor 1 | Working: watches, events, prisoner, duel, Warden turns, Golden Goblin done; more routes and a second climber not built | Tests, bot climbs, pictures. No human playtest |
 | 4 City | Working: every district filled, landmarks, animals, map done; stories and jobs not started | Overhead and street pictures, 100 s crowd test |
 | 5 Growth and gear | Working: titles, achievements, relics, reward choice done | Tests |
 | 6 Look and sound | Partial: filled city, animals, minimap and map in; one realistic street with the Knight and goblins as a test beside the main game; more faces and bodies, music and voices not started | Pictures, tools/slice_test.gd, times on the owner's laptop for the street alone |

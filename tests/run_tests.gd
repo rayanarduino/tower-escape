@@ -10,7 +10,11 @@ func _ready() -> void: run.call_deferred()
 
 func run() -> void:
 	SaveStore.dir = "user://test_%d/" % OS.get_process_id(); var G: Node = get_tree().root.get_node("Game")
-	rules(); data(); economy(G); saves(G); trials(G); deeds(G); await edges(G); await regressions(G); await tricks(G); await floor_two(G); await town(G); await physical(G)
+	var only := OS.get_cmdline_user_args()      # one or two parts by name while working on them: ... tests.tscn -- golden
+	if not only.is_empty():
+		for n in only: await call(n, G)
+		print("%d checks, %d failed" % [total, fails]); get_tree().quit(mini(fails, 100)); return
+	rules(); data(); economy(G); saves(G); trials(G); deeds(G); await edges(G); await regressions(G); await tricks(G); await golden(G); await floor_two(G); await town(G); await physical(G)
 	for i in 3: SaveStore.erase(i)
 	print("%d checks, %d failed" % [total, fails]); get_tree().quit(mini(fails, 100))
 
@@ -282,6 +286,26 @@ func tricks(G: Node) -> void:
 	# a thief takes, and gives back with interest
 	G.gain_gold(100); var g0: int = G.profile.trial.gain.gold; e = foe("thief", c + Vector3(0, 0, -1.2), 0); place(c); e.ai = Enemy.A.COMBAT; e._begin("snatch"); await ticks(50); ok(G.profile.trial.gain.gold < g0 and e.stolen > 0 and e.ai == Enemy.A.FLEE, "a purse is cut (%d)" % e.stolen); e.take(99, {"weapon": "sword"}, 1.0, e.mid()); ok(G.profile.trial.gain.gold >= g0, "and paid back with interest")
 	W.queue_free(); await ticks(2); SaveStore.erase(4)
+
+## The Golden Goblin waits, runs, tires, pays for every blow and always ends.
+func golden(G: Node) -> void:
+	SaveStore.erase(5); G.create(5, "Gold", false, "Knight", "Normal"); G.profile.difficulty = "Normal"; G.begin_trial(5); W = Floor1.new(); get_tree().root.add_child(W); await ticks(3); P = W.player; B = Bot.new(); P.brain = B
+	for q in W.enemies.duplicate(): W.enemies.erase(q); q.queue_free()
+	var seen := 0; for i in 300: if Watch.golden(i * 7919): seen += 1
+	ok(seen > 70 and seen < 130, "it comes on about one climb in three (%d of 300)" % seen)
+	P.global_position = Vector3(0, .05, -15); W.room_i = 1; G.set_flag("hall_done"); var g: GoldenGoblin = W.golden(); await ticks(60); ok(not g.running and g.ai == Enemy.A.SCRIPT, "it waits to be noticed"); ok(not W.in_combat(), "and is no fight")
+	for q in g.points + [g.exit]: ok(W.nav_point(q).distance_to(q) < .7, "it can stand at %s" % q)
+	P.global_position = Vector3(1.0, .05, -29.5); await ticks(10); ok(g.running, "it bolts when you come near"); var p0: Vector3 = g.global_position; var far := 0.0; var was_tired := 0; var still := 0; var last: Vector3 = p0; var hp0: float = P.hp
+	for i in 60 * 14: # shadowed all the while
+		await ticks(1); far += g.global_position.distance_to(last); still = still + 1 if g.global_position.distance_to(last) < .01 and not g.tired else 0; last = g.global_position; was_tired += int(g.tired)
+		if still > 40: break
+		P.global_position = P.global_position.move_toward(Vector3(g.global_position.x, .05, g.global_position.z), 5.0 / 60.0)
+	ok(far > 35.0 and still <= 40, "it keeps running (%.0f m in 14 s)" % far); ok(was_tired > 60, "and gets tired (%d ticks)" % was_tired); ok(P.hp == hp0, "it never hurts anyone")
+	var gold: int = G.profile.trial.gain.gold; g.take(1, {"weapon": "sword"}, 1.0, g.mid()); ok(G.profile.trial.gain.gold > gold and g.hp == 4, "a light blow shakes gold loose"); g.take(500, {"weapon": "hammer"}, 1.0, g.mid()); ok(g.hp == 4, "a second in the same instant does not"); await ticks(26); g.take(500, {"status": true}, 1.0, g.mid()); ok(g.hp == 4, "nor does a burn")
+	for i in 4: g.take(500, {"weapon": "hammer"}, 1.0, g.mid()); await ticks(26)
+	ok(g.dead and G.profile.feats.has("golden"), "five blows catch it, and that is a deed"); ok(W.get_children().any(func(c: Node) -> bool: return c is Pickup and c.kind == "item"), "it leaves something worth having")
+	G.profile.trial.flags.erase("golden_seen"); g = W.golden(); g.bolt(); g._clock = GoldenGoblin.CHASE_T; P.global_position = Vector3(8, .05, -14); var n := 0; while not g.dead and n < 60 * 16: n += 1; await ticks(1)
+	ok(g.dead and not W.enemies.any(func(e: Enemy) -> bool: return e == g and not e.dead), "left alone it gets away (%.1f s)" % (n / 60.0)); W.queue_free(); await ticks(2); SaveStore.erase(5)
 
 ## Everything a floor asks for must be somewhere a climber can stand.
 func floor_two(G: Node) -> void:

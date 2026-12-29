@@ -17,6 +17,8 @@ static func event(mode: String, seed_: int) -> String:
 	if e == "thief" and mode in ["Normal", "Hell"]: e = "duel"          # they are already on duty
 	if e == "horn" and mode in ["Nightmare", "Hell"]: e = "duel"
 	return e
+## On about one climb in three, whatever the event, something golden comes out once the hall is quiet.
+static func golden(seed_: int) -> bool: return posmod(hash("golden%d" % seed_), 3) == 0
 static func hall(mode: String, seed_: int) -> Array:
 	var o: Array = LIST[mode].hall.duplicate(); if event(mode, seed_) == "thief": o.append(["thief", 6.6, -35.0])
 	return o
