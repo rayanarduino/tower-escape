@@ -230,7 +230,7 @@ func _word_with(who: String) -> Button:
 func _talk() -> void:
 	var id := _job if _job != "" else Jobs.with(_who)
 	if id == "" or _job != "" and not Jobs.step(id).has("find"): # nothing to settle: a few words
-		var v0 := _head(_who if _who != "" else "Nothing more here", ""); var ln: Array = Jobs.remember(_who) + Folk.TALK.get(_who, []); v0.add_child(UI.grow(UI.label(ln[_talk_n % ln.size()] if not ln.is_empty() else "You have seen what there is to see.", 25, UI.BONE, "lore", true), true)); _talk_n += 1
+		var v0 := _head(_who if _who != "" else "Nothing more here", ""); var ln: Array = Jobs.remember(_who) + Folk.lines(_who, int(Game.profile.highest)); v0.add_child(UI.grow(UI.label(ln[_talk_n % ln.size()] if not ln.is_empty() else "You have seen what there is to see.", 25, UI.BONE, "lore", true), true)); _talk_n += 1
 		_foot(v0, [UI.button("Go on", _build, 130)] if ln.size() > 1 else [], "Goodbye"); return
 	var s := Jobs.step(id); var v := _head(s.get("at", Jobs.LIST[id].name), Jobs.LIST[id].name if s.has("at") else ""); v.add_child(UI.scroll(UI.label(s.say, 24, UI.BONE, "lore", true)))
 	for i in s.opts.size():
