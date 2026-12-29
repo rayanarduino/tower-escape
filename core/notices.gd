@@ -24,6 +24,7 @@ static func up_on(day: int) -> Array:
 static func about(p: Dictionary) -> Array:
 	var o := []; var play: Dictionary = p.get("story", {}).get("play", {})
 	if float(play.get("race", 0)) > 0: o.append(["Round the wall", "%s, in %s. The guards have a bet on whether it can be beaten. Please do not run on the stairs." % [p.name, Pastimes.clock_words(float(play.race))], "The wall guards"])
+	if p.get("story", {}).get("keys", "") == "left": o.append(["Footprints", "Two sets, small, bare, from the Tower steps to the orchard wall. Eleven apples gone. A very old key was left on the wall for them, polished.", "The orchard keeper"])
 	if int(p.get("highest", 0)) > 0: o.append(["CAME BACK", "%s. Floor %d. On foot. Hot supper on the house, once." % [p.name, int(p.highest)], "The Last Lantern"])
 	if (play.get("fish", {}) as Dictionary).has("Grandfather Carp"): o.append(["Grandfather", "Somebody has caught him. He has been put back, as is right. He looked surprised, for the first time in thirty years.", "Odo Finnery"])
 	return o
