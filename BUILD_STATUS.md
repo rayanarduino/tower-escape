@@ -3,6 +3,17 @@
 Engine: Godot 4.6.2 stable. Build 0.7.1, 27 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## Test: the realistic street (branch slice/combined, not in the main game)
+Two versions of the same street, made separately, are now one: the scanned street of pull request 4 with the Knight, goblins and combat of pull request 3. 40 m of South Avenue on the town's own plots. Open it from the title's Debug page (editor, or the two "Realistic street" builds). F5, F6, F7 quality; F8 speed test; F9 goblins on or off; Esc menu.
+- Every shop, house, lamp, bunting line and loose thing of the avenue has its place in `levels/street_plan.gd`, which the town reads too. The built town was identical before and after the move.
+- The street kit: Poly Haven scans in the town's colours, recessed windows with a room behind the glass, overlapping tiles, gutters, curbs, flowers, wear decals, puddles, scanned props. The fruit stall and hand cart come from pull request 3.
+- The new bodies use the game's skeleton, so attacks, timing and reach are unchanged: five sword attacks compared tip for tip, no difference. Six goblin kinds have them: weak, goblin, warrior, archer, bomber, thief.
+- Pavements, steps, lamps, planters and props are solid, and goblins plan their way round them.
+- Laptop leaves out SDFGI, SSIL, SSR and volumetric fog and starts FSR 2 from 59%; medium and high start from 67%. FSR 2 smooths over time itself, so plain TAA stays off.
+- Left behind from pull request 3: its hand-made building materials, sky and building set.
+- On the owner's laptop (Adreno X1-85, 1280x720), the street alone, before the characters: high about 50 ms a frame, medium 29 to 36. Laptop quality not measured. The combined street has not been timed on a graphics card.
+- Not done: motion capture, women, other classes, townsfolk, street sounds of its own.
+
 ## New in 0.7.1
 Outside review of 0.7, checked item by item.
 - Settings read from file are checked against a range and type; damaged values fall back to the default. Test and tool runs use a throwaway settings file.

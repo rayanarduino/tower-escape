@@ -10,11 +10,13 @@ Follows docs/GIANT_PROMPT.md. Update before every stop. **Run `tools/check_all.s
 | 3 Floor 1 | Working: watches, events, prisoner, duel, Warden turns done; Golden Goblin not built | Tests, bot climbs, pictures. No human playtest |
 | 4 City | Working: every district filled, landmarks, animals, map done; stories and jobs not started | Overhead and street pictures, 100 s crowd test |
 | 5 Growth and gear | Working: titles, achievements, relics, reward choice done | Tests |
-| 6 Look and sound | Partial: filled city, animals, minimap and map in; more faces and bodies, music and voices not started | Screenshots |
+| 6 Look and sound | Partial: filled city, animals, minimap and map in; one realistic street with the Knight and goblins as a test beside the main game; more faces and bodies, music and voices not started | Pictures, tools/slice_test.gd, times on the owner's laptop for the street alone |
 | 7 Tutorial | Not started | |
 | 8 Plan for 100 floors | Not started | |
 | 9 Floors | Partial: Floor 2 is in, early. Drafts of 3 to 10 are switched off | Tests, bot climbs |
 | 10 Endings | Not started | |
 | 11 Release | Not started; ARM export preset in, builds not cut yet | |
+
+**Realistic redo** (docs/REALISTIC_PLAN.md): steps 1 to 6 of Phase 1 are built, except motion capture, and the two versions of the street are combined. Decision point: the owner plays it, judges it and sets a frame rate to aim at.
 
 **Next:** read the owner's speedtest.txt and notes, then finish Stage 1 (camera, hit audit). Then balance review after step-in/cancels.

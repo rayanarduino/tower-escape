@@ -51,7 +51,7 @@ static func make(id: String) -> Rig:
 	if not d.get("helm", false): r.scale_bone("Head", Vector3.ONE * 1.2)
 	for s in ["Left", "Right"]: r.scale_bone(s + "Hand", Vector3.ONE * 1.22)
 	if d.weapon != "": r.set_weapon(d.weapon, d.get("shield", false))
-	_extra(r, d.get("extra", ""))
+	_extra(r, d.get("extra", "")); RealLook.apply(r, id)
 	return r
 
 ## What a kind of goblin carries that tells you, from across a room, which kind it is.
@@ -75,4 +75,4 @@ static func _extra(r: Rig, k: String) -> void:
 
 static func player(p: Dictionary) -> Rig:
 	var r := Rig.new(); var cls: String = p.get("cls", "Knight"); var fem: bool = p.get("female", false)
-	r.build(fem, Outfit.look(cls, fem)); Outfit.dress(r, cls, fem); r.swings = true; return r
+	r.build(fem, Outfit.look(cls, fem)); Outfit.dress(r, cls, fem); r.swings = true; RealLook.apply(r, cls if not fem else ""); return r

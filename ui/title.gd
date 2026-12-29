@@ -60,7 +60,8 @@ func show_title() -> void:
 	_step = "title"; var v := _fresh(); v.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(UI.label("Tower Escape", 84, UI.BONE, "display")); v.add_child(UI.label("One hundred floors. One wish.", 25, UI.EMBER, "ui")); v.add_child(UI.gap(22)); var l := _latest()
 	if l >= 0: var d := SaveStore.read(l); v.add_child(UI.button("Continue   %s, level %d%s" % [d.name, int(d.level), "   in a trial" if d.trial != null else ""], func() -> void: play.emit(l), 380))
 	v.add_child(UI.button("New Journey", show_slots.bind(true), 380)); if l >= 0: v.add_child(UI.button("Profiles", show_slots.bind(false), 380))
-	v.add_child(UI.button("Options", _settings, 380)); v.add_child(UI.button("Credits", show_credits, 380)); v.add_child(UI.button("Quit", func() -> void: get_tree().quit(), 380)); v.add_child(UI.gap(18)); v.add_child(UI.label("Build 0.7.  Aldermere, Floor 1 and Floor 2.", 16, UI.DIM)); _focus(v)
+	v.add_child(UI.button("Options", _settings, 380)); v.add_child(UI.button("Credits", show_credits, 380)); if debug_on(): v.add_child(UI.button("Debug", show_debug, 380))
+	v.add_child(UI.button("Quit", func() -> void: get_tree().quit(), 380)); v.add_child(UI.gap(18)); v.add_child(UI.label("Build 0.7.  Aldermere, Floor 1 and Floor 2.", 16, UI.DIM)); _focus(v)
 
 func _settings() -> void: var p := Panels.new(); add_child(p); p.open("settings"); p.closed.connect(show_title)
 
@@ -159,10 +160,17 @@ func show_diff() -> void:
 func show_credits() -> void:
 	_step = "credits"; var v := _window("Credits", "", 860, 620); var r := RichTextLabel.new(); r.bbcode_enabled = true; r.text = FileAccess.get_file_as_string("res://docs/credits.txt"); UI.grow(r, true); r.focus_mode = FOCUS_NONE; v.add_child(r); v.add_child(UI.button("Back", show_title, 150)); _focus(v)
 
+## Test scenes: in the editor, and in the builds made for the realistic street. Other builds leave its files out.
+static func debug_on() -> bool: return OS.is_debug_build() or OS.has_feature("slice")
+func show_debug() -> void:
+	_step = "debug"; var v := _window("Debug", "Test scenes. Nothing here touches your climbers.", 760, 400)
+	for q in 3: v.add_child(UI.button("Realistic street, %s quality" % ["laptop", "medium", "high"][q], func() -> void: SliceStreet.start = q; get_tree().change_scene_to_file("res://levels/slice_street.tscn"), 0))
+	v.add_child(UI.grow(Control.new(), true)); v.add_child(UI.button("Back", show_title, 150)); _focus(v)
+
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel"):
 		match _step:
-			"slots", "credits": show_title()
+			"slots", "credits", "debug": show_title()
 			"intro", "id": show_slots(true)
 			"class": show_identity()
 			"diff": show_class()

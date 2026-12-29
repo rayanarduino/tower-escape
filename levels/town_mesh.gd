@@ -3,6 +3,7 @@ extends RefCounted
 ## Buildings and street furniture made in code. One vertex-coloured mesh each, drawn many times over.
 
 var st := SurfaceTool.new()
+var facts := {}                      ## what the last house turned out like, for whoever has to match its outline
 func _init() -> void: st.begin(Mesh.PRIMITIVE_TRIANGLES)
 func tri(a: Vector3, b: Vector3, c: Vector3, col: Color, out := Vector3.ZERO) -> void:
 	var n := (c - a).cross(b - a).normalized()
@@ -85,6 +86,7 @@ func raise_house(w: float, d: float, floors: int, roof: Color, wall: Color, near
 		if timber and near: ww += .3; dd += .3
 	# steep roof, ridge across or along
 	var along := r.randf() < .6; var hw := (ww if along else dd) / 2; var hl := (dd if along else ww) / 2; var rh := hw * r.randf_range(1.05, 1.45); var o := .42; var b := Basis() if along else Basis(Vector3.UP, PI / 2)
+	facts = {"timber": timber, "eave": y, "w": ww, "d": dd, "along": along, "rise": rh, "over": o}
 	for s in [-1.0, 1.0]:
 		var p := func(x: float, yy: float, z: float) -> Vector3: return b * Vector3(x * s, 0, z) + Vector3(0, y + yy, 0)
 		var drop := o * rh / hw; var a: Vector3 = p.call(hw + o, -drop, -hl - o); var c: Vector3 = p.call(hw + o, -drop, hl + o); var e: Vector3 = p.call(0, rh, hl + o); var g: Vector3 = p.call(0, rh, -hl - o); var th := Vector3(0, .22, 0)

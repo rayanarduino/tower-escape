@@ -108,8 +108,8 @@ func _wall_stairs(a: float) -> void:
 var doors := {}                      ## place name -> {out, door, spots, yaw}: what the townsfolk need to visit it
 ## A building whose ground floor can be entered. Local +Z is the street side.
 func _shop(id: String, title: String, c: Vector3, yaw: float, w: float, d: float, roof: Color, wall: Color, floors := 1, awning := Color.TRANSPARENT) -> Dictionary:
-	var b := Basis(Vector3.UP, yaw); var t := TownMesh.new(); var h := 3.7; var hw := w / 2; var hd := d / 2; var th := .34; var plaster := wall; var inner := Color("ecd9b6"); var beam := TownMesh.WOOD; var dx := -w * .5 + 1.9; var dw := 1.7; var dh := 2.65
-	var win := [[dx + dw / 2 + .7, hw - .8]] if w < 13 else [[dx + dw / 2 + .7, dx + dw / 2 + 4.6], [hw - 5.4, hw - 1.0]]; var sill := .95; var head := 2.65
+	var b := Basis(Vector3.UP, yaw); var t := TownMesh.new(); var h := 3.7; var hw := w / 2; var hd := d / 2; var th := .34; var plaster := wall; var inner := Color("ecd9b6"); var beam := TownMesh.WOOD; var dx := StreetPlan.door_x(w); var dw := StreetPlan.DOOR.x; var dh := StreetPlan.DOOR.y
+	var win := StreetPlan.shop_windows(w); var sill := StreetPlan.SILL; var head := StreetPlan.HEAD
 	var piece := func(x0: float, x1: float, y0: float, y1: float, hit := true) -> void:
 		if x1 - x0 < .02: return
 		t.box(Vector3((x0 + x1) / 2, (y0 + y1) / 2, hd - th / 2), Vector3(x1 - x0, y1 - y0, th), plaster); t.box(Vector3((x0 + x1) / 2, (y0 + y1) / 2, hd - th - .02), Vector3(x1 - x0, y1 - y0, .04), inner)

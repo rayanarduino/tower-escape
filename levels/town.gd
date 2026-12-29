@@ -27,7 +27,7 @@ func _chart() -> void:
 	var cols := {"mara": ROOFS[0], "potion": Color("4f8a72"), "bakery": ROOFS[7], "inn": ROOFS[1], "smith": ROOFS[4], "armor": ROOFS[3], "guild": Color("5b4a86"), "barracks": SLATE}
 	for id in doors: var s: Dictionary = doors[id]; map_boxes.append([s.c, s.w, s.d, [s.yaw, cols.get(id, SLATE)]])
 	map_boxes.append([Vector3(-109, 0, 0), 24.0, 17.0, [0.0, Color("4f9a8c")]]); map_boxes.append([Vector3(56, 0, -104), 18.0, 7.0, [atan2(56.0, -104.0) + PI, Color("c26a4e")]])
-	for z in [115.0, 122.0]: map_boxes.append([Vector3(13.2, 0, z), 7.4, 7.6, [0.0, ROOFS[int(z) % 8]]])
+	for q in StreetPlan.row(): map_boxes.append([q.c, q.w, q.d, [0.0, q.roof]])
 	for q in stalls: map_boxes.append([q[0], 3.2, 2.4, [q[1], Color("e9b13f")]])
 	MiniMap.paint(self)
 func spawn_at(_r: int) -> Vector3: return Vector3(0, 0, 104)
@@ -152,7 +152,7 @@ func _arcade() -> void:
 		var b := Basis(Vector3.UP, PI / 2 * i); for s in [-1.0, 1.0]: var p := b * Vector3(s * 4.2, 0, PLAZA); var m := _mesh(TownMesh.spire(11, 2.0, Color("4f9a8c")), null, p); m.rotation.y = PI / 2 * i; kit.col_box(p + Vector3(0, 3, 0), Vector3(2.0, 6, 2.0), Vector3(0, PI / 2 * i, 0))
 
 # ================================================================ houses
-func _clear_of_avenues(p: Vector2, gap: float) -> bool:
+static func _clear_of_avenues(p: Vector2, gap: float) -> bool:
 	for i in 8:
 		var d := Vector2(sin(TAU * i / 8), cos(TAU * i / 8))
 		if p.dot(d) > 0 and absf(p.cross(d)) < gap: return false
@@ -227,30 +227,16 @@ const ROOM := [[Vector2(100, 0), 25.0], [Vector2(-100, 0), 27.0], [Vector2(-72, 
 var map_boxes: Array = []; var map_trees: Array = []
 var _roofs: Array = []
 var homes: Array = []                ## front doors, for people to come out of
-func _taken(p: Vector2) -> bool:
+static func _taken(p: Vector2) -> bool:
 	if absf(p.x) < 38 and p.y < -88 or absf(p.x) < 25.5 and p.y > 62: return true
 	for q in ROOM: if p.distance_to(q[0]) < q[1]: return true
 	return p.length() > 142 and absf(wrapf(atan2(p.x, p.y), -PI / 4, PI / 4)) > PI / 4 - .13
 func _houses() -> void:
-	kit.begin("houses"); var rr := RandomNumberGenerator.new(); rr.seed = 4; const NV := 12; var sets := {}; var dims: Array = []
-	for k in NV: dims.append([6.4 + (k * 37 % 10) * .2, 6.6 + (k * 23 % 8) * .22, 2 + (1 if k % 3 == 0 else 0)])
-	var put := func(p: Vector3, yaw: float) -> void:
-		var k := rr.randi() % NV; var key := [k, int((atan2(p.x, p.z) + PI) / TAU * 3.99)]
+	kit.begin("houses"); const NV := StreetPlan.KINDS; var sets := {}; var dims := StreetPlan.kinds()
+	for q in StreetPlan.houses():
+		var k: int = q.kind; var p: Vector3 = q.c; var yaw: float = q.yaw; var tall: float = q.tall; var key := [k, int((atan2(p.x, p.z) + PI) / TAU * 3.99)]
 		if not sets.has(key): sets[key] = []
-		var b := Basis(Vector3.UP, yaw); var tall: float = [.95, 1.0, 1.05, 1.11][rr.randi() % 4]; sets[key].append(Transform3D(b.scaled_local(Vector3(1, tall, 1)), p)); var eave: float = dims[k][2] * 3.0 * tall; _solid(p + Vector3(0, eave / 2, 0), Vector3(dims[k][0] + .1, eave, dims[k][1] + .1), yaw); _roofs.append([k, tall, Transform3D(b, p)]); map_boxes.append([p, dims[k][0], dims[k][1], [yaw, ROOFS[k % ROOFS.size()]]]); homes.append([p + b * Vector3(0, 0, dims[k][1] / 2 + .9), yaw])
-	for i in 8:
-		var a := TAU * i / 8; var dir := Vector3(sin(a), 0, cos(a)); var side := Vector3(cos(a), 0, -sin(a)); var r := QUAY + 5.0
-		while r < 138:
-			for s in [-1.0, 1.0]: var p: Vector3 = dir * r + side * s * (AVE + 4.6); if not _taken(Vector2(p.x, p.z)) and not _cross(r): put.call(p, a - s * PI / 2)
-			r += 8.4
-	for z in [126.5, 135.0]: for s in [-1.0, 1.0]: put.call(Vector3(s * 13.0, 0, z), -s * PI / 2)
-	for ring in [72.0, 99.0, 126.0]:
-		for row in 2:
-			var r: float = ring + row * 9.6; var n := int(TAU * r / 8.8); var off := rr.randf()
-			for j in n:
-				var a := TAU * (j + off) / n; var p := Vector2(sin(a), cos(a)) * r
-				if not _clear_of_avenues(p, AVE + 9.5) or _taken(p): continue
-				put.call(Vector3(p.x, 0, p.y), a + (PI if row == 0 else 0.0))
+		var b := Basis(Vector3.UP, yaw); sets[key].append(Transform3D(b.scaled_local(Vector3(1, tall, 1)), p)); var eave: float = dims[k][2] * 3.0 * tall; _solid(p + Vector3(0, eave / 2, 0), Vector3(dims[k][0] + .1, eave, dims[k][1] + .1), yaw); _roofs.append([k, tall, Transform3D(b, p)]); map_boxes.append([p, dims[k][0], dims[k][1], [yaw, ROOFS[k % ROOFS.size()]]]); homes.append([p + b * Vector3(0, 0, dims[k][1] / 2 + .9), yaw])
 	var ms: Array = []; for k in NV: var d: Array = dims[k]; ms.append(TownMesh.house(d[0], d[1], d[2], ROOFS[k % ROOFS.size()], WALLS[k % WALLS.size()], int(Settings.v.quality) > 0, 100 + k))
 	for q in sets: _multi(ms[q[0]], sets[q])
 	var rs := {}
@@ -262,34 +248,36 @@ func _houses() -> void:
 static func _cross(r: float) -> bool: return absf(r - 90.3) < 6.6 or absf(r - 117.3) < 6.6
 
 # ================================================================ the south avenue
+var _plots := {}
+func _plot(id: String) -> Dictionary: var q: Dictionary = _plots[id]; return _shop(id, q.name, q.c, q.yaw, q.w, q.d, q.roof, q.wall, q.floors, q.awning)
 func _main_street() -> void:
-	kit.begin("street"); var R := PI / 2; var X := 8.7
+	kit.begin("street"); _plots = StreetPlan.shops(); var R := PI / 2
 	# ---- left as you walk toward the Tower
-	var s := _shop("mara", "Mara's Stores", Vector3(-X - 4.5, 0, 75.5), R, 10.5, 9.0, ROOFS[0], WALLS[0], 1, Color("4d86c6")); _counter(s, Vector3(1.6, 0, -1.4), 4.6); _shelf(s, Vector3(1.4, 0, -3.95), 5.4, 0, CityParts.goods); _shelf(s, Vector3(4.65, 0, .6), 3.4, -PI / 2, CityParts.goods); _shelf(s, Vector3(-4.65, 0, -2.2), 3.2, PI / 2, CityParts.goods); s.spots = [Vector3(.4, 0, -.3), Vector3(2.6, 0, -.3)]; s["keep"] = Vector3(1.4, 0, -2.5)
+	var s := _plot("mara"); _counter(s, Vector3(1.6, 0, -1.4), 4.6); _shelf(s, Vector3(1.4, 0, -3.95), 5.4, 0, CityParts.goods); _shelf(s, Vector3(4.65, 0, .6), 3.4, -PI / 2, CityParts.goods); _shelf(s, Vector3(-4.65, 0, -2.2), 3.2, PI / 2, CityParts.goods); s.spots = [Vector3(.4, 0, -.3), Vector3(2.6, 0, -.3)]; s["keep"] = Vector3(1.4, 0, -2.5)
 	kit.prop("sacks", _in(s, Vector3(3.8, 0, 3.2)), 30); _use(_in(s, Vector3(1.4, 0, -.5)), "Trade with Mara", _talk, 2.4)
-	s = _shop("potion", "The Green Bottle", Vector3(-X - 4.5, 0, 88.0), R, 10.5, 9.0, Color("4f8a72"), Color("eef2e2"), 1, Color("58a86a")); _counter(s, Vector3(1.6, 0, -1.4), 4.6, 0, Color("4d6b4e")); _shelf(s, Vector3(1.4, 0, -3.95), 5.4, 0, CityParts.bottles, 4); _shelf(s, Vector3(-4.65, 0, -1.6), 4.0, PI / 2, CityParts.bottles, 4); s.spots = [Vector3(.4, 0, -.3), Vector3(2.6, 0, -.3)]; s["keep"] = Vector3(1.4, 0, -2.5); _use(_in(s, Vector3(1.4, 0, -.5)), "Trade with Odile", func() -> void: ask.emit("shop_potion"), 2.4)
+	s = _plot("potion"); _counter(s, Vector3(1.6, 0, -1.4), 4.6, 0, Color("4d6b4e")); _shelf(s, Vector3(1.4, 0, -3.95), 5.4, 0, CityParts.bottles, 4); _shelf(s, Vector3(-4.65, 0, -1.6), 4.0, PI / 2, CityParts.bottles, 4); s.spots = [Vector3(.4, 0, -.3), Vector3(2.6, 0, -.3)]; s["keep"] = Vector3(1.4, 0, -2.5); _use(_in(s, Vector3(1.4, 0, -.5)), "Trade with Odile", func() -> void: ask.emit("shop_potion"), 2.4)
 	var t := TownMesh.new(); t.cone(Vector3.ZERO, .5, .62, .75, Color("3c3f4a"), 14); t.cone(Vector3(0, .72, 0), .56, .56, .02, Color("7dff9a"), 14); for i in 3: t.cone(Vector3(cos(i * 2.1) * .42, -.0, sin(i * 2.1) * .42), .05, .05, .1, Color("2b2d35"), 5)
 	_furn(t.done(), _in(s, Vector3(3.7, .05, 2.0)), 0, Vector3(1.2, .9, 1.2)); kit.light(_in(s, Vector3(3.7, 1.5, 2.0)), Color(.45, 1, .55), 1.0, 4.0, false); _bubbles(_in(s, Vector3(3.7, .8, 2.0)), Color(.5, 1, .6, .5))
-	s = _shop("bakery", "Pell's Bakery", Vector3(-X - 4.5, 0, 100.0), R, 9.5, 9.0, ROOFS[7], WALLS[3], 1, Color("e9a13f")); _counter(s, Vector3(1.4, 0, -1.2), 4.4, 0, Color("a8703f")); _shelf(s, Vector3(-1.6, 0, -3.95), 2.6, 0, CityParts.loaves); s.spots = [Vector3(.2, 0, -.1), Vector3(2.4, 0, -.1)]; s["keep"] = Vector3(1.0, 0, -2.3); _use(_in(s, Vector3(1.2, 0, -.3)), "Buy something warm", func() -> void: ask.emit("shop_bakery"), 2.4)
+	s = _plot("bakery"); _counter(s, Vector3(1.4, 0, -1.2), 4.4, 0, Color("a8703f")); _shelf(s, Vector3(-1.6, 0, -3.95), 2.6, 0, CityParts.loaves); s.spots = [Vector3(.2, 0, -.1), Vector3(2.4, 0, -.1)]; s["keep"] = Vector3(1.0, 0, -2.3); _use(_in(s, Vector3(1.2, 0, -.3)), "Buy something warm", func() -> void: ask.emit("shop_bakery"), 2.4)
 	t = TownMesh.new(); t.box(Vector3(0, .9, 0), Vector3(2.4, 1.8, 1.5), Color("b98a6a")); t.box(Vector3(0, 2.6, -.2), Vector3(1.2, 1.9, 1.0), Color("a87a5c")); t.box(Vector3(0, .95, .76), Vector3(1.1, .8, .06), Color("3a201a")); t.blob(Vector3(0, .80, .72), .26, Color("ff9a3c"), 7); for i in 3: t.blob(Vector3(-.3 + i * .3, 1.08, 1.0), .12, Color("d99a4e"), 6)
 	_furn(t.done(), _in(s, Vector3(2.9, 0, -3.5)), s.yaw, Vector3(2.4, 2, 1.6)); kit.light(_in(s, Vector3(2.9, 1.1, -2.2)), Color(1, .6, .3), 1.1, 4.0, false)
 	t = TownMesh.new(); for i in 5: t.blob(Vector3(-1.7 + i * .8, 1.18, .05), .16, [Color("d99a4e"), Color("e8bd78"), Color("c47f38")][i % 3], 8)
 	_mesh(t.done(), null, _in(s, Vector3(1.4, 0, -1.2)), true, s.yaw)
-	s = _shop("inn", "The Last Lantern", Vector3(-X - 5.5, 0, 114.0), R, 16.0, 11.0, ROOFS[1], WALLS[1], 2); _counter(s, Vector3(4.6, 0, -3.0), 5.0, 0, Color("6b4630")); _shelf(s, Vector3(4.6, 0, -4.95), 5.4, 0, CityParts.bottles, 4); s.spots = [Vector3(3.4, 0, -1.9), Vector3(5.6, 0, -1.9)]; s["keep"] = Vector3(4.6, 0, -4.0); s["seats"] = []; _use(_in(s, Vector3(4.6, 0, -2.0)), "Order a meal", func() -> void: ask.emit("shop_inn"), 2.4)
+	s = _plot("inn"); _counter(s, Vector3(4.6, 0, -3.0), 5.0, 0, Color("6b4630")); _shelf(s, Vector3(4.6, 0, -4.95), 5.4, 0, CityParts.bottles, 4); s.spots = [Vector3(3.4, 0, -1.9), Vector3(5.6, 0, -1.9)]; s["keep"] = Vector3(4.6, 0, -4.0); s["seats"] = []; _use(_in(s, Vector3(4.6, 0, -2.0)), "Order a meal", func() -> void: ask.emit("shop_inn"), 2.4)
 	for q in [Vector3(-3.4, 0, -3.9), Vector3(.0, 0, -4.0), Vector3(1.6, 0, 1.9), Vector3(5.2, 0, 1.8)]:
 		_table(s, q)
 		for i in 3:
 			var o := Vector3(sin(i * 2.1 + q.x), 0, cos(i * 2.1 + q.x)) * 1.05; _stool(_in(s, q + o)); s.seats.append([_in(s, q + o), s.yaw + atan2(-o.x, -o.z)])
 	t = TownMesh.new(); t.box(Vector3(0, 1.0, 0), Vector3(2.8, 2.0, .9), Color("a59c90")); t.box(Vector3(0, 2.7, -.1), Vector3(1.8, 1.6, .7), Color("958c80")); t.box(Vector3(0, .75, .46), Vector3(1.5, 1.2, .06), Color("2a1a16")); t.box(Vector3(0, 2.05, .1), Vector3(3.1, .16, 1.2), TownMesh.WOOD); _furn(t.done(), _in(s, Vector3(-7.1, 0, -1.0)), s.yaw + PI / 2, Vector3(2.8, 2, 1.0)); kit.fire(_in(s, Vector3(-6.6, .45, -1.0)), .34); kit.light(_in(s, Vector3(-5.6, 1.0, -1.0)), Color(1, .6, .3), 1.6, 6.5, false)
 	# ---- right as you walk toward the Tower
-	s = _shop("smith", "The Cinder Anvil", Vector3(X + 4.5, 0, 76.0), -R, 11.5, 9.0, ROOFS[4], Color("d8cfc0"), 1); _counter(s, Vector3(-1.2, 0, -.9), 2.8, 0, Color("5a4a40")); s.spots = [Vector3(-1.8, 0, .2), Vector3(-.4, 0, .2)]; s["keep"] = Vector3(2.4, 0, -.92); _use(_in(s, Vector3(-1.2, 0, 0)), "Speak with Brannoch", func() -> void: ask.emit("shop_smith"), 2.4)
+	s = _plot("smith"); _counter(s, Vector3(-1.2, 0, -.9), 2.8, 0, Color("5a4a40")); s.spots = [Vector3(-1.8, 0, .2), Vector3(-.4, 0, .2)]; s["keep"] = Vector3(2.4, 0, -.92); _use(_in(s, Vector3(-1.2, 0, 0)), "Speak with Brannoch", func() -> void: ask.emit("shop_smith"), 2.4)
 	kit.prop("forge", _in(s, Vector3(3.6, 0, -3.3)), rad_to_deg(s.yaw), Vector3(1, .95, 1), Vector3(2.4, 3.2, 1.4)); kit.fire(_in(s, Vector3(3.6, 1.0, -3.0)), .42); kit.light(_in(s, Vector3(3.4, 1.5, -2.0)), Color(1, .58, .28), 2.0, 6.5, false); kit.prop("anvil", _in(s, Vector3(2.4, 0, .1)), rad_to_deg(s.yaw) + 90, Vector3.ONE, Vector3(1.2, 1.0, .6)); s["anvil"] = _in(s, Vector3(2.4, 0, .1))
 	for q in [[-4.0, "w_sword"], [-3.4, "w_axe"], [-2.8, "w_sword"], [-2.2, "w_axe"], [-1.6, "w_sword"]]: var m := kit.prop(q[1], _in(s, Vector3(q[0], 1.25, -4.02))); m.rotation = Vector3(0, s.yaw, 0)
 	kit.prop("w_hammer", _in(s, Vector3(-.7, .9, -4.0))).rotation.y = s.yaw; kit.prop("w_spear", _in(s, Vector3(.1, 1.0, -4.0))).rotation.y = s.yaw
-	s = _shop("armor", "Hale and Daughter", Vector3(X + 4.5, 0, 88.5), -R, 10.5, 9.0, ROOFS[3], WALLS[4], 1, Color("b5544a")); _counter(s, Vector3(1.6, 0, -1.4), 4.6, 0, Color("6b4630")); s.spots = [Vector3(.4, 0, -.3), Vector3(2.6, 0, -.3)]; s["keep"] = Vector3(1.4, 0, -2.5); _use(_in(s, Vector3(1.4, 0, -.5)), "Trade with Wren Hale", func() -> void: ask.emit("shop_armor"), 2.4)
+	s = _plot("armor"); _counter(s, Vector3(1.6, 0, -1.4), 4.6, 0, Color("6b4630")); s.spots = [Vector3(.4, 0, -.3), Vector3(2.6, 0, -.3)]; s["keep"] = Vector3(1.4, 0, -2.5); _use(_in(s, Vector3(1.4, 0, -.5)), "Trade with Wren Hale", func() -> void: ask.emit("shop_armor"), 2.4)
 	for i in 4: var m := kit.prop("w_shield", _in(s, Vector3(-.8 + i * 1.3, 2.2, -4.0))); m.rotation = Vector3(0, s.yaw, 0)
 	for q in [Vector3(-3.8, 0, -2.8), Vector3(4.2, 0, 1.0)]: _armor_stand(_in(s, q), s.yaw + (.5 if q.x < 0 else -.9))
-	s = _shop("guild", "Climbers' Guild", Vector3(X + 5.5, 0, 103.0), -R, 14.0, 11.0, Color("5b4a86"), WALLS[2], 2); _counter(s, Vector3(3.4, 0, -2.6), 5.0, 0, Color("5a3a2a")); s.spots = [Vector3(2.4, 0, -1.5), Vector3(4.4, 0, -1.5)]; s["keep"] = Vector3(3.4, 0, -3.7); _use(_in(s, Vector3(3.4, 0, -1.6)), "See your record", func() -> void: ask.emit("guild"), 2.4)
+	s = _plot("guild"); _counter(s, Vector3(3.4, 0, -2.6), 5.0, 0, Color("5a3a2a")); s.spots = [Vector3(2.4, 0, -1.5), Vector3(4.4, 0, -1.5)]; s["keep"] = Vector3(3.4, 0, -3.7); _use(_in(s, Vector3(3.4, 0, -1.6)), "See your record", func() -> void: ask.emit("guild"), 2.4)
 	t = TownMesh.new(); t.box(Vector3(0, 1.7, 0), Vector3(3.4, 1.7, .10), TownMesh.WOOD); t.box(Vector3(0, 1.7, .04), Vector3(3.1, 1.45, .06), Color("c9a877")); for i in 9: t.box(Vector3(-1.2 + (i % 5) * .6, 2.05 - int(i / 5.0) * .62, .09), Vector3(.40, .48, .02), Color("fbf3df") if i % 2 else Color("efe0ae"), Basis(Vector3.BACK, sin(i * 3.0) * .08))
 	_mesh(t.done(), null, _in(s, Vector3(-3.6, 0, -5.0)), true, s.yaw)
 	for i in 3: kit.prop("banner_blue", _in(s, Vector3(.2 + i * 2.9, 3.5, -5.05)), rad_to_deg(s.yaw), Vector3.ONE * .72)
@@ -297,7 +285,7 @@ func _main_street() -> void:
 	_indoors()
 	# shops face each other across a street that is never empty
 	for q in [[6.6, 114.5, -90, Color("d9574a")], [6.6, 121.5, -90, Color("e9b13f")]]: _stall(Vector3(q[0], 0, q[1]), deg_to_rad(q[2]), q[3])
-	for z in [115.0, 122.0]: var p := Vector3(13.2, 0, z); var h := TownMesh.house(7.4, 7.6, 2, ROOFS[int(z) % 8], WALLS[int(z) % 5], true, int(z)); _mesh(h, null, p, true, -R); _solid(p + Vector3(0, 4, 0), Vector3(7.4, 8, 7.6), -R)
+	for q in StreetPlan.row(): _mesh(TownMesh.house(q.w, q.d, q.floors, q.roof, q.wall, true, q.seed), null, q.c, true, q.yaw); _solid(q.c + Vector3(0, 4, 0), Vector3(q.w, 8, q.d), q.yaw)
 
 func _stool(p: Vector3) -> void:
 	var st := TownMesh.new(); st.cone(Vector3(0, .40, 0), .20, .22, .06, TownMesh.WOOD, 9)
@@ -394,20 +382,9 @@ func _barracks() -> void:
 
 # ================================================================ street furniture
 ## Slides a street fixture along its street until no doorway is behind it.
-func _off_doors(p: Vector3, along: Vector3) -> Vector3:
-	for i in 12:
-		var hit := false
-		for id in doors: var l: Vector3 = doors[id].b.inverse() * (p - doors[id].door); if absf(l.x) < 1.7 and l.z > -.5 and l.z < 6.0: hit = true
-		if not hit: return p
-		p += along * .4
-	return p
 func _avenue() -> void:
 	kit.begin("furniture"); var lamps := []; var trees := [[], [], []]
-	for i in 8:
-		var a := TAU * i / 8
-		for r in [70.0, 82.0, 98.0, 110.0, 125.0, 137.0]:
-			if i == 4 and r > 86 or i in [2, 6] and r > 72 and r < 126 or i == 5 and r > 80 and r < 122: continue
-			for s in [-1.0, 1.0]: lamps.append(Transform3D(Basis(), _off_doors(Basis(Vector3.UP, a) * Vector3(s * 7.6, 0, r), Basis(Vector3.UP, a) * Vector3.BACK)))
+	for i in 8: for p in StreetPlan.lamps(i): lamps.append(Transform3D(Basis(), p))
 	for i in 24:
 		var a := TAU * (i + .5) / 24
 		if i % 2: lamps.append(Transform3D(Basis(), at(61.0, a)))
@@ -421,7 +398,7 @@ func _avenue() -> void:
 	_multi(TownMesh.bench(), bx)
 	for q in [[6.4, 128.5, 8.0], [-6.4, 131.0, 172.0]]: var y := deg_to_rad(q[2]); _furn(TownMesh.cart(), Vector3(q[0], 0, q[1]), y, Vector3(1.9, 1.6, 2.7))
 	var bt := TownMesh.new(); var cols := [Color("d9574a"), Color("f3c44f"), Color("4d86c6"), Color("f7f3ea")]
-	for z in [70.0, 82.0, 94.5, 108.0, 124.0]:
+	for z in StreetPlan.BUNTING:
 		for i in 22:
 			var f0 := i / 22.0; var f1 := (i + 1) / 22.0; var y := func(f: float) -> float: return 7.4 - sin(PI * f) * 1.5
 			var a := Vector3(-8.6 + 17.2 * f0, y.call(f0), z); var b := Vector3(-8.6 + 17.2 * f1, y.call(f1), z); bt.box((a + b) / 2, Vector3(.8, .03, .03), Color("6b5240")); var c := (a + b) / 2 - Vector3(0, .62, 0)
@@ -439,7 +416,7 @@ func _signpost(p: Vector3, _a: float) -> void:
 # ================================================================ things that move when you touch them
 func _loose() -> void:
 	kit.begin("loose"); var rr := RandomNumberGenerator.new(); rr.seed = 21
-	for q in [[-7.4, 81.8, "barrel"], [-7.2, 82.8, "crate"], [-7.9, 82.4, "basket"], [7.3, 82.4, "crate"], [7.4, 83.3, "crate"], [7.1, 82.8, "pot"], [-7.6, 94.4, "basket"], [-7.2, 95.0, "pot"], [7.4, 95.0, "barrel"], [7.2, 96.0, "barrel"], [-7.6, 105.2, "barrel"], [-7.0, 105.4, "crate"], [7.2, 111.0, "pot"], [6.9, 118.0, "crate"], [7.6, 118.4, "basket"], [6.7, 125.2, "crate"], [5.9, 125.4, "basket"], [-6.8, 126.0, "barrel"], [-6.2, 126.8, "crate"], [-20.0, 13.2, "crate"], [-18.6, 27.0, "barrel"]]: Loose.make(self, q[2], Vector3(q[0], 0, q[1]), rr.randf() * TAU)
+	for q in StreetPlan.LOOSE: Loose.make(self, q[2], Vector3(q[0], 0, q[1]), rr.randf() * TAU)
 	for q in stalls: var b := Basis(Vector3.UP, q[1]); Loose.make(self, ["crate", "basket", "pot", "barrel"][rr.randi() % 4], q[0] + b * Vector3(2.25, 0, .3), rr.randf() * TAU); if rr.randf() < .6: Loose.make(self, ["basket", "crate"][rr.randi() % 2], q[0] + b * Vector3(-2.2, 0, -.2), rr.randf() * TAU)
 	for q in [Vector3(75, 0, 69), Vector3(76, 0, 67.6), Vector3(-78, 0, 77), Vector3(48, 0, -97), Vector3(50, 0, -98), Vector3(-48, 0, -99), Vector3(-24, 0, -100), Vector3(26, 0, -114), Vector3(24.6, 0, -115)]: Loose.make(self, ["barrel", "crate", "pot"][rr.randi() % 3], q, rr.randf() * TAU)
 	for i in 34: # by front doors all over town

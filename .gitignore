@@ -4,3 +4,5 @@
 *.exe
 *.pck
 *.zip
+# Fab, Megascans, MetaHuman: licensed for use in the game, not for passing on. Never commit.
+/assets/licensed/
