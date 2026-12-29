@@ -97,7 +97,7 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 _Build 0.7.1 and the living city, 29 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
 - Done: Floors 1 and 2; six classes; authored swings; status card, marks, titles, relics.
-- City (branch `city/alive`): hours and weather, 30 named people, 16 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Floor 2 (branch `floor2/cellars`): `docs/floors/02.md`, `tools/floor2_test.tscn`. Check the others with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
+- City (branch `city/alive`): hours and weather, 30 named people, 18 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Floor 2 (branch `floor2/cellars`): `docs/floors/02.md`, `tools/floor2_test.tscn`. Check the others with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
 - Work on a branch and open a pull request; `main` is where builds are cut.
 - Realistic test street (own scene, the game itself is unchanged): tag `street-look-1` is the look the owner approved; keep it. Pull request 14 makes it faster and smoother.
 - Next: the owner plays the city and Floor 1; then the approved look on the avenue and plaza of the real game.
