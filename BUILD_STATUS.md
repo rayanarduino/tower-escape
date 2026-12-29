@@ -16,7 +16,9 @@ The version before this is the tag `before-floors-3-10`. Plan: `docs/floors/PLAN
 - Each has ten named people, three errands with three endings, three shops with meals of their own, a map, and about thirty more people walking about. The road takes hours of the day.
 - Both are built on `levels/far_city.gd`. A new city needs its places, its people and its words.
 - Tests: `tools/floor3_test`, `tools/floors_test` (FLOOR=n), `tools/cities_test` (CITY=name). No human playtest yet.
-- Robots now climb with the gear a climber would own by that floor. BOTS_HERE
+- Robots now climb with the gear a climber would own by that floor. Normal, sword and bow: Floor 8 cleared 6 of 6, Floor 9 10 of 12, Floor 10 14 of 24 (2 of the last 6, after the brute fix below). Nightmare, Floors 5, 7, 9 and 10: 11 of 16. Small samples, and robots are not people.
+- Found by the robots and fixed: a brute could pin its feet under the edge of the altar steps for good, and altar rooms could have a cut-off corner where enemies froze. Wedged enemies now back off and go round.
+- Tests and tools can no longer write into the player's saves: `SaveStore.home` gives them a folder of their own.
 
 ## Test: the realistic street (branch slice/combined, not in the main game)
 Two versions of the same street, made separately, are now one: the scanned street of pull request 4 with the Knight, goblins and combat of pull request 3. 40 m of South Avenue on the town's own plots. Open it from the title's Debug page (editor, or the two "Realistic street" builds). F5, F6, F7 quality; F8 speed test; F9 goblins on or off; Esc menu.
