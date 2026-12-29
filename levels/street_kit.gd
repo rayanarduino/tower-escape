@@ -54,6 +54,7 @@ func build(root: Node3D, plots: Array, avenue := 0, z0 := 66.0, z1 := 122.0) -> 
 func _materials() -> void:
 	var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 4; var nt := ImageTexture.create_from_image(_rgb(fn.get_seamless_image(256, 256)))
 	for k in KitMesh.SIZE:
+		if k == "shade": continue
 		var m := ShaderMaterial.new(); _mats[k] = m
 		if k in ["leaf", "cloth"]: m.shader = load("res://assets/slice/leaf.gdshader"); m.set_shader_parameter("sway", .012 if k == "leaf" else .035); continue
 		m.set_shader_parameter("noise_tex", nt)
@@ -98,7 +99,7 @@ func _building(q: Dictionary, turn: Basis) -> void:
 		if i > 0 and not f.storeys[i - 1].shop and f.timber: _jetty(s, f.storeys[i - 1])
 		if s.shop: _m.block("timber", Vector3(0, StreetPlan.SHOP_H + .05, 0), Vector3(s.w + .3, .3, s.d + .3), WOOD, .025, .85)
 	_roof(q, f, home); _m.xf = Transform3D(); var parts := [_show(_m, home, false)]
-	if _again or not _near: _shade(_m, home, BODY)      # the plain version casts for both, so carved edges are not paid for again in every shadow
+	if _again or not _near: _shade(_m, home, BODY.map(func(k: String) -> String: return "shade" if k == "roof" and _again else k))      # the plain version casts for both, so carved edges are not paid for again in every shadow
 	if _near: for p: MeshInstance3D in parts:
 		p.add_to_group("slice_far" if _again else "slice_near")
 		if not _again: p.gi_mode = GeometryInstance3D.GI_MODE_DISABLED      # the plain version stands for the house in bounced light
@@ -282,9 +283,10 @@ func _roof(q: Dictionary, f: Dictionary, home: Transform3D) -> void:
 ## One side of a roof. Every row overlaps the one below, so the edge of the roof is stepped as a real one is.
 func _slope(low: Vector3, top: Vector3, half: float, s: float, col: Color) -> void:
 	var L := low.distance_to(top); var up := (top - low) / L; var n := Vector3(s * up.y, absf(up.x), 0).normalized(); var rows := ceili(L / .25) if _near else 1; var cols := ceili(half * 2 / 1.0) if _near else 1; var z: float = KitMesh.SIZE.roof; var e := L / rows; var shift := rng.randf(); var after := rng.state
-	if _again: rows = ceili(rows / 3.0); cols = ceili(cols / 2.0); e = L / rows
+	if _again: # every row stays, so the roof looks the same from down the street; its shadow comes from one flat sheet just under the tiles
+		cols = ceili(cols / 2.0); var h := Vector3(0, 0, half); _m.quad("shade", low - h, low + h, top + h, top - h, n, col)
 	for i in rows:
-		var a := low + up * (i * e) + n * (.045 if _near and not _again else (.012 if _near else 0.0));      # the plain roof lies under the tiled one, or its shadow would fall on it
+		var a := low + up * (i * e) + n * (.045 if _near else 0.0)
 		var b := low + up * minf(L, (i + 1) * e + .02) + n * .012; var butt := a - n * .035; var moss := 1.0 - .4 * exp(-i * .5)
 		for j in cols:
 			var z0 := lerpf(-half, half, float(j) / cols); var z1 := lerpf(-half, half, float(j + 1) / cols); var c := _vary(col, .055); var w := moss - rng.randf() * .12

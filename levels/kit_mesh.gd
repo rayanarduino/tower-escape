@@ -4,7 +4,7 @@ extends RefCounted
 ## Vertex colour carries the paint in rgb and how clean the spot is in a (1 clean, 0 filthy).
 
 ## How many metres one repeat of each scan covers. The roof is laid by hand: see StreetKit._slope.
-const SIZE := {"plaster": 2.0, "timber": .9, "stone": 1.5, "roof": 2.0, "cobble": 2.0, "slab": 1.5, "plank": .9, "cloth": .8, "metal": 1.0, "glass": 1.0, "leaf": 1.0}
+const SIZE := {"plaster": 2.0, "timber": .9, "stone": 1.5, "roof": 2.0, "cobble": 2.0, "slab": 1.5, "plank": .9, "cloth": .8, "metal": 1.0, "glass": 1.0, "leaf": 1.0, "shade": 1.0}
 var s := {}
 var plain := false                     ## the version seen from down the street: same shapes and colours, square edges and rounder numbers
 var xf := Transform3D()                ## where the piece being made stands in the building
@@ -72,6 +72,7 @@ func wall(k: String, x0: float, x1: float, y0: float, y1: float, z: float, col: 
 func done(mats: Dictionary) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	for k in s:
+		if not mats.has(k): continue      # "shade" is for shadows only
 		var o: Array = s[k]; var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = o[0]; a[Mesh.ARRAY_NORMAL] = o[1]; a[Mesh.ARRAY_TANGENT] = o[2]; a[Mesh.ARRAY_COLOR] = o[3]; a[Mesh.ARRAY_TEX_UV] = o[4]; a[Mesh.ARRAY_TEX_UV2] = o[5]
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.surface_set_material(m.get_surface_count() - 1, mats[k])
 	return m
