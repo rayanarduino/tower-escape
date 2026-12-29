@@ -16,6 +16,8 @@ Two versions of the same street, made separately, are now one: the scanned stree
 
 ## Coming next: Floor 1
 - The Golden Goblin (`actors/golden.gd`): on about one climb in three it comes out once the hall is quiet, and runs. Any blow shakes gold loose, five catch it, and it can be left alone. It never fights. One new achievement.
+- Each Warden has its own entrance (`levels/entrance.gd`), with its own sound and camera, and the ring takes on its colours at half health. An entrance can be cut short.
+- A climb nobody has touched gets a quiet ending of its own.
 - `tests.tscn -- golden` runs one part of the tests by name.
 
 ## New in 0.7.1

@@ -14,7 +14,7 @@ func run() -> void:
 	if not only.is_empty():
 		for n in only: await call(n, G)
 		print("%d checks, %d failed" % [total, fails]); get_tree().quit(mini(fails, 100)); return
-	rules(); data(); economy(G); saves(G); trials(G); deeds(G); await edges(G); await regressions(G); await tricks(G); await golden(G); await floor_two(G); await town(G); await physical(G)
+	rules(); data(); economy(G); saves(G); trials(G); deeds(G); await edges(G); await regressions(G); await tricks(G); await golden(G); await wardens(G); await floor_two(G); await town(G); await physical(G)
 	for i in 3: SaveStore.erase(i)
 	print("%d checks, %d failed" % [total, fails]); get_tree().quit(mini(fails, 100))
 
@@ -306,6 +306,26 @@ func golden(G: Node) -> void:
 	ok(g.dead and G.profile.feats.has("golden"), "five blows catch it, and that is a deed"); ok(W.get_children().any(func(c: Node) -> bool: return c is Pickup and c.kind == "item"), "it leaves something worth having")
 	G.profile.trial.flags.erase("golden_seen"); g = W.golden(); g.bolt(); g._clock = GoldenGoblin.CHASE_T; P.global_position = Vector3(8, .05, -14); var n := 0; while not g.dead and n < 60 * 16: n += 1; await ticks(1)
 	ok(g.dead and not W.enemies.any(func(e: Enemy) -> bool: return e == g and not e.dead), "left alone it gets away (%.1f s)" % (n / 60.0)); W.queue_free(); await ticks(2); SaveStore.erase(5)
+
+## Every Warden has an entrance that ends, can be cut short, and leaves nothing bent; and an untouched climb is noticed.
+func wardens(G: Node) -> void:
+	for md in ["Easy", "Normal", "Hard", "Nightmare"]: for cut in [false, true]:
+		SaveStore.erase(5); G.create(5, "Ring", false, "Knight", md); G.profile.difficulty = md; G.begin_trial(5); G.profile.trial.room = 5; G.set_flag("gauntlet"); W = Floor1.new(); get_tree().root.add_child(W); await ticks(4); P = W.player
+		P.global_position = W.rc + Vector3(0, .05, 9.5); var n := 0; var full: Array = W.ring_fires().map(func(f: Array) -> float: return f[1]); while W._boss_state == 0 and n < 60: n += 1; await ticks(1)
+		ok(W._boss_state == 1 and P.frozen, "%s: the ring closes" % md); var seen := {}; n = 0
+		while W._boss_state == 1 and n < 400:
+			n += 1; await ticks(1); var x: Variant = W.cam.override_xf
+			if x is Transform3D: var d: Vector3 = (x as Transform3D).origin - W.rc; seen[Vector2(d.x, d.z).length() < 13.0 and d.y > .2 and d.y < 9.0 and (x as Transform3D).is_finite()] = true
+			if cut and n == 70: W._begin_boss()
+		ok(seen.keys() == [true], "%s: the camera stays inside the ring" % md); ok(n < 240, "%s: the entrance ends (%d ticks)" % [md, n]); await ticks(70)
+		ok(W._boss_state == 3 and not P.frozen and W.boss.rig.posture == "" and W.cam.override_xf == null, "%s: and the fight begins" % md); var back: Array = W.ring_fires().map(func(f: Array) -> float: return f[1]); ok(full.size() == 4 and back == full, "%s: the fires burn as before" % md)
+		if cut:
+			W.boss.hp = W.boss.max_hp * .4; W.boss._phase_check(); await ticks(2); ok(W.ring_fires()[0][1] > full[0], "%s: the ring answers the change" % md); P.hp = P.st.max_hp; G.profile.trial.flawless = md != "Hard"; W.boss.hp = 0; W.boss._die(); await ticks(160); Engine.time_scale = 1.0
+			ok(W._still == (md != "Hard") and W._way.is_empty() == (md == "Hard"), "%s: an untouched climb is noticed, another is not" % md)
+			if W._still: # the lift is past its last light
+				var said := []; W.line.connect(func(_a: String, b: String) -> void: said.append(b)); P.global_position = Vector3(0, .05, -133.4); W.room_i = 6; await ticks(30); ok(W._way.is_empty() and said.size() == 1, "%s: the way is lit to the lift" % md)
+		W.queue_free(); await ticks(2)
+	SaveStore.erase(5)
 
 ## Everything a floor asks for must be somewhere a climber can stand.
 func floor_two(G: Node) -> void:

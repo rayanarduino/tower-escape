@@ -51,6 +51,7 @@ func _ready() -> void:
 		_populate(r)
 		_arrive(r)
 	room_i = r if Game.in_trial() else 0
+	boss_phase.connect(func(_t: String) -> void: if boss and is_instance_valid(boss) and boss._phase2: ring_light(1.25, Entrance.turn(boss_id())[2]))
 	encounter_cleared.connect(_on_cleared); player.died.connect(func() -> void: Sfx.music("none"))
 	Sfx.loop3d(amb, player, -9, 200)
 	goal_text = first_goal(); objective.connect(func(t: String) -> void: goal_text = t); _echo(); _visibility(true); room_entered.emit.call_deferred(room_i)
@@ -91,8 +92,8 @@ func _breathe(dt: float) -> void:
 	if env == null: return
 	var m := mood(room_i); var k := 1.0 - exp(-1.4 * dt); var e := env.environment; var gm := float(Settings.v.gamma)
 	_rage = move_toward(_rage, 1.0 if _boss_state == 3 and boss and is_instance_valid(boss) and boss._phase2 and not boss.dead else 0.0, dt * .7)
-	e.ambient_light_color = e.ambient_light_color.lerp(m[0].lerp(Color(1.0, .52, .44), _rage * .7), k); e.ambient_light_energy = lerpf(e.ambient_light_energy, AMB * m[1] * gm, k)
-	e.fog_light_color = e.fog_light_color.lerp(m[2].lerp(Color(.75, .18, .12), _rage * .7), k); e.fog_light_energy = lerpf(e.fog_light_energy, .55 * m[3], k); kit.surge = 1.0 + .55 * _rage
+	e.ambient_light_color = e.ambient_light_color.lerp(m[0].lerp(Entrance.turn(boss_id())[0], _rage * .7), k); e.ambient_light_energy = lerpf(e.ambient_light_energy, AMB * m[1] * gm, k)
+	e.fog_light_color = e.fog_light_color.lerp(m[2].lerp(Entrance.turn(boss_id())[1], _rage * .7), k); e.fog_light_energy = lerpf(e.fog_light_energy, .55 * m[3], k); kit.surge = 1.0 + .55 * _rage
 
 func _environment() -> void:
 	env = WorldEnvironment.new(); var e := Environment.new(); var q := int(Settings.v.quality)
@@ -455,6 +456,23 @@ func _golden_over(caught: bool, g: GoldenGoblin) -> void:
 	var pool := ["ring_keen", "ring_hale", "charm_wit", "charm_swift"]; var r := RandomNumberGenerator.new(); r.seed = hash("hoard%d" % int(Game.profile.trial.seed))
 	Pickup.drop(self, nav_point(g.global_position + Vector3(.6, 0, 0)), "item", pool[r.randi() % 4], mini(Data.DIFF[mode].rarity + 1, 3)); objective.emit("Lift the bar on the north door")
 
+## Nobody touched you, all the way here. The Tower says nothing about it. It turns the fires down and lights the way out, a step ahead of your own.
+var _still := false
+var _way: Array = []
+func _quiet() -> void:
+	_still = true; ring_light(.35); var z := rc.z - 2.0
+	while z > -133.6:
+		for x: float in [-1.15, 1.15]: _way.append(Vector3(x, .03, z))
+		z -= 1.7
+func _tick_way() -> void:
+	if _way.is_empty(): return
+	var p := player.global_position
+	while not _way.is_empty() and p.z - _way[0].z < 3.2 and room_i >= boss_room:
+		var q: Vector3 = _way.pop_front(); var m := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = .05; s.height = .10; s.radial_segments = 10; s.rings = 5; m.mesh = s; m.material_override = Fx.glow(Color(1, .90, .66), 1.0); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); m.global_position = q; m.scale = Vector3.ONE * .01
+		var t := m.create_tween(); t.set_parallel(); t.tween_property(m, "scale", Vector3.ONE, 1.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT); t.tween_property(m, "position:y", 1.05, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if q.x > 0: Sfx.at("heal", q, -19, .55 + .035 * (14 - mini(14, _way.size() / 2)), 0.0)
+		if _way.is_empty(): line.emit("", "The Tower had been counting. It has nothing written down.")
+
 ## Someone is locked in the cells, and something large has the key.
 var _tam: Rig
 var _tam_t := -1.0
@@ -550,7 +568,7 @@ func _on_cleared(enc: String) -> void:
 			Game.set_flag("boss"); _boss_state = 4; Engine.time_scale = .35; get_tree().create_timer(.5, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
 			Sfx.music("explore"); boss_hp.emit(null); Sfx.ui("title"); objective.emit("Ascend")
 			for d in _dummies.duplicate(): if d is Totem: d.queue_free(); _dummies.erase(d)
-			hush()
+			hush(); if Game.in_trial() and Game.profile.trial.flawless: _quiet()
 			get_tree().create_timer(2.2, false).timeout.connect(func() -> void: gates.ascent.set_open(true); _asc.enabled = true; Sfx.ui("bell_far"); Game.checkpoint(boss_room + 1, player.hp, player.mp))
 
 # ================================================================ flow
@@ -570,7 +588,7 @@ func start_trial() -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	if player == null or player.dead: return
-	_progress(); _nearest(); _boss_flow(dt); _tick_tamsin(dt); _music(dt)
+	_progress(); _nearest(); _boss_flow(dt); _tick_tamsin(dt); _tick_way(); _music(dt)
 
 func _progress() -> void:
 	var r := room_at(player.global_position)
@@ -625,21 +643,30 @@ func _boss_flow(dt: float) -> void:
 				player.frozen = true; player.lock_target = null; boss_started.emit(boss); boss.facing = PI * .8; Sfx.ui("boss_sting")
 		1:
 			_reveal += dt; boss.facing = lerp_angle(boss.facing, 0.0, 1.0 - exp(-3.0 * dt)); boss.rotation.y = boss.facing
-			var e := rc + Vector3(2.6 - _reveal * .5, 1.5, 1.6 - _reveal * .5); cam.override_xf = Transform3D(Basis(), e).looking_at(boss.global_position + Vector3(0, boss.height * .62, 0), Vector3.UP)
-			if _reveal > 1.0 and _reveal - dt <= 1.0: Sfx.at("boss_roar", boss.eye(), 3)
-			if _reveal > 3.4 or (_reveal > .4 and (_any_skip())): _begin_boss()
+			Entrance.beat(self, boss, _reveal, dt); cam.override_xf = Entrance.view(self, boss, _reveal)
+			if _reveal > Entrance.LONG or (_reveal > .4 and (_any_skip())): _begin_boss()
 		2:
 			_reveal += dt
 			if _reveal > .9: _boss_state = 3; boss.ai = Enemy.A.COMBAT; boss._cool = 1.2; boss._see = true; boss.last_seen = player.global_position; boss._seen_t = now
 
 func _any_skip() -> bool: return Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("light") or player.brain != null
 
+## The four fires of the ring, each [light, strength, flicker], and what may be done to them.
+func ring_fires() -> Array: return kit.flames.filter(func(f: Array) -> bool: return is_instance_valid(f[0]) and Vector2(f[0].global_position.x - rc.x, f[0].global_position.z - rc.z).length() < 14.0)
+func ring_light(k: float, col := Color.TRANSPARENT, t := 1.2) -> void:
+	for f in ring_fires():
+		if not f[0].has_meta("full"): f[0].set_meta("full", f[1])
+		f[1] = float(f[0].get_meta("full")) * k
+		if col.a > 0: (f[0] as Node).create_tween().tween_property(f[0], "light_color", col, t)
+
 func _begin_boss() -> void:
+	boss.rig.posture = ""; ring_light(1.0)      # however far the entrance got
 	_boss_state = 2; _boss_t = now; _boss_hurt = float(Game.profile.trial.get("hurt", 0.0)); boss_parries = 0; _reveal = 0; cam.override_xf = null; player.frozen = false; cam.yaw = 0; cam.pitch = -.12; Sfx.music("boss"); boss_hp.emit(boss); objective.emit("Defeat %s" % boss.display)
 
 func _music(dt: float) -> void:
 	if _boss_state in [1, 2, 3]: return
 	if hub_mode or room_i == 0: Sfx.music("hub"); return
+	if _still: Sfx.music("none"); return
 	_fight_mus = 3.0 if in_combat() else maxf(0, _fight_mus - dt)
 	Sfx.music("combat" if _fight_mus > 0 else "explore")
 
