@@ -93,6 +93,7 @@ func floor10() -> void:
 	await start(10, "Normal", upto(4), 4); w._fill(4); await ticks(5); var big: Enemy = null # a brute is wider than the way past the altar steps: it used to push at the corner for ever
 	for e: Enemy in w.of("r4"): if e.id == "brute" and big == null: big = e
 	for e: Enemy in w.of("r4"): if e != big: hold(e); e.global_position = w.at(w.plan[4], 6.0, 20.0)
-	big.global_position = Vector3(-12.95, .02, -102.16); big.velocity = Vector3.ZERO; await go_to(Vector3(-3.7, 0, -100.84)); big.alert(); var near := 99.0
-	for k in 480: w.player.hp = 1e6; w.player.velocity = Vector3.ZERO; await ticks(1); near = minf(near, big.global_position.distance_to(w.player.global_position)); if near < 3.6: break
-	ok(near < 3.6, "a brute gets past the altar steps (%.1f)" % near)
+	for spot: Vector3 in [Vector3(-12.95, .02, -102.16), Vector3(-12.94864, .000941, -102.1482), Vector3(-12.94984, .000942, -102.1612)]: # the last two are where real fights left it, feet pinned under the edge of the slope
+		big.global_position = spot; big.velocity = Vector3.ZERO; big.reset_physics_interpolation(); big.ai = Enemy.A.IDLE; await go_to(Vector3(-3.7, 0, -100.84)); big.alert(); var near := 99.0
+		for k in 480: w.player.hp = 1e6; w.player.velocity = Vector3.ZERO; await ticks(1); near = minf(near, big.global_position.distance_to(w.player.global_position)); if near < 3.6: break
+		ok(near < 3.6, "a brute gets past the altar steps from %s (%.1f)" % [spot, near])

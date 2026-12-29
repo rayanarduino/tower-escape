@@ -261,7 +261,9 @@ func _nav(to: Vector3, dt: float) -> Vector3:
 	if _round_t > 0: _round_t -= dt; _path_t = 0; return _round * _speed
 	if _path_i >= _path.size(): return _step_out(to)
 	if _wedge > .7: # pushing against something the route thinks is passable: back off and come at it from the side
-		_wedge = 0; _tries += 1; var b := _path[_path_i] - global_position; b.y = 0; var w := _way_round(b.normalized(), [1.3, -1.3, 2.0, -2.0, 2.8] if _tries % 2 else [-1.3, 1.3, -2.0, 2.0, 2.8]); if w != Vector3.ZERO: _round_t = .6; return w
+		_wedge = 0; _tries += 1; var b := _path[_path_i] - global_position; b.y = 0; var w := _way_round(b.normalized(), [1.3, -1.3, 2.0, -2.0, 2.8] if _tries % 2 else [-1.3, 1.3, -2.0, 2.0, 2.8]); if w != Vector3.ZERO:
+			_round_t = .6; global_position += Vector3(0, .06, 0) + w.normalized() * .12 # feet pinned between the floor and the edge of a slope cannot slide in any direction: pick them up. The way there was just tested, from this height
+			return w
 	var d := _path[_path_i] - global_position; d.y = 0
 	return (d.normalized() * _speed + _separate()).limit_length(_speed)
 
