@@ -14,6 +14,7 @@ const ROOFS := [Color("b5544a"), Color("a8483f"), Color("c26a4e"), Color("5f7f86
 const WALLS := [Color("f4ecdc"), Color("efe0c6"), Color("f7f3ea"), Color("e8d6bc"), Color("e9e2d6")]
 
 var crowd: Crowd
+var hours: Hours
 var _rings: Array[Node3D] = []
 var _sun: DirectionalLight3D
 var _smith: Rig
@@ -21,7 +22,7 @@ var _sails: Node3D
 
 func _build() -> void:
 	mode = "Easy"; rng.seed = 77
-	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); CityFill.new().run(self); _chart(); _weld(); _people()
+	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people()
 ## Everything else worth a mark on the map.
 func _chart() -> void:
 	var cols := {"mara": ROOFS[0], "potion": Color("4f8a72"), "bakery": ROOFS[7], "inn": ROOFS[1], "smith": ROOFS[4], "armor": ROOFS[3], "guild": Color("5b4a86"), "barracks": SLATE}
@@ -37,6 +38,8 @@ func first_goal() -> String: return "Go to the Tower" if Game.profile.guide_done
 func tense() -> bool: return true      # people run in the open; the slow walk belongs to the dungeon
 func in_combat() -> bool: return _spar != null and is_instance_valid(_spar) and _spar.engaged()
 func goal() -> Variant: return Vector3(0, 2.2, TOWER_R + 3.0)
+## A climb takes the better part of a morning. The city does not wait for you.
+func start_trial() -> void: hours.pass_time(3.0); super()
 func _visibility(_all := false) -> void: pass
 func _progress() -> void: pass
 func _boss_flow(_dt: float) -> void: pass
@@ -226,6 +229,7 @@ func _process(dt: float) -> void:
 const ROOM := [[Vector2(100, 0), 25.0], [Vector2(-100, 0), 27.0], [Vector2(-72, -72), 20.0], [Vector2(72, 72), 15.0], [Vector2(-74, 76), 14.0], [Vector2(56, -104), 17.0], [Vector2(-56, -106), 17.0]]
 var map_boxes: Array = []; var map_trees: Array = []
 var _roofs: Array = []
+var _lamps: Array = []
 var homes: Array = []                ## front doors, for people to come out of
 static func _taken(p: Vector2) -> bool:
 	if absf(p.x) < 38 and p.y < -88 or absf(p.x) < 25.5 and p.y > 62: return true
@@ -390,7 +394,7 @@ func _avenue() -> void:
 		if i % 2: lamps.append(Transform3D(Basis(), at(61.0, a)))
 		else: trees[i / 2 % 3].append(Transform3D(Basis(Vector3.UP, i).scaled(Vector3.ONE * 1.1), at(61.2, a)))
 	for i in 16: var a := TAU * (i + .5) / 16; trees[i % 3].append(Transform3D(Basis(Vector3.UP, i * 2.0).scaled(Vector3.ONE * 1.25), at(40.5, a, .3))); var pl := kit.box("stone_world", at(40.5, a, .25), Vector3(2.4, .5, 2.4), true, Vector3(0, a, 0), .08); if pl: pass
-	_multi(TownMesh.lamp(), lamps); for l in lamps: _post(l.origin, .13, 3.4)
+	_multi(TownMesh.lamp(), lamps); for l in lamps: _post(l.origin, .13, 3.4); _lamps.append(l.origin)
 	for i in 3: _multi(TownMesh.tree([Color("6fae52"), Color("83bd5a"), Color("f0a9bd")][i]), trees[i]); for q in trees[i]: map_trees.append(q.origin); _post(q.origin, .22, 2.8)
 	for i in 8: var a := TAU * (i + .25) / 8; _bench(at(35.5, a), a + PI)
 	for i in [1, 2, 3, 4, 5, 6]: var a: float = TAU * (i + .36) / 8; _bench(at(67.0, a), a + PI)

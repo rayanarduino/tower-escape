@@ -34,10 +34,13 @@ func blob(c: Vector3, r: float, col: Color, seg := 7) -> void:
 			quad(c + p, c + q, c + s, c + t, cc, (p + q + s + t))
 func done() -> ArrayMesh: st.set_material(mat()); return st.commit()
 
-static var _m: StandardMaterial3D
-static func mat() -> StandardMaterial3D:
-	if _m == null: _m = StandardMaterial3D.new(); _m.vertex_color_use_as_albedo = true; _m.vertex_color_is_srgb = true; _m.roughness = .9; Kit.toon(_m)
+static var _m: ShaderMaterial
+## One paint for the whole city. Its settings follow the hour and the weather, see levels/hours.gd.
+static func mat() -> ShaderMaterial:
+	if _m == null: _m = ShaderMaterial.new(); _m.shader = preload("res://assets/town.gdshader")
 	return _m
+## A pane or a lamp: alpha says when it lights up after dark. 0 is a street lamp, anything above is somebody's window.
+static func lit(c: Color, id: float) -> Color: return Color(c, .1 + clampf(id, 0.0, 1.0) * .8)
 
 const WOOD := Color("7a4f35")
 const DARK := Color("5a3a2a")
@@ -46,7 +49,7 @@ const TRIM := Color("f3ead8")
 
 func window(c: Vector3, n: Vector3, w := .9, h := 1.3, box_ := false) -> void:
 	var yaw := atan2(n.x, n.z); var b := Basis(Vector3.UP, yaw); var p := c + n * .05
-	box(p, Vector3(w + .24, h + .24, .10), TRIM, b, 63 - 16); box(p + n * .055, Vector3(w, h, .03), PANE, b, 32); box(p + n * .075, Vector3(.07, h, .03), TRIM, b, 32 + 3); box(p + n * .075, Vector3(w, .07, .03), TRIM, b, 32 + 12)
+	box(p, Vector3(w + .24, h + .24, .10), TRIM, b, 63 - 16); box(p + n * .055, Vector3(w, h, .03), lit(PANE, .04 + absf(fmod(sin(c.x * 12.99 + c.y * 78.2 + c.z * 37.7) * 437.5, 1.0)) * .96), b, 32); box(p + n * .075, Vector3(.07, h, .03), TRIM, b, 32 + 3); box(p + n * .075, Vector3(w, .07, .03), TRIM, b, 32 + 12)
 	if box_: box(p + n * .22 + Vector3(0, -h / 2 - .12, 0), Vector3(w + .2, .22, .28), WOOD, b); for i in 4: blob(p + n * .24 + b * Vector3(-w / 2 + .15 + i * w / 4, -h / 2 + .06, 0), .13, [Color("e2607a"), Color("f2c14e"), Color("f7f3ea"), Color("d94f4f")][i], 5)
 
 ## A town house facing +Z, standing on the origin.
@@ -119,7 +122,7 @@ static func tree(col: Color) -> ArrayMesh:
 	for q in [[0, 3.1, 0, 1.35], [.8, 2.7, .3, .95], [-.7, 2.8, -.3, 1.0], [.1, 2.7, -.8, .9], [0, 4.1, .1, .9]]: t.blob(Vector3(q[0], q[1], q[2]), q[3], col)
 	return t.done()
 static func lamp() -> ArrayMesh:
-	var t := TownMesh.new(); var m := Color("39404f"); t.cone(Vector3.ZERO, .22, .16, .5, m, 8); t.cone(Vector3(0, .5, 0), .07, .06, 2.7, m, 6); t.box(Vector3(0, 3.45, 0), Vector3(.34, .5, .34), Color("fff2c4")); t.cone(Vector3(0, 3.7, 0), .34, .03, .34, m, 4, false, PI / 4); t.box(Vector3(0, 3.18, 0), Vector3(.44, .06, .44), m); return t.done()
+	var t := TownMesh.new(); var m := Color("39404f"); t.cone(Vector3.ZERO, .22, .16, .5, m, 8); t.cone(Vector3(0, .5, 0), .07, .06, 2.7, m, 6); t.box(Vector3(0, 3.45, 0), Vector3(.34, .5, .34), lit(Color("fff2c4"), 0.0)); t.cone(Vector3(0, 3.7, 0), .34, .03, .34, m, 4, false, PI / 4); t.box(Vector3(0, 3.18, 0), Vector3(.44, .06, .44), m); return t.done()
 static func stall(a: Color) -> ArrayMesh:
 	var t := TownMesh.new()
 	for x in [-1.5, 1.5]: for z in [-1.0, 1.0]: t.box(Vector3(x, 1.2 if z > 0 else 1.35, z), Vector3(.12, 2.4 if z > 0 else 2.7, .12), WOOD)
