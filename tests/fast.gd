@@ -64,6 +64,8 @@ func swings() -> void:
 			var o := Swings.at(p, t); ok(o.size() == 6 and (o[1] as Vector3).is_normalized() and (o[0] as Vector3).is_finite(), "%s sampled at %.2f s" % [id, t])
 
 func saves() -> void:
+	for a: Array in [["-s", "C:/x/y.gd"], ["--script", "tools/overhead.gd"], ["res://tests/fast.tscn"], ["res://tools/town_test.tscn"], ["tools\\cities_test.tscn"]]: ok(SaveStore.home(PackedStringArray(a)) != SaveStore.HOME, "%s keeps away from the player's saves" % str(a))
+	ok(SaveStore.home(PackedStringArray([])) == SaveStore.HOME and SaveStore.home(PackedStringArray(["--path", ".", "--resolution", "960x540"])) == SaveStore.HOME, "playing uses the player's saves"); ok(SaveStore.dir != SaveStore.HOME, "this test does too")
 	var keep := SaveStore.dir; SaveStore.dir = "user://fast_%d/" % OS.get_process_id()
 	var d := SaveStore.blank("Ada", false, "Knight"); d.gold = 777
 	ok(SaveStore.write(0, d), "a slot writes"); ok(int(SaveStore.read(0).get("gold", 0)) == 777, "and reads back")
