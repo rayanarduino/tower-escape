@@ -92,7 +92,7 @@ func city() -> void:
 	for f in 7: for p in Folk.here(f): ok(not Folk.lines(p.n, f).is_empty() and Folk.lines(p.n, f).all(func(l: String) -> bool: return l != ""), "%s speaks after %d floors" % [p.n, f])
 	for who in Folk.LATER: ok(Folk.LATER[who].size() == 5 and Folk.lines(who, 9)[0] == Folk.LATER[who][4], who + " has five steps, and keeps the last")
 	for k: String in StreetTalk.HELLO: ok(StreetTalk.CHATS.has(k) or k == "mist", "people chat as well as greet: " + k); for c in StreetTalk.CHATS[k] if StreetTalk.CHATS.has(k) else []: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 70), "a chat that fits: " + str(c[0]))
-	for c in StreetTalk.PLAY: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 60), "a game that fits: " + str(c[0]))
+	for c in StreetTalk.PLAY + StreetTalk.WATCH + StreetTalk.COUPLE + Gossip.TALK: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 60), "an argument that fits: " + str(c[0]))
 	for f in [1, 2]:
 		var got := {}; for sd in 200: got[Pages.left(f, sd)[1]] = 1
 		ok(got.size() == Pages.LEFT[f].size() and Pages.left(f, 7) == Pages.left(f, 7), "every page of floor %d turns up, and stays put in a climb" % f)

@@ -602,6 +602,8 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if player == null or player.dead: return
 	_progress(); _nearest(); _oddities(dt); _boss_flow(dt); _tick_tamsin(dt); _music(dt)
+	if Game.in_trial() and not hub_mode: _gossip.tick(self, dt)
+var _gossip := Gossip.new()
 
 func _progress() -> void:
 	var r := room_at(player.global_position)
