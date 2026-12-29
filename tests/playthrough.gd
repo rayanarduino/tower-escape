@@ -84,14 +84,18 @@ func use() -> void:
 	P["interact"] = 1; for i in 4: await tick()
 
 func walk(to: Vector3, tol := .7, fight_ := true) -> bool:
-	var route := func() -> PackedVector3Array: return PackedVector3Array([p.global_position, to]) if w is Town else w.path(p.global_position, to)
+	var route := func() -> PackedVector3Array:
+		var straight := PackedVector3Array([p.global_position, to]); if w is Town: return straight
+		var a: PackedVector3Array = w.path(p.global_position, to) # a corner cut off by a prop has no route out, though a body walks out of it: head straight for the goal
+		return straight if a.is_empty() or a[a.size() - 1].distance_to(p.global_position) < .5 and p.global_position.distance_to(to) > 1.5 else a
 	var path: PackedVector3Array = route.call(); var i := 1; var n := 0; var stuck := 0; var last := p.global_position; var rp := 0; var side := 0
 	while p.global_position.distance_to(to) > tol:
 		if p.dead or not is_instance_valid(p): return false
 		if fight_ and not foes().is_empty(): await fight(); path = route.call(); i = 1; continue
 		if i >= path.size() or n % 60 == 59: path = route.call(); i = mini(1, path.size() - 1)
 		var q: Vector3 = path[i] if path.size() > 0 else to; var d := q - p.global_position; d.y = 0
-		if d.length() < .4: i += 1; n += 1; await tick(); if n > 2400: return false
+		if n > 600 and n % 300 == 0: out("slow walk, tick %d: at %s to %s, point %d of %s, state %d, vel %s, gates %s" % [n, p.global_position, to, i, path.slice(0, 5), p.state, p.velocity, w.gates.keys().filter(func(g: String) -> bool: return not w.gates[g].open)])
+		if d.length() < .4: i += 1; n += 1; await tick(); if n > 2400: out("gave up on %s from %s" % [to, p.global_position]); return false
 		if d.length() < .4: continue
 		face(d, .3); mv = Vector2(d.x, d.z).rotated(p.cam.yaw).normalized(); side = maxi(side - 1, 0)
 		if side > 0: mv = mv.rotated(1.35 if rp % 2 else -1.35) # pressed against a corner: step round it, as anybody would
@@ -126,7 +130,7 @@ func fight() -> void:
 		if p.dead: return
 		n += 1
 		if n % 240 == 0: idea()
-		if n > 60 * 240: out("fight ran too long"); return
+		if n > 60 * 240: out("fight ran too long: room %d, me %s state %d, boss state %d, foes %s" % [w.room_i, p.global_position, p.state, w._boss_state, foes().map(func(e: Enemy) -> String: return "%s hp%.0f ai%d %s" % [e.id, e.hp, e.ai, e.global_position])]); return
 		if w._boss_state in [1, 2]: mv = Vector2.ZERO; await tick(); continue
 		var tgt: Node3D = nearest()
 		if tgt == null: for d in w._dummies: if d is Totem: tgt = d
