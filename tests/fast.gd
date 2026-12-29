@@ -28,12 +28,12 @@ func scripts() -> void:
 
 ## The realistic street stands on the town's own plots, and its kit keeps every outline.
 func street() -> void:
-	ok(StreetPlan.shops().size() == 7, "seven shops on the avenue"); ok(StreetPlan.houses() == StreetPlan.houses(), "the houses are the same every time"); ok(StreetPlan.plots(SliceStreet.AREA).size() >= 9, "the test street has its buildings"); var bad := 0
+	ok(StreetPlan.shops().size() == 7, "seven shops on the avenue"); ok(StreetPlan.houses() == StreetPlan.houses(), "the houses are the same every time"); ok(StreetPlan.plots(StreetScene.AREA).size() >= 9, "the test street has its buildings"); var bad := 0
 	for q in StreetPlan.plots(Rect2(-150, -150, 300, 300)):
 		var f := StreetKit.shape(q); var top: Dictionary = f.storeys[-1]
 		if absf(top.y + top.h - f.eave) > .01 or f.storeys.size() != q.floors + (1 if q.base > 0 else 0) or f.rise <= 0: bad += 1
 	ok(bad == 0, "floors reach the eaves on every plot (%d do not)" % bad)
-	for p in SliceStreet.PRESETS: for k in ["scale", "shadow", "soft", "splits", "far", "sdfgi", "ssao", "ssil", "ssr", "fog", "decals", "detail"]: ok(SliceStreet.LOOK[p].has(k), "%s quality sets %s" % [p, k])
+	for p in StreetScene.PRESETS: for k in ["scale", "shadow", "soft", "splits", "far", "sdfgi", "ssao", "ssil", "ssr", "fog", "decals", "detail"]: ok(StreetScene.LOOK[p].has(k), "%s quality sets %s" % [p, k])
 	for p in StreetPlan.LOOSE: ok(StreetKit.MODEL.has(p[2]), "the kit has a model for a " + p[2])
 
 ## The small map never hands the engine a shape it cannot draw.

@@ -18,6 +18,7 @@ const TRIM := Color("f3ead8")
 const PAINT := [Color("3f7a68"), Color("a8443a"), Color("3f649c"), Color("d9a03c"), Color("6b8f4e"), Color("4d8296")]
 const PETAL := [Color("ec5f7d"), Color("ffc94d"), Color("fff6ec"), Color("e2483f"), Color("b77fd6")]
 const EDGE := 6.35                     ## where the road stops and the pavement starts, from the middle of the avenue
+const WEAR := 4                        ## render layer the wear decals reach, so moss never lands on a passer-by
 const LIFT := .1                       ## height of the pavement
 
 var rng := RandomNumberGenerator.new()
@@ -26,6 +27,7 @@ var _mats := {}
 var _m: KitMesh
 var _near := true
 var _tubs: Array = []
+var solids: Array = []                  ## things to walk round: [middle, size, turn about the upright]
 var _home := Transform3D()             ## where the building being made stands
 var _decals: Array = []                ## picture, middle, size, way it faces, strength
 
@@ -49,10 +51,10 @@ func _materials() -> void:
 	var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 4; var nt := ImageTexture.create_from_image(_rgb(fn.get_seamless_image(256, 256)))
 	for k in KitMesh.SIZE:
 		var m := ShaderMaterial.new(); _mats[k] = m
-		if k in ["leaf", "cloth"]: m.shader = preload("res://assets/slice/leaf.gdshader"); m.set_shader_parameter("sway", .012 if k == "leaf" else .035); continue
+		if k in ["leaf", "cloth"]: m.shader = load("res://assets/slice/leaf.gdshader"); m.set_shader_parameter("sway", .012 if k == "leaf" else .035); continue
 		m.set_shader_parameter("noise_tex", nt)
-		if k == "glass": m.shader = preload("res://assets/slice/window.gdshader"); continue
-		m.shader = preload("res://assets/slice/kit.gdshader"); var on: bool = SCAN.has(k) and ResourceLoader.exists(TEX + k + "_diff.jpg"); m.set_shader_parameter("has_scan", on)
+		if k == "glass": m.shader = load("res://assets/slice/window.gdshader"); continue
+		m.shader = load("res://assets/slice/kit.gdshader"); var on: bool = SCAN.has(k) and ResourceLoader.exists(TEX + k + "_diff.jpg"); m.set_shader_parameter("has_scan", on)
 		if not on: m.set_shader_parameter("rough_add", -.35 if k == "metal" else 0.0); continue
 		for q in [["albedo_tex", "_diff"], ["normal_tex", "_nor"], ["arm_tex", "_arm"]]: m.set_shader_parameter(q[0], load(TEX + k + q[1] + ".jpg"))
 		m.set_shader_parameter("mean", SCAN[k][0]); m.set_shader_parameter("contrast", SCAN[k][1]); m.set_shader_parameter("relief", SCAN[k][2]); m.set_shader_parameter("rough_add", SCAN[k][3])
@@ -71,8 +73,9 @@ static func far_stone(c: Color) -> StandardMaterial3D:
 
 func _show(m: KitMesh, p := Transform3D(), shadow := true, detail := false) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); i.mesh = m.done(_mats); i.transform = p; i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED if detail else GeometryInstance3D.GI_MODE_STATIC; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if detail: i.add_to_group("slice_detail")
+	i.layers = 1 | WEAR; if detail: i.add_to_group("slice_detail")
 	_root.add_child(i); return i
+func _block_off(t: Transform3D, size: Vector3) -> void: solids.append([t * Vector3(0, size.y / 2, 0), size, t.basis.get_euler().y])
 func _decal(k: String, p: Vector3, size: Vector2, out: Vector3, a := .8) -> void: var t := _home * _m.xf; _decals.append([k, t * p, size, (t.basis * out).normalized(), a])
 
 # ================================================================ one building
@@ -227,7 +230,8 @@ func _door(x: float, z: float, w: float, h: float, col: Color, shop: bool) -> vo
 	if shop and _near: for q in [-.3, 0.0, .3]: _m.block("plank", Vector3(x + w * q, h * .74, g + .035), Vector3(.045, h * .27, .03), col.darkened(.1), .006)
 	if shop and _near: for y in [h * .61, h * .87]: _m.block("plank", Vector3(x, y, g + .035), Vector3(w * .64, .05, .03), col.darkened(.1), .006)
 	for q in [-1.0, 1.0]: _m.block("timber" if shop else "slab", Vector3(x + q * (w / 2 + .09), h / 2, z), Vector3(.2, h, .16), WOOD if shop else STONE, .02, .7)
-	_m.block("timber" if shop else "slab", Vector3(x, h + .11, z), Vector3(w + .44, .24, .2), WOOD if shop else STONE, .025, .8); _m.block("slab", Vector3(x, .09, z + .3), Vector3(w + .4, .18, .95), STONE.darkened(.06), .035, .7); _m.block("slab", Vector3(x, .05, z + .95), Vector3(w + .7, .1 + LIFT, .45), STONE.darkened(.1), .035, .65)
+	_m.block("timber" if shop else "slab", Vector3(x, h + .11, z), Vector3(w + .44, .24, .2), WOOD if shop else STONE, .025, .8); if _near: _block_off(_home * _m.xf * Transform3D(Basis(), Vector3(x, 0, z + .3)), Vector3(w + .4, .18, .95)); _block_off(_home * _m.xf * Transform3D(Basis(), Vector3(x, 0, z + .95)), Vector3(w + .7, .1 + LIFT / 2, .45))
+	_m.block("slab", Vector3(x, .09, z + .3), Vector3(w + .4, .18, .95), STONE.darkened(.06), .035, .7); _m.block("slab", Vector3(x, .05, z + .95), Vector3(w + .7, .1 + LIFT, .45), STONE.darkened(.1), .035, .65)
 
 # ================================================================ roofs
 ## Rows of tiles laid one over the next, ridge tiles, boards, rafter ends, gutters and pipes, chimney, dormer.
@@ -305,7 +309,7 @@ func _sign_board(q: Dictionary, home: Transform3D) -> void:
 	# tubs of flowers under the window
 	for w in StreetPlan.shop_windows(q.w): var c: float = (w[0] + w[1]) / 2; for i in 2: _tub(Vector3(c - .5 + i, LIFT, hd + .5), home)
 	_show(_m, home, true, true)
-func _tub(c: Vector3, home: Transform3D) -> void: _tubs.append(home * Transform3D(Basis(Vector3.UP, rng.randf_range(-.04, .04)), c)); _plant(c + Vector3(0, .46, 0), Vector3(.40, .22, .17), 150, 20)
+func _tub(c: Vector3, home: Transform3D) -> void: _tubs.append(home * Transform3D(Basis(Vector3.UP, rng.randf_range(-.04, .04)), c)); _block_off(home * Transform3D(Basis(), c), Vector3(.95, .5, .45)); _plant(c + Vector3(0, .46, 0), Vector3(.40, .22, .17), 150, 20)
 ## Striped canvas that sags between its ribs, with a cut edge.
 func _awning(q: Dictionary, hd: float) -> void:
 	var x0 := StreetPlan.door_x(q.w) + 1.25; var n := int((q.w / 2 - x0) / .3); var P := func(x: float, t: float) -> Vector3: return Vector3(x, 2.98 - .55 * t - .07 * sin(PI * t) , hd + .06 + 1.3 * t)
@@ -319,7 +323,7 @@ func _awning(q: Dictionary, hd: float) -> void:
 func _street(turn: Basis, z0: float, z1: float) -> void:
 	rng.seed = 5; _near = true; _m = KitMesh.new(); var at := Transform3D(turn, Vector3.ZERO); _home = at; var stone := Color("9c9489"); var hw := EDGE - .4
 	# the road rises to its middle so rain runs to the sides; cart wheels have polished two tracks
-	var top := func(x: float) -> float: return .055 * (1.0 - pow(x / hw, 2.0)) - .02
+	var top := func(x: float) -> float: return .025 * (1.0 - pow(x / hw, 2.0)) - .02     # feet stand at 0, so the crown is slight
 	var w := func(x: float) -> float: return 1.0 - .35 * exp(-pow((absf(x) - 1.5) / .35, 2.0)) - .45 * pow(absf(x) / hw, 8.0)
 	var xs := []; for i in 21: xs.append(lerpf(-hw, hw, i / 20.0))
 	var n := int(z1 - z0) + 1; for j in n:
@@ -366,10 +370,12 @@ const MODEL := {"barrel": [["wine_barrel_01"], .87], "crate": [["wooden_crate_01
 func _things(turn: Basis, _plots: Array, z0: float, z1: float) -> void:
 	rng.seed = 21; var by := {}
 	for q in StreetPlan.LOOSE: if q[1] > z0 and q[1] < z1 and absf(q[0]) < 9: by.get_or_add(q[2], []).append(Transform3D(turn * Basis(Vector3.UP, rng.randf() * TAU), turn * Vector3(q[0], LIFT, q[1])))
+	for k in by: for t: Transform3D in by[k]: _block_off(t, {"barrel": Vector3(.7, .87, .7), "crate": Vector3(.95, .42, .5), "basket": Vector3(.4, .32, .4), "pot": Vector3(.4, .36, .4)}[k])
 	for k in by:
 		var ms: Array = MODEL[k][0]; for i in ms.size(): _model(ms[i], range(by[k].size()).filter(func(n: int) -> bool: return n % ms.size() == i).map(func(n: int) -> Transform3D: return by[k][n]), MODEL[k][1])
 	_model("planter_box_01", _tubs)
 	var ls := StreetPlan.lamps(0).filter(func(p: Vector3) -> bool: return p.z > z0 and p.z < z1).map(func(p: Vector3) -> Transform3D: return Transform3D(turn, turn * (p + Vector3(0, LIFT, 0))))
+	for t: Transform3D in ls: _block_off(t, Vector3(.3, 3.4, .3))
 	if not _model(MODEL.lamp[0][0], ls, MODEL.lamp[1]):
 		for t in ls: _m = KitMesh.new(); _lamp(); _show(_m, t, true, true)
 	# bunting across the avenue, where the town hangs it
@@ -391,5 +397,5 @@ func _wear() -> void:
 	for d in _decals:
 		var path := "res://assets/slice/decals/%s.png" % d[0]
 		if not ResourceLoader.exists(path): continue
-		var o := Decal.new(); o.texture_albedo = load(path); o.size = Vector3(d[2].x, .35, d[2].y); o.albedo_mix = d[4]; o.normal_fade = .4; o.upper_fade = .01; o.lower_fade = .01; o.distance_fade_enabled = true; o.distance_fade_begin = 50; o.distance_fade_length = 15; o.cull_mask = 1
+		var o := Decal.new(); o.texture_albedo = load(path); o.size = Vector3(d[2].x, .35, d[2].y); o.albedo_mix = d[4]; o.normal_fade = .4; o.upper_fade = .01; o.lower_fade = .01; o.distance_fade_enabled = true; o.distance_fade_begin = 50; o.distance_fade_length = 15; o.cull_mask = WEAR
 		var y: Vector3 = d[3]; var z := Vector3.DOWN if absf(y.y) < .9 else Vector3.BACK; o.transform = Transform3D(Basis(y.cross(z), y, z), d[1]); o.add_to_group("slice_decal"); _root.add_child(o)

@@ -9,11 +9,15 @@
 | symbols.ttf | DejaVu Fonts | dejavu-fonts.github.io | Bitstream Vera / DejaVu license | Subset |
 | Town, sky, water, title picture, castle props, weapons, goblin parts, textures, icons | Made for this project | assets/props.glb, assets/textures | Yours | |
 | Music, bell, parry, bow, trap, spell, goblin and interface sounds | Made for this project | assets/audio | Yours | |
+| **Realistic street** (`assets/slice/`) | | | | |
+| Human and goblin bodies: base mesh and shape targets | MakeHuman community | github.com/makehumancommunity/mpfb2 (LICENSE.ASSETS.md) | CC0 1.0 | Reshaped, fitted to the game's skeleton, ears and head changed for the goblin |
+| Its skins, eyes, hair, clothes, armour, sword, shield, cleaver, club | Made for this project | tools/slice_art | Yours | |
+| Its timber, planks, metal, leather, mail and cloth | Made for this project | tools/slice_art | Yours | |
 
 The template's author states that nothing in it comes from Mixamo. One unused rest-pose clip inside the source models carries a Mixamo-style layer name.
 
 ## The realistic test street
-Used only by levels/slice_street.tscn. Poly Haven publishes everything it makes under CC0 1.0 (polyhaven.com/license): free for any use, no credit required. `python3 tools/slice_assets.py fetch` downloads the same files again and checks them against Poly Haven's own checksums. Fetched 28 December 2026.
+The street itself, used only by levels/slice_street.tscn; its people and their gear are listed above. Poly Haven publishes everything it makes under CC0 1.0 (polyhaven.com/license): free for any use, no credit required. `python3 tools/slice_assets.py fetch` downloads the same files again and checks them against Poly Haven's own checksums. Fetched 28 December 2026.
 
 | Asset | Creator | Source | License | Where, and changes |
 |---|---|---|---|---|

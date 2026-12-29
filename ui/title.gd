@@ -160,11 +160,11 @@ func show_diff() -> void:
 func show_credits() -> void:
 	_step = "credits"; var v := _window("Credits", "", 860, 620); var r := RichTextLabel.new(); r.bbcode_enabled = true; r.text = FileAccess.get_file_as_string("res://docs/credits.txt"); UI.grow(r, true); r.focus_mode = FOCUS_NONE; v.add_child(r); v.add_child(UI.button("Back", show_title, 150)); _focus(v)
 
-## Test scenes. Only in a debug build, or a release started with: TowerEscape.exe -- --debug-menu
-static func debug_on() -> bool: return OS.is_debug_build() or "--debug-menu" in OS.get_cmdline_user_args()
+## Test scenes: in the editor, and in the builds made for the realistic street. Other builds leave its files out.
+static func debug_on() -> bool: return OS.is_debug_build() or OS.has_feature("slice")
 func show_debug() -> void:
 	_step = "debug"; var v := _window("Debug", "Test scenes. Nothing here touches your climbers.", 760, 400)
-	for q in ["laptop", "medium", "high"]: v.add_child(UI.button("Realistic street, %s quality" % q, func() -> void: SliceStreet.start = q; get_tree().change_scene_to_file("res://levels/slice_street.tscn"), 0))
+	for q in 3: v.add_child(UI.button("Realistic street, %s quality" % ["laptop", "medium", "high"][q], func() -> void: SliceStreet.start = q; get_tree().change_scene_to_file("res://levels/slice_street.tscn"), 0))
 	v.add_child(UI.grow(Control.new(), true)); v.add_child(UI.button("Back", show_title, 150)); _focus(v)
 
 func _unhandled_input(e: InputEvent) -> void:

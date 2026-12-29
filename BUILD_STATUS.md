@@ -2,19 +2,16 @@
 
 Engine: Godot 4.6.2 stable. Build 0.7.1, partial. Follows Tower-Escape-Master-Prompt-v2.
 
-## Realistic test street (branch slice/street-kit, not in a build yet)
-A scene of its own, `levels/slice_street.tscn`: 40 m of the south avenue. The town, floors, combat, AI, input and saves are untouched. Open it from the title's Debug page (debug builds, or a release started with `-- --debug-menu`).
-- Every shop, house, lamp, bunting line and loose thing of the avenue now has its place in `levels/street_plan.gd`. The town reads it too; a fingerprint of the built town (1,893 meshes, 5,684 colliders, doors, roofs, trees) was identical before and after the move.
-- Light: a sun matched to a Poly Haven daytime sky, SDFGI, SSAO, SSIL, SSR, light volumetric fog, AgX. FSR 2 does the temporal smoothing itself, and Godot switches plain TAA off beside it. Laptop leaves out SDFGI, SSIL, SSR and volumetric fog and starts FSR 2 from 59%; medium and high use its quality mode (67%).
-- The street kit (`levels/street_kit.gd`, `kit_mesh.gd`): plaster, timber frames, stone feet and corners, recessed windows with a room behind the glass, planked doors, overlapping roof tiles, gutters and pipes, cobbles, curbs, paving, flowers, ivy, awnings, decals for stains, cracks and moss, and scanned barrels, crates, baskets, pots, planters and lamp posts. It keeps each plot's footprint, floors, roof shape and colour, and takes any plots and any avenue.
-- `tools/slice_shots.gd` takes the same three pictures and times each quality. `tools/slice_assets.py` fetches and checks the assets again.
-- Frame times at 1280x720 on the build machine, which has **no graphics card** (Vulkan drawn by a 4-core processor). They compare the presets with each other and say nothing about a real computer.
-
-| | laptop | medium | high |
-|---|---|---|---|
-| Plain blocks | 203 ms | 451 ms | 798 ms |
-| Street kit | 735 ms | 1408 ms | 2061 ms |
-| Kit triangles, draws | 0.90 M, 639 | 1.69 M, 1086 | 1.83 M, 1187 |
+## Test: the realistic street (branch slice/combined, not in the main game)
+Two versions of the same street, made separately, are now one: the scanned street of pull request 4 with the Knight, goblins and combat of pull request 3. 40 m of South Avenue on the town's own plots. Open it from the title's Debug page (editor, or the two "Realistic street" builds). F5, F6, F7 quality; F8 speed test; F9 goblins on or off; Esc menu.
+- Every shop, house, lamp, bunting line and loose thing of the avenue has its place in `levels/street_plan.gd`, which the town reads too. The built town was identical before and after the move.
+- The street kit: Poly Haven scans in the town's colours, recessed windows with a room behind the glass, overlapping tiles, gutters, curbs, flowers, wear decals, puddles, scanned props. The fruit stall and hand cart come from pull request 3.
+- The new bodies use the game's skeleton, so attacks, timing and reach are unchanged: five sword attacks compared tip for tip, no difference. Six goblin kinds have them: weak, goblin, warrior, archer, bomber, thief.
+- Pavements, steps, lamps, planters and props are solid, and goblins plan their way round them.
+- Laptop leaves out SDFGI, SSIL, SSR and volumetric fog and starts FSR 2 from 59%; medium and high start from 67%. FSR 2 smooths over time itself, so plain TAA stays off.
+- Left behind from pull request 3: its hand-made building materials, sky and building set.
+- On the owner's laptop (Adreno X1-85, 1280x720), the street alone, before the characters: high about 50 ms a frame, medium 29 to 36. Laptop quality not measured. The combined street has not been timed on a graphics card.
+- Not done: motion capture, women, other classes, townsfolk, street sounds of its own.
 
 ## New in 0.7.1
 Outside review of 0.7, checked item by item.

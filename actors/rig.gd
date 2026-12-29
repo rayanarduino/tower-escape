@@ -159,6 +159,7 @@ func set_armor(chest: bool, helm: bool, tint := Color(0, 0, 0, 0)) -> void:
 	if not look.get("goblin", false): skel.get_node("Mantle").visible = look.get("mantle", false) and not chest
 	skel.get_node("Hair").visible = not helm and not look.get("bald", false) and (human or not look.get("hood", false))
 	if look.get("hood", false): skel.get_node("Hood").visible = not helm
+	if has_meta("real"): RealLook.tidy(self)
 
 func drop_mantle() -> void: skel.get_node("Mantle").visible = false
 func set_weapon(prop: String, shield := false) -> void:
@@ -184,6 +185,7 @@ func set_weapon(prop: String, shield := false) -> void:
 		else: sock_l.add_child(n); n.position = Vector3(0, .0, -.075)
 		n.basis = Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1))
 		shield_node = n
+	if has_meta("real"): RealLook.arm(self)
 	tag(self)
 
 func _build_tree(s: Node3D, ap: AnimationPlayer) -> void:
@@ -324,6 +326,7 @@ func advance(dt: float) -> void:
 	if not drapes.is_empty() or orbit: _hang(dt)
 	if two_hand != "" and weapon_node: _two_hands(dt)
 	if is_bow and weapon_node: _hold_bow(dt)
+	if has_meta("real"): RealMotion.step(self, dt)
 	if _flash > 0:
 		_flash = maxf(0, _flash - dt * 5.0)
 		for m in _mats: m.emission_energy_multiplier = _flash * .35
