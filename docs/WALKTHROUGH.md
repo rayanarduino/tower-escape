@@ -16,7 +16,6 @@ A broken blade over an enemy means that attack cannot be parried. Block it or le
 ## Spoilers
 - Hidden cells: shift the stacked barrels in the north-west corner of the hall. Inside are a ledger page, a silver seal up the stairs, and a balcony back into the hall.
 - Turn the **moon**. The sun calls a guard. On Nightmare the order is star, moon, sun.
-- **The sixth class, the Mage.** In the Three Seals room, turn the **star** three times. A wall sinks on the west side. Take the ashen staff from the alcove. You keep the staff only if you ascend, but the Mage is unlocked at once and for good, for every New Journey on this computer.
 - The silver seal opens the chest on the west side of the seals room.
 - The Iron Warden (Normal) guards only its front. Bait an attack, or parry it.
 - Ash Bow (Hard) likes the two raised stands. Both have stairs.
