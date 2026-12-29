@@ -56,6 +56,7 @@ func everywhere(id: String) -> void:
 	for s in w.doors: # every shop can be walked into, and does business
 		var d: Dictionary = w.doors[s]; await to(d.out); ok(await walk([d.out, d.door]), "%s: %s has a way in" % [id, d.name])
 	for q in uses("Trade with") + uses("Order a meal") + uses("Take the"): var got := asked(q); ok(got.size() == 1, "%s: \"%s\" opens something" % [id, q.prompt]); if not got.is_empty(): await panel(got[0])
+	ok(uses("Read the notices").size() == 1, id + ": a notice board"); uses("Read the notices")[0].use()
 	for k in ["road_", "map", "jobs", "pause", "talk_" + w.folk[0].who]: await panel(k)
 	for m in Data.MEALS: if Data.STORES.has(Data.MEALS[m].at): ok(Data.STORES[Data.MEALS[m].at].get("m", false), m + " is sold somewhere")
 	# people go about, and nobody walks off the edge

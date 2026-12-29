@@ -1,7 +1,7 @@
 class_name QuietWard
 extends HighFloor
 ## Floor 9. Running is heard. Walking is not. The Quiet One was a nurse, and would like you to stop making that noise.
-const TALK := [["Shh.", "I did not say anything.", "You said that."], ["How is the patient?", "Asleep.", "Good. Do not cure it."], ["Count the beds.", "Eleven.", "There were ten."], ["Whose slippers?", "Mine.", "They walked in by themselves."]]
+const TALK := [["Shh.", "I did not say anything.", "You said that."], ["How is the patient?", "Asleep.", "Good. Do not cure it."], ["Count the beds.", "Eleven.", "There were ten."], ["Whose slippers?", "Mine.", "They walked in by themselves."], ["Are you cold?", "Only my left foot.", "Then we warm the left."], ["Did the bell ring?", "No. The cat walked by.", "Then the cat is the bell."]]
 const MUTTER := ["Shh.", "They are asleep.", "Lights out."]
 var _boards: Array = []; var _creak_t := 0.0; var _hush := 0.0; var _said := 0
 func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER

@@ -49,6 +49,13 @@ func deck(x0: float, x1: float, z0: float, z1: float, along_x := false, y := 0.0
 			var p := Vector3((x0 + x1) / 2, y - .06, (z0 + z1) / 2) + (Vector3(b, 0, a) if along_x else Vector3(a, 0, b)); t.box(p, Vector3(s - .02, .12, pw - .02) if along_x else Vector3(pw - .02, .12, s - .02), c, Basis(), 63 - 4)
 	for q in [[Vector3((x0 + x1) / 2, y - .28, z0 + .1), Vector3(x1 - x0, .34, .2)], [Vector3((x0 + x1) / 2, y - .28, z1 - .1), Vector3(x1 - x0, .34, .2)], [Vector3(x0 + .1, y - .28, (z0 + z1) / 2), Vector3(.2, .34, z1 - z0)], [Vector3(x1 - .1, y - .28, (z0 + z1) / 2), Vector3(.2, .34, z1 - z0)]]: t.box(q[0], q[1], col.darkened(.42))
 	t.box(Vector3((x0 + x1) / 2, y - .17, (z0 + z1) / 2), Vector3(x1 - x0 - .1, .04, z1 - z0 - .1), col.darkened(.42)); _mesh(t.done(), null); _solid(Vector3((x0 + x1) / 2, y - .3, (z0 + z1) / 2), Vector3(x1 - x0, .6, z1 - z0)); map_rects.append([Rect2(x0, z0, x1 - x0, z1 - z0), col])
+## A notice board: one notice a day, round and round.
+func notices(p: Vector3, yaw: float, lines: Array) -> void:
+	var t := TownMesh.new(); var W := TownMesh.WOOD
+	for x in [-.9, .9]: t.box(Vector3(x, 1.1, 0), Vector3(.12, 2.2, .12), W.darkened(.15))
+	t.box(Vector3(0, 1.5, 0), Vector3(1.9, 1.1, .07), W); t.box(Vector3(0, 2.2, 0), Vector3(2.2, .10, .42), W.darkened(.25))
+	for i in 6: t.box(Vector3(-.62 + (i % 3) * .60, 1.75 - int(i / 3.0) * .48, .05), Vector3(.40, .38 - (i % 2) * .08, .02), [Color("f1e6c8"), Color("e6d9b4"), Color("f6efdc")][i % 3], Basis(Vector3.BACK, .06 * (i % 3 - 1)))
+	_furn(t.done(), p, yaw, Vector3(2.0, 2.2, .3)); _use(p + Basis(Vector3.UP, yaw) * Vector3(0, 0, 1.1), "Read the notices", func() -> void: line.emit("The notice board", lines[posmod(hours.day, lines.size())]), 2.0)
 ## A straight flight of steps from one place to a higher one, in any direction. `a` and `b` are the middle of its two ends.
 func flight(a: Vector3, b: Vector3, w: float, col := STONE) -> void:
 	var d := b - a; var L := Vector2(d.x, d.z).length(); var yaw := atan2(d.x, d.z); var n := maxi(2, roundi(absf(d.y) / .19)); var t := TownMesh.new(); var bs := Basis(Vector3.UP, yaw)
