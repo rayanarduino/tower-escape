@@ -80,6 +80,7 @@ func _k_crypt(i: int, q: Dictionary, L: float) -> void:
 	_hams(q, [[-1.8, 3.4], [2.4, 4.6], [-.4, 7.3], [3.2, 7.4], [-3.4, 9.0], [.8, 11.2], [-1.6, 14.6], [3.4, 16.2]]); _puddle(at(q, 3.6, 10.2), .9)
 	for s in [[-6.2, 1.6], [6.2, 1.8], [-6.2, 16.6]]: kit.prop("candles", at(q, s[0], s[1]), s[1] * 30); kit.light(at(q, s[0] * .93, s[1], .7), kit.flame, 1.1, 4.5)
 	dark_spots.append([at(q, 0, 6.0), 4.0]); dark_spots.append([at(q, 0, 13.0), 4.0])
+	kit.prop("book", at(q, 5.2, 2.0, .03), 25); _use(at(q, 5.0, 2.2), "Read the loose page", func() -> void: var pg := Pages.left(2, int(Game.profile.trial.seed) if Game.in_trial() else 0); line.emit(pg[0], pg[1]), 1.6)
 	_box_at = at(q, -3.5, 11.6); kit.prop("stool", _box_at)
 	if Game.flag("box"): return
 	var bx := TownMesh.new(); bx.box(Vector3(0, .09, 0), Vector3(.30, .18, .20), WINE); bx.box(Vector3(0, .185, 0), Vector3(.33, .03, .23), BRASS); bx.box(Vector3(0, .32, -.11), Vector3(.30, .24, .02), WINE.lightened(.1)); bx.cone(Vector3(0, .20, 0), .035, .035, .16, BRASS, 8); bx.box(Vector3(.19, .10, 0), Vector3(.10, .02, .02), BRASS); bx.box(Vector3(.235, .13, 0), Vector3(.02, .08, .02), BRASS)

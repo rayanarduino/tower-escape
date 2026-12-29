@@ -19,8 +19,9 @@ Two versions of the same street, made separately, are now one: the scanned stree
 **The city**
 - An hour of the day that moves (dawn, day, evening, night) and weather (clear, mist, rain, snow). Lamps and windows light up, the market shuts, the inn fills, patrols carry lanterns. A room at the inn passes the time.
 - Thirty named people with a place by day and by evening, and things to say. Greetings and chats follow the hour and the weather.
-- Sixteen errands with choices that people remember. One of them, the hearing about the Tower door, changes what stands beside it, and each answer has its own consequence after Floor 2.
+- Eighteen errands with choices that people remember. One of them, the hearing about the Tower door, changes what stands beside it, and each answer has its own consequence after Floor 2.
 - Things to do: a race round the wall, the captain's ladder, fishing, dice, the notice board, and the players on the stage, who act out your climbs and get them wrong.
+- Children argue about the rules of their games when you are near. Sabine's drawer holds letters nobody fetched. Floors 1 and 2 have a page left by an earlier climber, a different one each climb.
 - A room of your own over the inn, with a window on the Tower and your trophies.
 - The Watch warns, fines, and gives you a night in the cells. The map takes a pin, and shows who wants a word.
 
@@ -35,6 +36,14 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - Townsfolk cast shadows only from the parts that shape them. Laptop, medium, 1280x720, ms a frame, Vulkan, 0.7.1 then now: avenue 23.5 / 24.5, plaza 16.7 / 17.7, market 14.4 / 15.3, mill 9.8 / 11.8; the avenue in the evening 22.
 
 Tests: `tools/errand_test.tscn` walks every errand and pastime, `tools/floor1_test.tscn` runs the chase and the ending, and `tests/fast.gd` checks all the words and rules. Notices, greetings and small talk were drafted by the Nemotron worker, then chosen and edited.
+
+## The city follows the climb (branch city/grows, 29 December 2026)
+Everything here comes from the highest floor cleared (`levels/growth.gd`, `ai/folk.gd`), so old saves show it at once.
+- A statue beside the Tower door, paid for by the floor: a tied-up block of stone, then boots, then legs up to the knee.
+- A banner over the south avenue counts the floors done and the floors left.
+- A mason arrives after Floor 1 and a wine merchant after Floor 2, with a stall of what ran down the Tower steps. Halvard Stone moves nearer the Tower.
+- Nine townspeople have stories that go on by one step a floor. Two steps are written.
+- Not done: people who leave, and the change every tenth floor.
 
 ## Floor 2, The Cellars (branch floor2/cellars, 29 December 2026)
 Until now Floor 2 was Floor 1's masonry in red. Brief: `docs/floors/02.md`.

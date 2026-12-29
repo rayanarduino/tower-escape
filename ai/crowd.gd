@@ -56,7 +56,7 @@ func populate() -> void:
 	for k in 3: var p := _add("porter", _name(folk.size()) + ", porter", k == 1, Vector3(50, 0, -90)); Outfit.hold(p.rig, "crate"); p.rig.load_.visible = false
 	for k in ([12, 26, 34][q]):
 		var fem: bool = k % 2 == 1; var p := _add("folk", "%s, %s" % [_name(folk.size()), JOBS[k % JOBS.size()]], fem, Vector3.ZERO); var h: Array = town.homes[randi() % town.homes.size()] if not town.homes.is_empty() else [Vector3(0, 0, 90), 0.0]; p.home = h[0]; p.home_yaw = h[1]
-	for fp in Folk.PEOPLE: # and the ones with something to say
+	for fp in Folk.here(int(Game.profile.highest) if Game.has_profile() else 0): # and the ones with something to say
 		var p := _add(fp.role, fp.n, fp.f, Vector3(fp.day[0], 0, fp.day[1]), deg_to_rad(fp.day[2])); p.named = fp; p.home = p.position; var best := 1e9; for hm in town.homes: var dd: float = p.position.distance_squared_to(hm[0]); if dd < best: best = dd; p.home = hm[0]; p.home_yaw = hm[1]
 	randomize()
 ## Standing room as near as possible to where somebody was meant to be.
@@ -205,7 +205,7 @@ func _physics_process(dt: float) -> void:
 		if (tick + i) % every == 0:
 			if p.friend: _escort(p, dt * every, d < 14.0)
 			else: p.step(dt * every, d < 14.0)
-	_lines(dt)
+	_lines(dt); _playing(dt)
 func _escort(p: Person, dt: float, near: bool) -> void:
 	var l := p.friend; var to := l.global_position + Basis(Vector3.UP, l._yaw) * Vector3(-1.15, 0, -.25) - p.global_position; to.y = 0; var L := to.length()
 	if p.mode == Person.M.ALARM: p.step(dt, near); return
@@ -261,7 +261,7 @@ func reply(p: Person, i: int) -> String:
 	if TALK.has(p.who) and (Jobs.remember(p.who).is_empty() or i % 2 == 1): return TALK[p.who][i % TALK[p.who].size()]
 	var past := Jobs.remember(p.who)
 	if not past.is_empty() and i % 2 == 0: return past[(i / 2) % past.size()]
-	if Folk.TALK.has(p.who): var ls: Array = Folk.TALK[p.who]; return ls[(i / 2 if not past.is_empty() else i) % ls.size()]
+	var ls := Folk.lines(p.who, int(Game.profile.highest)); if not ls.is_empty(): return ls[(i / 2 if not past.is_empty() else i) % ls.size()]
 	if p.role in ["guard", "royal"]: return GUARD[(p.idx + i) % GUARD.size()]
 	if p.child: return ["We are playing Warden. You can be the Warden.", "I am going to climb it when I am nine.", "Dot says there is a star in there. In a room. An actual star."][(p.idx + i) % 3]
 	return SMALL[(p.idx * 3 + i) % SMALL.size()]
@@ -272,6 +272,17 @@ const CHATS := [
 func converse(a: Person, b: Person) -> void:
 	var sky := StreetTalk.key(town.hours.part(), town.hours.weather); var from: Array = StreetTalk.CHATS[sky] if StreetTalk.CHATS.has(sky) and randf() < .6 else CHATS
 	_talk.append([a, b, from[randi() % from.size()], 0, .6])
+## Children do not stop to talk. They argue while they run, when you are near enough to hear it.
+var _game := []; var _game_t := 6.0
+func _playing(dt: float) -> void:
+	_game_t -= dt; if _game_t > 0: return
+	if _game.is_empty():
+		_game_t = 2.0; var near := folk.filter(func(p: Person) -> bool: return p.child and p.visible and p.mode in [Person.M.WALK, Person.M.DO] and p.act.get("kind", "") == "play" and p.global_position.distance_to(town.player.global_position) < 16.0)
+		for a: Person in near: for b: Person in near: if a != b and _game.is_empty() and a.global_position.distance_to(b.global_position) < 9.0 and randf() < .6: _game = [a, b, StreetTalk.PLAY[randi() % StreetTalk.PLAY.size()], 0]
+		if _game.is_empty(): return
+	var ls: Array = _game[2]; var s: Person = _game[_game[3] % 2]
+	if _game[3] >= ls.size() or not is_instance_valid(s) or not s.visible or s.busy(): _game = []; _game_t = randf_range(12.0, 26.0); return
+	s.say(ls[_game[3]]); _game[3] += 1; _game_t = 2.2 + String(ls[_game[3] - 1]).length() * .03
 func _lines(dt: float) -> void:
 	for c in _talk.duplicate():
 		c[4] -= dt; if c[4] > 0: continue

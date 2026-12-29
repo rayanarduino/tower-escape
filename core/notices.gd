@@ -14,7 +14,16 @@ const THREADS := [
 	[["Three copper pots", "Dented but sound. Four silver for the three, or one and a half each. I can do sums. That is on purpose.", "The tinker"]],
 	[["Cat sitter wanted", "Five days. She eats dried fish and dislikes a closed door. Four silver. She will tell you when you are doing it wrong.", "The spice seller"], ["Regarding your cat", "We get on very well. Could you stay another week?", "The linen weaver, blue door"]],
 	[["BY ORDER OF THE WATCH", "Climbers' boots are to be wiped BEFORE the castle hall. We know who it is. We have the boot prints.", "Captain Holloway"]],
-	[["Thank you for the water", "It put out the kitchen and saved the flour. I owe eleven people a pie. Please form a line.", "The oven keeper"]]]
+	[["Thank you for the water", "It put out the kitchen and saved the flour. I owe eleven people a pie. Please form a line.", "The oven keeper"]],
+	[["Reader wanted", "To read letters aloud. Must not cry at page three. Pays in bread.", "A grandmother, Mill Quarter"], ["Reader still wanted", "The last one got to page two.", "A grandmother, Mill Quarter"], ["Reader found", "We cried at page three together. It took all afternoon, and he has had a whole loaf.", "A grandmother, Mill Quarter"]],
+	[["Your door", "I have painted it red by mistake. It was the wrong house. I have some white left, and I am very sorry.", "The painter"], ["My door", "Leave it. Three people have stopped to say good morning to it.", "The red door"], ["To the painter", "What would it cost to have you make the same mistake at number twelve?", "Number twelve"]],
+	[["Lost: my voice", "Somewhere between the well and the south gate, on market day. I sell onions. I need it by Fourthday.", "The onion seller"], ["Found: a voice", "We can hear it from here. Please come and turn it down.", "The south gate"]],
+	[["The clock", "It is wrong. I have missed my supper three nights running.", "A hungry man, Clock Square"], ["The clock", "It is not THAT wrong.", "O. Thane, clock keeper"], ["Supper", "It was at six. It has always been at six. He knows where we live.", "His wife"]],
+	[["Tortoise walker wanted", "Mornings. He knows the way. You are only there so that people do not pick him up.", "A lady in the Orchard"], ["The tortoise", "We went out on Firstday. I am writing this on Thirdday. We can see the house.", "The tortoise walker"]],
+	[["Rocking chair for sale", "Never rocked. The owner stands now, by the Tower. Two silver, or a better reason.", "His sister"], ["Not for sale", "He came home and sat in it.", "His sister"]],
+	[["Raisins", "I asked for bread with none. I have picked out eleven, and I enclose them.", "A customer"], ["Raisins", "I charged you for nine. That is two coppers.", "Pell"]],
+	[["The names of clouds", "Taught on the city wall, in dry weather. The price is one cloud, properly described.", "A retired guard"], ["Payment", "It was like a sheep, and then it was like my aunt. I should like to come again.", "A pupil"]],
+	[["A stone", "It is out of the Tower wall, about so big. I took it for a dare when I was nine. I am sixty. How does one give it back?", "Not signed"], ["A stone", "You put it down by the wall and you go home. There is quite a pile.", "The plaza guard"]]]
 ## The notices up on a given day: six threads out of all of them, each as far along as it has got.
 static func up_on(day: int) -> Array:
 	var o := []; var n := THREADS.size()

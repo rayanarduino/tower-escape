@@ -167,7 +167,7 @@ func _hall() -> void:
 	kit.torch(Vector3(16.85, 1.9, -26.5), -90, true, 2.2); kit.prop("shelf", Vector3(14, 0, -30.2), 0, Vector3.ONE, Vector3(1.8, 2.2, .5)); kit.prop("barrel", Vector3(16.6, 0, -29.8), 0, Vector3.ONE, Vector3(.7, 1, .7)); kit.prop("barrel", Vector3(15.8, 0, -30.2), 40, Vector3.ONE, Vector3(.7, 1, .7)); kit.prop("sacks", Vector3(12.2, 0, -23.1), 180)
 	_chest(Vector3(15.6, 0, -23.1), 180, "store_chest", func() -> void: _gold(40); Game.gain_potion("health"); Game.notice.emit("40 gold and a Health Potion", "good"))
 	kit.prop("table", Vector3(13, 0, -27), 0, Vector3(.8, 1, 1), Vector3(1.6, .85, .8)); kit.prop("book", Vector3(13, .86, -27), 20)
-	_use(Vector3(13, 0, -26.6), "Read the loose page", func() -> void: line.emit("Loose page", "Stores, ninth bell. Forty coats handed in. Thirty-one handed out again, cut small. Nobody has asked who for."))
+	_use(Vector3(13, 0, -26.6), "Read the loose page", func() -> void: var pg := Pages.left(1, int(Game.profile.trial.seed) if Game.in_trial() else 0); line.emit(pg[0], pg[1]))
 	# hidden cells
 	kit.begin("cells"); kit.floor_rect(-17.6, -38, -10.0, -20); kit.wall(Vector2(-18, -19.6), Vector2(-18, -38.4), 7.0, [[12.0, .5, 1.9, "slit", 1.9]], -1.0); kit.wall(Vector2(-18, -19.6), Vector2(-10.8, -19.6), 7.0, [], 1.0); kit.wall(Vector2(-18, -38.4), Vector2(-10.8, -38.4), 7.0, [], 1.0); kit.box("vault", Vector3(-14.4, 7.2, -29), Vector3(8, .4, 19.4))
 	for z in [-37.0, -33.8]:

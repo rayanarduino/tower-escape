@@ -24,7 +24,7 @@ func refresh() -> void:
 	var h := Jobs.state("hearing"); if h.begins_with("=") and _door_as != h: _door_as = h; _door(h)
 	var c := Jobs.state("cloth"); if c.begins_with("=") and _cloth != c: _cloth = c; _hang({"=blue": Color("3f74c8"), "=gold": Color("e6b23c"), "=red": Color("c8433a")}[c])
 func _place(id: String) -> void:
-	var f: Array = Jobs.step(id).find; var at: Vector3 = town.crowd.spot(f[0], .5); _thing = Node3D.new(); add_child(_thing); _thing.position = at; var m := MeshInstance3D.new(); m.mesh = thing(f[1]); _thing.add_child(m)
+	var f: Array = Jobs.step(id).find; var at: Vector3 = town.crowd.spot(f[0], .5); _thing = Node3D.new(); add_child(_thing); _thing.position = at; _thing.rotation_degrees.y = f[2] if f.size() > 2 else 0.0; var m := MeshInstance3D.new(); m.mesh = thing(f[1]); _thing.add_child(m)
 	var g := MeshInstance3D.new(); g.mesh = gem(); g.position.y = 1.5; g.name = "Gem"; _thing.add_child(g); var u := Interactable.new(); u.prompt = "Look closer"; u.reach = 2.4; _thing.add_child(u); u.used.connect(func() -> void: town.ask.emit("job_" + id))
 static func thing(k: String) -> ArrayMesh:
 	var t := TownMesh.new(); var w := TownMesh.WOOD
@@ -51,6 +51,15 @@ static func thing(k: String) -> ArrayMesh:
 			t.box(Vector3(0, .15, 0), Vector3(.09, .05, .09), Color("2f5fc0")); t.box(Vector3(0, .02, 0), Vector3(.5, .04, .3), STONE)
 		"sling":
 			t.quad(Vector3(-.35, .03, -.2), Vector3(.3, .03, -.25), Vector3(.35, .03, .25), Vector3(-.3, .03, .2), Color("f1ead8"), Vector3.UP); t.box(Vector3(0, .06, 0), Vector3(.44, .05, .30), Color("e8dfca"), Basis(Vector3.UP, .2)); t.box(Vector3(.62, .05, .05), Vector3(.07, .03, .85), w.lightened(.25), Basis(Vector3.UP, .5)); t.box(Vector3(.50, .06, -.17), Vector3(.26, .04, .06), w.lightened(.1), Basis(Vector3.UP, .5)); t.box(Vector3(0, .095, .02), Vector3(.24, .01, .16), Color("fbf6e6"), Basis(Vector3.UP, -.2))
+		"chair": # square to the Tower, with a cushion that used to be a shirt
+			for x in [-.21, .21]: t.box(Vector3(x, .23, .20), Vector3(.05, .46, .05), w); t.box(Vector3(x, .50, -.21), Vector3(.05, 1.0, .05), w)
+			t.box(Vector3(0, .47, 0), Vector3(.50, .05, .48), w.lightened(.12)); for i in 3: t.box(Vector3(0, .66 + i * .14, -.21), Vector3(.40, .06, .03), w.lightened(.12)); t.box(Vector3(0, .17, .20), Vector3(.40, .035, .035), w)
+			t.ball(Vector3(0, .525, .01), Vector3(.22, .05, .20), Color("dfe6ee"), 10, 6); for i in 3: t.ball(Vector3(-.08 + i * .08, .574, .01), Vector3(.014, .008, .014), Color("6d7f96"), 6, 4)
+		"steps": # four rungs, a little carpet, and one careful owner
+			for i in 4:
+				var y := .13 * (i + 1); var z := .36 - i * .24; t.box(Vector3(0, y, z), Vector3(.62, .05, .24), w.lightened(.22)); t.box(Vector3(0, y + .03, z), Vector3(.40, .02, .25), Color("a8433c")); for x in [-.18, .18]: t.box(Vector3(x, y + .032, z), Vector3(.03, .02, .25), Color("e3bf62"))
+				for x in [-.27, .27]: t.box(Vector3(x, y / 2, z), Vector3(.05, y, .06), w)
+			for x in [-.32, .32]: t.box(Vector3(x, .28, 0), Vector3(.04, .10, 1.10), w, Basis(Vector3.RIGHT, .50))
 		"moss":
 			for i in 14: var a := i * 2.4; var r := sqrt(i / 14.0) * .75; t.blob(Vector3(cos(a) * r, .02, sin(a) * r * .6), .10 + (i % 4) * .035, Color("4f7f3a").lightened(.05 * (i % 5)), 6)
 			t.box(Vector3(.1, .05, -.42), Vector3(1.5, .16, .3), STONE.darkened(.15)); for i in 5: t.box(Vector3(-.4 + i * .22, .16, -.1 + (i % 2) * .2), Vector3(.012, .16, .012), Color("8fb85a")); t.blob(Vector3(-.4 + i * .22, .25, -.1 + (i % 2) * .2), .022, Color("d8e08a"), 5)

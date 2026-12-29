@@ -88,6 +88,17 @@ func city() -> void:
 	ok(Hours.words(0.0) == "12:00 in the morning" and Hours.words(13.6) == "1:30 in the afternoon" and Hours.words(23.9) == "11:30 at night", "the hour in words"); var s := {}; Hours.fresh(s); ok(s.hour == 10.0 and s.day == 0, "an old save starts at ten in the morning")
 	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])
 	ok(Folk.PEOPLE.size() == 30, "thirty people with a name"); for p in Folk.PEOPLE: ok(Folk.TALK.get(p.n, []).size() >= 3, p.n + " has something to say")
+	ok(Folk.here(0).size() == 30 and Folk.here(1).size() == 31 and Folk.here(2).size() == 32, "newcomers arrive with the floors"); for who in Folk.LATER: ok(not Folk.find(who).is_empty() and Folk.LATER[who].size() >= 2, who + " has a story that goes on")
+	for f in 7: for p in Folk.here(f): ok(not Folk.lines(p.n, f).is_empty() and Folk.lines(p.n, f).all(func(l: String) -> bool: return l != ""), "%s speaks after %d floors" % [p.n, f])
+	for who in Folk.LATER: ok(Folk.LATER[who].size() == 5 and Folk.lines(who, 9)[0] == Folk.LATER[who][4], who + " has five steps, and keeps the last")
+	for k: String in StreetTalk.HELLO: ok(StreetTalk.CHATS.has(k) or k == "mist", "people chat as well as greet: " + k); for c in StreetTalk.CHATS[k] if StreetTalk.CHATS.has(k) else []: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 70), "a chat that fits: " + str(c[0]))
+	for c in StreetTalk.PLAY: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 60), "a game that fits: " + str(c[0]))
+	for f in [1, 2]:
+		var got := {}; for sd in 200: got[Pages.left(f, sd)[1]] = 1
+		ok(got.size() == Pages.LEFT[f].size() and Pages.left(f, 7) == Pages.left(f, 7), "every page of floor %d turns up, and stays put in a climb" % f)
+	for l in Pages.DRAWER + Pages.LEFT[1] + Pages.LEFT[2]: ok(l.size() == 2 and l[1].length() < 260, "a page that fits: " + l[0])
+	ok(StreetTalk.key("dawn", "clear") == "dawn" and StreetTalk.key("dawn", "rain") == "rain", "the morning has its own talk")
+	ok(Folk.lines("Nan Arlen", 2)[0] == Folk.LATER["Nan Arlen"][1] and Folk.lines("Nan Arlen", 0).size() == 3, "the newest step comes first"); ok(Folk.here(2).any(func(p: Dictionary) -> bool: return p.n.begins_with("Halvard") and p.day[0] == -8.8) and Folk.PEOPLE.any(func(p: Dictionary) -> bool: return p.n.begins_with("Halvard") and p.day[0] == -4.3), "Halvard moves, once")
 	for id: String in Jobs.LIST:
 		var j: Dictionary = Jobs.LIST[id]; var seen := {}; var todo := [""]; ok(j.from in known and j.steps[""].at == j.from, id + " starts with somebody real")
 		while not todo.is_empty():

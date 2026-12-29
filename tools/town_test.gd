@@ -1,9 +1,9 @@
 extends Node
-## Loads the town with nobody watching and reports on the crowd. godot --headless --fixed-fps 60 res://tools/town_test.tscn -- SECONDS
+## Loads the town with nobody watching and reports on the crowd. godot --headless --fixed-fps 60 res://tools/town_test.tscn -- SECONDS [FLOORS CLEARED]
 func _ready() -> void: go.call_deferred()
 func go() -> void:
 	var secs := int(OS.get_cmdline_user_args()[0]) if OS.get_cmdline_user_args().size() > 0 else 60
-	SaveStore.dir = "user://tt/"; Game.create(0, "T", false, "Knight", "Easy"); Game.profile.lore_seen = true; Game.profile.guide_done = true
+	SaveStore.dir = "user://tt/"; Game.create(0, "T", false, "Knight", "Easy"); Game.profile.lore_seen = true; Game.profile.guide_done = true; if OS.get_cmdline_user_args().size() > 1: Game.profile.highest = int(OS.get_cmdline_user_args()[1])
 	var a := Time.get_ticks_msec(); var w := Town.new(); get_tree().root.add_child(w); print("town built in %d ms, %d people, %d loose things, %d homes" % [Time.get_ticks_msec() - a, w.crowd.folk.size(), w._dummies.size(), w.homes.size()])
 	print("weld ", w.get_meta("weld"))
 	a = Time.get_ticks_msec(); while not w.crowd.ready_: await get_tree().process_frame
