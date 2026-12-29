@@ -11,7 +11,7 @@ func _ready() -> void: run.call_deferred()
 
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
-	scripts(); classes(); swings(); saves(); settings(); map(); street(); city(); play(); climbs(); board()
+	scripts(); classes(); swings(); saves(); settings(); map(); street(); city(); play(); climbs(); board(); plays()
 	print("fast: %d checks, %d failed, %d ms" % [total, fails, Time.get_ticks_msec() - t0]); get_tree().quit(mini(fails, 100))
 
 ## Every script in the project loads, including ai/ and tools/, which tools/check.gd does not visit.
@@ -86,7 +86,7 @@ func city() -> void:
 	ok(Hours.forecast(0, 12) == "clear", "the first day is clear"); var kinds := {}; for d in 64: for h in [1.0, 7.0, 13.0, 19.0]: kinds[Hours.forecast(d, h)] = 1; ok(Hours.forecast(d, h) == Hours.forecast(d, h), "weather repeats")
 	ok(kinds.size() == 4, "all four kinds of weather happen: %s" % [kinds.keys()])
 	ok(Hours.words(0.0) == "12:00 in the morning" and Hours.words(13.6) == "1:30 in the afternoon" and Hours.words(23.9) == "11:30 at night", "the hour in words"); var s := {}; Hours.fresh(s); ok(s.hour == 10.0 and s.day == 0, "an old save starts at ten in the morning")
-	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick"])
+	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])
 	for id: String in Jobs.LIST:
 		var j: Dictionary = Jobs.LIST[id]; var seen := {}; var todo := [""]; ok(j.from in known and j.steps[""].at == j.from, id + " starts with somebody real")
 		while not todo.is_empty():
@@ -114,6 +114,11 @@ func board() -> void:
 	var seen := {}; for d in 30: var up := Notices.up_on(d); ok(up.size() == 6 and up.all(func(t: Array) -> bool: return not t.is_empty()), "six notices on day %d" % d); for t in up: seen[t[-1][1]] = 1
 	for t in Notices.THREADS: ok(seen.has(t[-1][1]), "the end of '%s' is reached" % t[0][0])
 	ok(Notices.about({"name": "A"}).is_empty() and Notices.about({"name": "A", "highest": 1, "story": {"play": {"race": 150.0}}}).size() == 2, "the board knows about you")
+func plays() -> void:
+	ok(Mummers.bill({}) == ["door"] and Mummers.bill({"deaths": 2}) == ["fall"] and Mummers.bill({"highest": 2, "deaths": 1}) == ["higher", "warden", "fall"], "the bill follows your climbs"); ok(Mummers.next({"highest": 1, "story": {"play": {"shows": ["warden"]}}}) == "warden" and Mummers.next({"highest": 1, "deaths": 1, "story": {"play": {"shows": ["warden"]}}}) == "fall", "a play you have not seen comes first")
+	for k in Mummers.PLAYS: for b in Mummers.PLAYS[k].beats: ok(b.size() == 3 and b[0] in [0, 1, 2, 3] and not "{" in Mummers.words(b[1], {"name": "Ash", "cls": "Knight", "deaths": 3}), "a line of '%s' can be said" % k)
+	var g = Game.profile
+	Game.profile = {"highest": 1, "story": {"jobs": {}}}; ok(not Jobs.open_to("night_window") and Jobs.open_to("hearing"), "the hearing opens after one floor"); Game.profile.highest = 2; ok(not Jobs.open_to("night_window"), "what follows needs your choice"); Jobs.book()["hearing"] = "=guard"; ok(Jobs.open_to("night_window") and not Jobs.open_to("last_lamp") and not Jobs.open_to("forged"), "and only the one you made"); Game.profile = g
 ## What changes from climb to climb on Floor 1.
 func climbs() -> void:
 	var g := 0; var odd := {}; for s in 8400: g += int(Golden.here(s)); odd[Watch.oddity(s)] = int(odd.get(Watch.oddity(s), 0)) + 1

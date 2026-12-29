@@ -21,6 +21,7 @@ func refresh() -> void:
 	if want != _thing_for:
 		_thing_for = want; if _thing: _thing.queue_free(); _thing = null
 		if want != "": _place(want)
+	var h := Jobs.state("hearing"); if h.begins_with("=") and _door_as != h: _door_as = h; _door(h)
 	var c := Jobs.state("cloth"); if c.begins_with("=") and _cloth != c: _cloth = c; _hang({"=blue": Color("3f74c8"), "=gold": Color("e6b23c"), "=red": Color("c8433a")}[c])
 func _place(id: String) -> void:
 	var f: Array = Jobs.step(id).find; var at: Vector3 = town.crowd.spot(f[0], .5); _thing = Node3D.new(); add_child(_thing); _thing.position = at; var m := MeshInstance3D.new(); m.mesh = thing(f[1]); _thing.add_child(m)
@@ -48,11 +49,36 @@ static func thing(k: String) -> ArrayMesh:
 		"posy":
 			for i in 7: var a := i * 2.4; var p := Vector3(cos(a) * .10, .34 + (i % 3) * .03, sin(a) * .10); t.box(p * Vector3(.5, .5, .5), Vector3(.018, .34, .018), Color("4f8a48"), Basis(Vector3.BACK, -cos(a) * .3) * Basis(Vector3.RIGHT, sin(a) * .3)); t.blob(p, .065, Color("f5c52e"), 6)
 			t.box(Vector3(0, .15, 0), Vector3(.09, .05, .09), Color("2f5fc0")); t.box(Vector3(0, .02, 0), Vector3(.5, .04, .3), STONE)
+		"sling":
+			t.quad(Vector3(-.35, .03, -.2), Vector3(.3, .03, -.25), Vector3(.35, .03, .25), Vector3(-.3, .03, .2), Color("f1ead8"), Vector3.UP); t.box(Vector3(0, .06, 0), Vector3(.44, .05, .30), Color("e8dfca"), Basis(Vector3.UP, .2)); t.box(Vector3(.62, .05, .05), Vector3(.07, .03, .85), w.lightened(.25), Basis(Vector3.UP, .5)); t.box(Vector3(.50, .06, -.17), Vector3(.26, .04, .06), w.lightened(.1), Basis(Vector3.UP, .5)); t.box(Vector3(0, .095, .02), Vector3(.24, .01, .16), Color("fbf6e6"), Basis(Vector3.UP, -.2))
 		"moss":
 			for i in 14: var a := i * 2.4; var r := sqrt(i / 14.0) * .75; t.blob(Vector3(cos(a) * r, .02, sin(a) * r * .6), .10 + (i % 4) * .035, Color("4f7f3a").lightened(.05 * (i % 5)), 6)
 			t.box(Vector3(.1, .05, -.42), Vector3(1.5, .16, .3), STONE.darkened(.15)); for i in 5: t.box(Vector3(-.4 + i * .22, .16, -.1 + (i % 2) * .2), Vector3(.012, .16, .012), Color("8fb85a")); t.blob(Vector3(-.4 + i * .22, .25, -.1 + (i % 2) * .2), .022, Color("d8e08a"), 5)
 	return t.done()
 const STONE := Color("b9b2a4")
+## Who stands at the Tower door, now that you have said who should.
+var _door_as := ""
+func _door(how: String) -> void:
+	var t := TownMesh.new(); var w := TownMesh.WOOD; var at := Vector3(4.6, 0, 24.2); var who := []
+	match how:
+		"=guard":
+			for x in [-9.2, 0.0]: t.cone(Vector3(x, 0, 0), .16, .10, .95, Color("565b66"), 8); t.cone(Vector3(x, .95, 0), .16, .30, .22, Color("6a6f7c"), 9); t.blob(Vector3(x, 1.22, 0), .17, Color("ffb04a"), 7)
+			t.box(Vector3(1.3, .9, 0), Vector3(.10, 1.8, .10), w); t.box(Vector3(1.3, 1.45, .06), Vector3(.95, .60, .05), w.lightened(.25)); for i in 3: t.box(Vector3(1.3, 1.60 - i * .15, .09), Vector3(.66 - i * .12, .045, .01), Color("4a3524"))
+			who = [["guard", "Guard Perrin, of the door", false, Vector3(3.2, 0, 23.6), 0.0, "watch", ""], ["guard", "Guard Isolde, of the door", true, Vector3(-3.2, 0, 23.6), 0.0, "watch", ""]]
+		"=lamp":
+			t.box(Vector3(0, .45, 0), Vector3(1.9, .08, .5), w.lightened(.1)); for x in [-.8, .8]: t.box(Vector3(x, .22, 0), Vector3(.10, .44, .44), w)
+			t.cone(Vector3(-1.35, 0, 0), .06, .04, 2.3, Color("4a4f5c"), 7); t.box(Vector3(-1.35, 2.42, 0), Vector3(.30, .06, .30), Color("4a4f5c")); t.blob(Vector3(-1.35, 2.24, 0), .15, Color("ffe08a"), 7); t.box(Vector3(1.4, .95, 0), Vector3(.09, 1.9, .09), w)
+			for i in 3: t.cone(Vector3(1.4 + (.16 if i % 2 else -.16), 1.62 - i * .28, .08), .17, .16, .03, [Color("5a4632"), Color("7b3f36"), Color("44566a")][i], 10); t.cone(Vector3(1.4 + (.16 if i % 2 else -.16), 1.65 - i * .28, .08), .10, .08, .13, [Color("5a4632"), Color("7b3f36"), Color("44566a")][i], 9)
+			var l := OmniLight3D.new(); l.light_color = Color(1, .80, .48); l.omni_range = 8.0; l.light_energy = 1.3; l.position = at + Vector3(-1.35, 2.2, .2); l.distance_fade_enabled = true; l.distance_fade_begin = 45; l.distance_fade_length = 12; add_child(l)
+			who = [["priest", "Sister Linnet, with the lamp", true, at + Vector3(-.4, 0, .75), .2, "watch", "fold"]]
+		"=table":
+			t.box(Vector3(0, .82, 0), Vector3(1.9, .08, .8), w.lightened(.12)); for x in [-.85, .85]: for z in [-.32, .32]: t.box(Vector3(x, .40, z), Vector3(.09, .80, .09), w)
+			for i in 3: t.box(Vector3(-.55 + i * .16, .875 + i * .012, .02 * i), Vector3(.30, .015, .22), Color("fbf3df"), Basis(Vector3.UP, i * .3)); t.cone(Vector3(.35, .86, 0), .09, .09, .12, Color("f4f0e6"), 10); t.box(Vector3(.70, .88, .1), Vector3(.07, .03, .42), Color("6b4630"), Basis(Vector3.UP, .4))
+			for i in 4: t.box(Vector3(2.0 + i * .34, .11 * (i + 1), 0), Vector3(.34, .22 * (i + 1), .9), w.lightened(.05 * i))
+			var hired := Jobs.state("forged") == "=hire"; who = [["folk", "Hanna, who tests" if hired else "Clerk Rowan, who tests", true, at + Vector3(0, 0, -.75), 0.0, "serve", "serve"]]
+		_: return
+	var m := MeshInstance3D.new(); m.mesh = t.done(); m.position = at; add_child(m); if how != "=guard": town._solid(at + Vector3(0, .5, 0), Vector3(2.0, 1.0, .7), 0.0)
+	for q in who: var p := town.crowd._add(q[0], q[1], q[2], q[3], q[4]); p.home = q[3]; town.crowd._post(p, q[5], q[6])
 ## The cloth for people who come back, on a pole outside the Guild.
 func _hang(c: Color) -> void:
 	var s: Dictionary = town.doors.guild; var t := TownMesh.new(); t.cone(Vector3.ZERO, .07, .05, 5.2, TownMesh.WOOD, 7); t.box(Vector3(0, 5.0, .55), Vector3(.05, .05, 1.2), TownMesh.WOOD); t.blob(Vector3(0, 5.26, 0), .10, Color("dcb75c"), 7)

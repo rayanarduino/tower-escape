@@ -7,7 +7,7 @@ func ok(c: bool, t: String) -> void:
 	n += 1; if not c: bad += 1; print("FAIL ", t)
 func panel(k: String) -> Panels: var p := Panels.new(); get_tree().root.add_child(p); p.open(k, w); return p
 func go() -> void:
-	SaveStore.dir = "user://et/"; Game.create(0, "T", false, "Knight", "Easy"); Game.profile.lore_seen = true; Game.profile.guide_done = true; Game.profile.highest = 1; Game.profile.gold = 100
+	SaveStore.dir = "user://et/"; Game.create(0, "T", false, "Knight", "Easy"); Game.profile.lore_seen = true; Game.profile.guide_done = true; Game.profile.highest = 2; Game.profile.gold = 100
 	w = Town.new(); get_tree().root.add_child(w); while not w.crowd.ready_: await get_tree().process_frame
 	w.hours.hold = true; w.hours.set_to(11.0, "clear"); w.crowd.resettle(); await get_tree().create_timer(1.0).timeout; var asked := []; w.ask.connect(func(k: String) -> void: asked.append(k))
 	for q in Folk.PEOPLE:
@@ -15,7 +15,7 @@ func go() -> void:
 		var want := Vector3(q.day[0], 0, q.day[1]); var d := p.global_position.distance_to(want); ok(d < 2.5, "%s stands %.1f m from the right place" % [q.n, d]); ok(p.visible, q.n + " is out by day")
 		var id: int = w.crowd.map.star.get_closest_point(want); ok(w.crowd.map.star.get_point_position(id).distance_to(want) < 9.0, q.n + " is near a street")
 	for id: String in Jobs.LIST:
-		var guard := 0
+		var guard := 0; for need in String(Jobs.LIST[id].get("need", "")).split(" ", false): if "=" in need: Jobs.book()[need.get_slice("=", 0)] = "=" + need.get_slice("=", 1)
 		while not Jobs.over(id) and guard < 9:
 			guard += 1; var s := Jobs.step(id); var pn: Panels
 			if s.has("at"):
