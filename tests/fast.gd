@@ -90,6 +90,7 @@ func city() -> void:
 	var rules := {}
 	for k: String in Deeds.RELIC.values(): var it: Dictionary = Data.ITEMS.get(k, {}); ok(it.has("rule") and not rules.has(it.get("rule", "")), "%s changes a rule of its own" % k); rules[it.get("rule", "")] = 1
 	for f in range(3, 11): ok(Floors.hp_mult(f) > Floors.hp_mult(f - 1) and Floors.dmg_mult(f) > Floors.dmg_mult(f - 1) and Floors.warden_mult(f) > Floors.warden_mult(f - 1), "Floor %d is harder than the one below" % f)
+	for sc: GDScript in [LongStair, Kitchens, BellLoft, Unlit, CandleChapel, Barracks, QuietWard, CastellansHall]: var cm := sc.get_script_constant_map(); ok(cm.MUTTER.all(func(x: Variant) -> bool: return x is String) and not "MUTTER +" in FileAccess.get_file_as_string(sc.resource_path), "%s: a Warden mutters words" % sc.resource_path.get_file())
 	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(FarFolk.TALK.keys()); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])
 	ok(Folk.PEOPLE.size() == 30, "thirty people with a name"); for p in Folk.PEOPLE: ok(Folk.TALK.get(p.n, []).size() >= 3, p.n + " has something to say")
 	ok(Folk.here(0).size() == 30 and Folk.here(1).size() == 31 and Folk.here(2).size() == 32, "newcomers arrive with the floors"); for who in Folk.LATER: ok(not Folk.find(who).is_empty() and Folk.LATER[who].size() >= 2, who + " has a story that goes on")

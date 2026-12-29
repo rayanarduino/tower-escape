@@ -13,7 +13,7 @@ const MUTTER := ["I am sorry. I must move my left boot.", "I would rather share 
 var _pans: Array = []        ## [room, middle, plate, block, pointer, stones on it, how far down]
 var _seat: Node3D; var _on_seat := 0; var _seat_need := 4; var _huge: Node3D
 
-func _build() -> void: super(); _gossip.talk = TALK; mutter = MUTTER + Gossip.TALK
+func _build() -> void: super(); _gossip.talk = TALK + Gossip.TALK; mutter = MUTTER
 
 func _dress(i: int, q: Dictionary, L: float) -> void:
 	if i == 0: _well(q); return
