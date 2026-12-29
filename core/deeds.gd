@@ -92,6 +92,12 @@ const LIST := {
 	"tour": {"g": 3, "name": "Settled In", "how": "Step inside every shop on the avenue, and the castle hall."},
 	"vandal": {"g": 3, "name": "Property Damage", "how": "Break 25 things that were not yours.", "tally": ["broken", 25], "title": "barrels_enemy"},
 	"meals": {"g": 3, "name": "Usual Table", "how": "Eat five meals in town.", "tally": ["meals", 5]},
+	"road_tidewick": {"g": 3, "name": "Downhill All the Way", "how": "Walk the south road to Tidewick."},
+	"road_highcairn": {"g": 3, "name": "You Did Not Bring a Coat", "how": "Walk the west road to Highcairn."},
+	"low_tide": {"g": 3, "name": "Under the Floorboards", "how": "Reach the lighthouse on foot, across the bottom of the sea."},
+	"shells": {"g": 3, "name": "Good Business", "how": "Sell thirty shells to Pim Cockle."},
+	"argue": {"g": 3, "name": "Your Turn", "how": "Watch the lighthouse answer the Tower, from the gallery."},
+	"deep": {"g": 3, "name": "The Other Direction", "how": "Ride the lift to the bottom of Highcairn, and climb back out by the stairs."},
 	"talk": {"g": 3, "name": "Good Neighbour", "how": "Speak with 20 different people.", "title": "neighbour"},
 	"watched": {"g": 3, "name": "Known to the Watch", "how": "Give the guards a reason five times.", "tally": ["warned", 5], "title": "known"},
 }

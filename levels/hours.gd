@@ -24,7 +24,7 @@ const AIR := {
 	"snow": {"cover": .92, "sun": .48, "haze": 12.0, "fall": 1.0, "wet": 0.0, "snow": 1.0}}
 const LAMPS := 6
 
-var town: Town
+var town: CityParts
 var h := 10.0
 var day := 0
 var weather := "clear"
@@ -51,8 +51,8 @@ func dark() -> float: return maxf(dark_at(h), .34 * float(air.cover) if weather 
 static func words(hour: float) -> String:
 	var q := int(hour * 2.0); return "%d:%s" % [(q / 2 + 11) % 12 + 1, "30" if q % 2 else "00"] + (" in the morning" if hour < 12 else (" in the afternoon" if hour < 17 else (" in the evening" if hour < 21 else " at night")))
 
-func setup(t: Town) -> void:
-	town = t; var s: Dictionary = Game.profile.get("story", {}) if Game.has_profile() else {}; fresh(s); h = fposmod(float(s.hour), 24.0); day = int(s.day); weather = forecast(day, h); air = AIR[weather].duplicate(); _bell = int(h)
+func setup(t: CityParts) -> void:
+	town = t; var s: Dictionary = Game.profile.get("story", {}) if Game.has_profile() else {}; fresh(s); h = fposmod(float(s.hour), 24.0); day = int(s.day); weather = town.climate(day, h); air = AIR[weather].duplicate(); _bell = int(h)
 	_sky = t.env.environment.sky.sky_material; t.env.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	for l in LAMPS: var o := OmniLight3D.new(); o.light_color = Color(1, .74, .42); o.omni_range = 11.0; o.omni_attenuation = 1.2; o.light_energy = 0; o.visible = false; o.light_specular = 0; add_child(o); _lights.append(o)
 	for n in ["plaza", "street", "court"]: var m := Kit.variant("floor", n, func(_m: StandardMaterial3D) -> void: pass); _cob.append([m, m.albedo_color])
@@ -64,13 +64,14 @@ func setup(t: Town) -> void:
 func _rooms() -> void:
 	var a: Array = []; var b: Array = []
 	for id in town.doors: var d: Dictionary = town.doors[id]; a.append(Vector4(d.c.x, d.c.z, d.w / 2 - .1, d.d / 2 - .1)); b.append(Vector4(sin(d.yaw), cos(d.yaw), 3.9, 0))
-	a.append(Vector4(0, -126, 16.4, 13.8)); b.append(Vector4(0, 1, 15.0, 0)); var n := mini(a.size(), 12)
+	for q in town.more_roofs(): a.append(q[0]); b.append(q[1])
+	var n := mini(a.size(), 12)
 	while a.size() < 12: a.append(Vector4.ZERO); b.append(Vector4(0, 1, 0, 0))
 	for m: ShaderMaterial in [_fm, TownMesh.mat()]: m.set_shader_parameter("room", PackedVector4Array(a.slice(0, 12))); m.set_shader_parameter("turn", PackedVector4Array(b.slice(0, 12))); m.set_shader_parameter("rooms", n)
 func posts(ps: Array) -> void: for p: Vector3 in ps: _posts.append(p + Vector3(0, 3.3, 0))
 
 ## Jump to an hour: sleeping, coming back from the Tower, pictures.
-func pass_time(hours: float) -> void: h += hours; _roll(); weather = forecast(day, h); air = AIR[weather].duplicate(); _bell = int(h); keep(); show_now()
+func pass_time(hours: float) -> void: h += hours; _roll(); weather = town.climate(day, h); air = AIR[weather].duplicate(); _bell = int(h); keep(); show_now()
 func set_to(hour: float, w := "") -> void: h = hour; weather = w if w != "" else weather; air = AIR[weather].duplicate(); _bell = int(h); show_now()
 func _roll() -> void:
 	while h >= 24.0: h -= 24.0; day += 1
@@ -85,7 +86,7 @@ func _process(dt: float) -> void:
 	if _lamp_t <= 0: _lamp_t = .4; _near_lamps()
 	for i in LAMPS: var l := _lights[i]; var want: float = 1.9 * smoothstep(.25, .6, dark()) if l.get_meta("on", false) else 0.0; l.light_energy = move_toward(l.light_energy, want, dt * 2.5); l.visible = l.light_energy > .01
 	if _t > 0: return
-	_t = .2; if not hold: weather = forecast(day, h)
+	_t = .2; if not hold: weather = town.climate(day, h)
 	var to: Dictionary = AIR[weather]; for k in air: air[k] = move_toward(air[k], to[k], absf(to[k] - air[k]) * .02 + .0015 * maxf(1.0, to[k]))
 	if int(h) != _bell: _bell = int(h); keep(); if _bell in [6, 12, 18, 21]: Sfx.ui("bell_far", -10)
 	show_now()

@@ -41,7 +41,7 @@ func _ready() -> void:
 	if not hub_mode: var hr: Array = HOUR[mode]; kit.sky = hr[2]; kit.sun = hr[3]; kit.sun_e = hr[4]; env.environment.background_color = (hr[2][1] as Color).lerp(hr[2][0], .3)
 	_build(); bake_nav(kit)
 	cam = CameraRig.new(); add_child(cam)
-	var fill := OmniLight3D.new(); fill.light_color = Color(.78, .82, 1.0); fill.light_energy = .55 if self is Town else .18; fill.omni_range = 5.0; fill.shadow_enabled = false; fill.light_specular = .2; fill.position = Vector3(.8, 1.2, -.6); fill.light_cull_mask = Rig.LAYER; cam.cam.add_child(fill)
+	var fill := OmniLight3D.new(); fill.light_color = Color(.78, .82, 1.0); fill.light_energy = .55 if self is CityParts else .18; fill.omni_range = 5.0; fill.shadow_enabled = false; fill.light_specular = .2; fill.position = Vector3(.8, 1.2, -.6); fill.light_cull_mask = Rig.LAYER; cam.cam.add_child(fill)
 	var rim := OmniLight3D.new(); rim.light_color = Color(.66, .80, 1.0); rim.light_energy = 1.2; rim.omni_range = 8.5; rim.omni_attenuation = .8; rim.shadow_enabled = false; rim.light_specular = .25; rim.position = Vector3(-1.5, 1.7, -8.0); rim.light_cull_mask = Rig.LAYER; cam.cam.add_child(rim)
 	player = Player.new(); player.world = self; player.cam = cam; cam.player = player
 	var r: int = Game.profile.trial.room if Game.in_trial() else 0
@@ -644,7 +644,7 @@ func _nearest() -> void:
 		if absf(d.y) > 1.3: continue
 		d.y = 0; var L := d.length()
 		if L > i.reach: continue
-		var s := L + (20.0 if i.get_parent() is Person else 0.0) - (.5 if d.normalized().dot(player.fwd()) > .3 else 0.0)
+		var s := L + (20.0 if i.get_parent() is Person or i.get_parent() is Villager else 0.0) - (.5 if d.normalized().dot(player.fwd()) > .3 else 0.0)
 		if s < bs: bs = s; best = i
 	inter = best
 	if inter and not player.frozen and player.state == Player.S.FREE and player._press("interact"):

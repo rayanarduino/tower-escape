@@ -17,9 +17,9 @@ func _process(_dt: float) -> void:
 ## A room is on the map once you have set foot in it, and not before. Secret rooms keep their secret.
 ## On the large map a click sets a pin, and a click on the pin takes it away.
 func _gui_input(e: InputEvent) -> void:
-	if not big or not (w is Town) or not (e is InputEventMouseButton) or not e.pressed or e.button_index != MOUSE_BUTTON_LEFT: return
-	var v: Vector2 = (e.position - size / 2) / (minf(size.x, size.y) / SPAN); if v.length() > 148.0: return
-	var p := Vector3(v.x, 0, v.y); var t := w as Town; t.set_pin(null if t.pin != null and t.pin.distance_to(p) < 7.0 else p); queue_redraw(); accept_event()
+	if not big or not w is CityParts or not (e is InputEventMouseButton) or not e.pressed or e.button_index != MOUSE_BUTTON_LEFT: return
+	var v: Vector2 = (e.position - size / 2) / (minf(size.x, size.y) / wide()); if v.length() > wide() * .47: return
+	var p := Vector3(v.x, 0, v.y); var t: Variant = w; t.set_pin(null if t.pin != null and t.pin.distance_to(p) < 7.0 else p); queue_redraw(); accept_event()
 func _walk() -> void:
 	var k := key()
 	if not _seen.has(k): _seen = {k: {}}
@@ -36,22 +36,22 @@ func _draw() -> void:
 func _to(p: Vector3, scale_: float) -> Vector2:
 	var d := Vector2(p.x - w.player.global_position.x, p.z - w.player.global_position.z); return d.rotated(w.cam.yaw) * scale_
 func _town() -> void:
-	var t: Texture2D = _tex.get("town"); var c := size / 2; var px := R * 2.0 / 110.0 * zoom       # 110 m across
+	var t: Texture2D = _tex.get(place()); var c := size / 2; var px := R * 2.0 / 110.0 * zoom       # 110 m across
 	if big:
 		var S := minf(size.x, size.y); if t: draw_texture_rect(t, Rect2(c - Vector2(S, S) / 2, Vector2(S, S)), false)
-		var k := S / SPAN; for q in places(w as Town): _icon(c + Vector2(q[1].x, q[1].z) * k, q[0], 1.15)
+		var k := S / wide(); for q in marks(): _icon(c + Vector2(q[1].x, q[1].z) * k, q[0], 1.15)
 		var f := UI.font("ui_bold")
-		for q in names(): var at: Vector2 = c + q[1] * k; var tw := f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x; draw_string_outline(f, at - Vector2(tw / 2, -5), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 6, Color(.05, .04, .03, .85)); draw_string(f, at - Vector2(tw / 2, -5), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UI.BONE)
-		var tn := w as Town
-		if tn.crowd and tn.crowd.ready_: for fp in tn.crowd.folk: if Jobs.with(fp.who) != "" and fp.visible: var gp := c + Vector2(fp.global_position.x, fp.global_position.z) * k; for q in [[7.0, Color(.05, .04, .03, .9)], [5.0, UI.GOLD]]: draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -q[0] * 1.3), gp + Vector2(q[0], 0), gp + Vector2(0, q[0] * 1.3), gp + Vector2(-q[0], 0)]), q[1])
+		for q in (w.map_names if w is FarCity else names()): var at: Vector2 = c + q[1] * k; var tw := f.get_string_size(q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x; draw_string_outline(f, at - Vector2(tw / 2, -5), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 6, Color(.05, .04, .03, .85)); draw_string(f, at - Vector2(tw / 2, -5), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UI.BONE)
+		var tn: Variant = w; var people: Array = w.folk if w is FarCity else (tn.crowd.folk if tn.crowd and tn.crowd.ready_ else [])
+		for fp in people: if fp.who != "" and Jobs.with(fp.who) != "" and fp.visible: var gp := c + Vector2(fp.global_position.x, fp.global_position.z) * k; for q in [[7.0, Color(.05, .04, .03, .9)], [5.0, UI.GOLD]]: draw_colored_polygon(PackedVector2Array([gp + Vector2(0, -q[0] * 1.3), gp + Vector2(q[0], 0), gp + Vector2(0, q[0] * 1.3), gp + Vector2(-q[0], 0)]), q[1])
 		if tn.pin != null: var pn := c + Vector2(tn.pin.x, tn.pin.z) * k; draw_circle(pn, 13, Color(1, .32, .22, .25)); draw_line(pn, pn + Vector2(0, -20), Color(.98, .95, .88), 2.5, true); draw_circle(pn + Vector2(0, -21), 6.5, Color(1, .32, .22)); draw_circle(pn + Vector2(0, -21), 2.4, Color.WHITE)
 		var pp := w.player.global_position; _me(c + Vector2(pp.x, pp.z) * k, PI - w.player.facing, 1.3); return
 	draw_circle(c, R + 3, Color(.03, .028, .025, .85))
 	if t: # a disc cut from the picture
 		var n := 40; var pts := PackedVector2Array(); var uv := PackedVector2Array(); var o := Vector2(w.player.global_position.x, w.player.global_position.z)
-		for i in n: var v := Vector2.from_angle(TAU * i / n) * R; pts.append(c + v); uv.append((o + (v / px).rotated(-w.cam.yaw)) / SPAN + Vector2(.5, .5))
+		for i in n: var v := Vector2.from_angle(TAU * i / n) * R; pts.append(c + v); uv.append((o + (v / px).rotated(-w.cam.yaw)) / wide() + Vector2(.5, .5))
 		draw_colored_polygon(pts, Color.WHITE, uv, t)
-	for q in places(w as Town):
+	for q in marks():
 		var v := _to(q[1], px); if v.length() < R - 6: _icon(c + v, q[0], .82)
 	_finish(c, px)
 func _tower() -> void:
@@ -109,6 +109,9 @@ func _me(at: Vector2, a: float, k: float) -> void:
 	for q in [[1.35, Color(.03, .03, .05, .95)], [1.0, Color.WHITE]]: var m: float = q[0] * k; draw_colored_polygon(PackedVector2Array([at + f * 9 * m, at + s * 6 * m - f * 6 * m, at - f * 2.5 * m, at - s * 6 * m - f * 6 * m]), q[1])
 
 # ---------------------------------------------------------------- places
+func place() -> String: return w.key if w is FarCity else "town"
+func wide() -> float: return w.span if w is FarCity else SPAN
+func marks() -> Array: return w.map_icons if w is FarCity else places(w as Town)
 static func places(t: Town) -> Array:
 	var o: Array = [["tower", Vector3(0, 0, Town.TOWER_R + 2)], ["mirror", Vector3(24, 0, 30)], ["yard", Vector3(-26, 0, 22)]]
 	o.append(["board", Pastimes.BOARD]); o.append(["stage", Mummers.AT])
@@ -136,12 +139,14 @@ static func icon(ci: CanvasItem, at: Vector2, k: String, s: float) -> void:
 
 # ---------------------------------------------------------------- the town picture
 ## Painted once from what was really built.
-static func paint(t: Town) -> void:
-	if _tex.has("town") and is_instance_valid(_tex.get("vp")): return
-	var vp := SubViewport.new(); vp.size = Vector2i(1024, 1024); vp.disable_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ONCE; vp.transparent_bg = false; var c := Paper.new(); c.t = t; c.size = Vector2(1024, 1024); vp.add_child(c); t.add_child(vp); _tex = {"town": vp.get_texture(), "vp": vp}
+static func paint(t: CityParts) -> void:
+	var id: String = t.key if t is FarCity else "town"
+	if _tex.has(id) and is_instance_valid(_tex.get("vp_" + id)): return
+	var vp := SubViewport.new(); vp.size = Vector2i(1024, 1024); vp.disable_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ONCE; vp.transparent_bg = false; var c := Paper.new(); c.t = t; c.size = Vector2(1024, 1024); vp.add_child(c); t.add_child(vp); _tex[id] = vp.get_texture(); _tex["vp_" + id] = vp
 class Paper extends Control:
-	var t: Town
+	var t: CityParts
 	func _draw() -> void:
+		if t is FarCity: draw_rect(Rect2(0, 0, 1024, 1024), t.map_ground()); t.paint_map(self, 1024.0 / t.span, Vector2(512, 512)); return
 		var k := 1024.0 / MiniMap.SPAN; var c := Vector2(512, 512); draw_rect(Rect2(0, 0, 1024, 1024), Color("7f9a5c")); draw_circle(c, 156 * k, Color("6f675c")); draw_circle(c, 150 * k, Color("c9bfa8")); draw_circle(c, Town.WATER[1] * k, Color("4f9ad0")); draw_circle(c, Town.WATER[0] * k, Color("ddd3bd")); draw_arc(c, 29.2 * k, 0, TAU, 64, Color("8fb0d0"), 2.4 * k)
 		for i in 8: var d := Vector2(sin(TAU * i / 8), cos(TAU * i / 8)); draw_line(c + d * ((60.0 if i % 2 else 22.0) * k), c + d * 148 * k, Color("e4dbc6"), (9.0 if i % 2 else 14.0) * k)
 		for r: float in [90.3, 117.3]: draw_arc(c, r * k, 0, TAU, 96, Color("ddd3bd"), 6.0 * k)

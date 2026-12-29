@@ -105,7 +105,7 @@ const LATER := {
 static func lines(who: String, floors: int) -> Array:
 	var o := []; var l: Array = LATER.get(who, [])
 	for i in range(mini(floors, l.size()) - 1, -1, -1): if l[i] != "": o.append(l[i])
-	o.append_array(TALK.get(who, [])); return o
+	o.append_array(TALK.get(who, [])); o.append_array(FarFolk.lines(who)); return o
 static func find(who: String) -> Dictionary:
 	for p in PEOPLE + ARRIVED: if p.n == who: return p
 	return {}

@@ -7,6 +7,13 @@ const WALL_H := 9.0
 const STONE := Color("e7e0d2")
 const SLATE := Color("4a6f9c")
 
+var hours: Hours
+var _sun: DirectionalLight3D
+## The weather of the place: Aldermere's own, unless the city says otherwise.
+func climate(day: int, hour: float) -> String: return Hours.forecast(day, hour)
+## Where the rain does not reach: [centre x, z, half width, half depth], turn.
+func more_roofs() -> Array: return []
+
 static func at(r: float, a: float, y := 0.0) -> Vector3: return Vector3(sin(a) * r, y, cos(a) * r)
 
 func _mesh(m: Mesh, mat: Material = null, p := Vector3.ZERO, shadow := true, yaw := 0.0) -> MeshInstance3D:
@@ -50,6 +57,19 @@ func _weld() -> void:
 		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = k[0]; mi.cast_shadow = k[1]; mi.visibility_range_end = k[2] + 24.0 if k[2] > 0 else 0.0; mi.position = o; parent.add_child(mi); made += 1
 	for g in gone_: g.free()
 	set_meta("weld", [before, made])
+
+# ================================================================ sky and sun
+func _environment() -> void:
+	amb = "amb_town"; env = WorldEnvironment.new(); var e := Environment.new(); var q := int(Settings.v.quality); var gm := float(Settings.v.gamma)
+	var sm := ShaderMaterial.new(); sm.shader = preload("res://assets/sky.gdshader"); var sk := Sky.new(); sk.sky_material = sm; sk.radiance_size = Sky.RADIANCE_SIZE_128; sk.process_mode = Sky.PROCESS_MODE_QUALITY
+	e.background_mode = Environment.BG_SKY; e.sky = sk; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.66, .78, 1.0); e.ambient_light_energy = .52 * gm; e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; e.tonemap_exposure = 1.0 * gm; e.tonemap_white = 4.0
+	e.glow_enabled = q > 0; e.glow_intensity = .35; e.glow_bloom = .02; e.glow_hdr_threshold = 1.1
+	e.fog_enabled = true; e.fog_light_color = Color(.66, .82, 1.0); e.fog_density = .00042; e.fog_sky_affect = 0.0; e.fog_light_energy = 1.0; e.fog_aerial_perspective = 0.0
+	if q >= 1: e.ssao_enabled = true; e.ssao_radius = 1.4; e.ssao_intensity = 1.4; e.ssao_light_affect = .1
+	e.adjustment_enabled = true; e.adjustment_contrast = 1.10 if Settings.v.contrast else 1.02; e.adjustment_saturation = 1.12
+	env.environment = e; add_child(env)
+	_sun = DirectionalLight3D.new(); _sun.light_color = Color(1, .95, .84); _sun.light_energy = 1.35; _sun.rotation_degrees = Vector3(-48, 28, 0); _sun.shadow_enabled = true; _sun.directional_shadow_max_distance = [60.0, 85.0, 120.0][q]; _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 1 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; _sun.directional_shadow_split_1 = .09; _sun.directional_shadow_split_2 = .24; _sun.directional_shadow_split_3 = .52; _sun.directional_shadow_blend_splits = q > 0; _sun.shadow_bias = .05; _sun.shadow_normal_bias = 3.2; _sun.shadow_blur = 1.0; RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][q], false); RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q]); _sun.light_angular_distance = 0.0; add_child(_sun)
 
 # ================================================================ the wall
 func _ramparts() -> void:

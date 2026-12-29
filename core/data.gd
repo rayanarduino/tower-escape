@@ -78,6 +78,12 @@ const MEALS := {
 	"stew": {"name": "Lamplighter's Stew", "price": 45, "hp": 16, "desc": "+16 maximum HP on your next climb.", "at": "inn"},
 	"pie": {"name": "Mason's Pie", "price": 45, "armor": 8, "desc": "+8 armor on your next climb.", "at": "inn"},
 	"tea": {"name": "Starflower Tea", "price": 35, "mp": 14, "desc": "+14 maximum MP on your next climb.", "at": "inn"},
+	"chowder": {"name": "Grandmother's Chowder", "price": 65, "hp": 20, "desc": "+20 maximum HP on your next climb. It is the same soup.", "at": "tw_inn"},
+	"eelpie": {"name": "Eel Pie", "price": 60, "armor": 10, "desc": "+10 armor on your next climb.", "at": "tw_inn"},
+	"kelp": {"name": "Kelp Broth", "price": 55, "mp": 18, "desc": "+18 maximum MP on your next climb.", "at": "tw_inn"},
+	"hotpot": {"name": "Miner's Hotpot", "price": 85, "hp": 24, "desc": "+24 maximum HP on your next climb. Hot, and brown.", "at": "hc_inn"},
+	"oatcake": {"name": "Slate Oatcake", "price": 75, "armor": 12, "desc": "+12 armor on your next climb. It is not really slate.", "at": "hc_inn"},
+	"spruce": {"name": "Spruce Tea", "price": 60, "move": .04, "desc": "+4% movement on your next climb.", "at": "hc_inn"},
 }
 const STORES := {
 	"mara": {"name": "Mara's Stores", "sub": "A little of everything. Prices are fixed, and she writes every sale into the book.", "w": true, "a": true, "p": true},
@@ -86,6 +92,12 @@ const STORES := {
 	"potion": {"name": "The Green Bottle", "sub": "Odile's potions. She asks that you bring the bottles back. Nobody has yet.", "p": true},
 	"bakery": {"name": "Pell's Bakery", "sub": "A good breakfast lasts one whole climb.", "m": true},
 	"inn": {"name": "The Last Lantern", "sub": "Hot food for the road up. One meal holds you for one climb.", "m": true},
+	"tw_potion": {"name": "The Low Water Bottle", "sub": "Merrin Vane's potions. She does not ask for the bottles back. She has plenty.", "p": true},
+	"tw_smith": {"name": "Hook and Hammer", "sub": "Jorun Keel, hooksmith. Everything on the wall has been wiped.", "w": true, "a": true},
+	"tw_inn": {"name": "The Standing Herring", "sub": "Bess Crane's kitchen. One meal holds you for one climb.", "m": true},
+	"hc_smith": {"name": "The Long Fire", "sub": "Brida Stannic's forge. It has not gone out in a hundred and sixty years.", "w": true},
+	"hc_armor": {"name": "Pyne's Coats", "sub": "Garrick Pyne sells coats. Some of them are made of iron.", "a": true, "p": true},
+	"hc_inn": {"name": "The Eighty-Six", "sub": "Elsbeth Marl's soup kitchen. She has already counted you.", "m": true},
 }
 ## Spoken by the Tower when a mode is chosen at the gate. Hell says nothing, because nobody was meant to ask.
 const WATCH_LINE := {"Easy": "The Drowsy Watch. They sleep on duty, and they scare easily.", "Normal": "The Morning Watch. Shields, blades, and one that wants your purse.", "Hard": "The Hunting Party. Arrows from above, fire from behind.", "Nightmare": "The Choir. A horn, a hymn, and wounds that close. Stop the singing first."}

@@ -51,7 +51,7 @@ func _enter(s: int) -> void:
 ## Nothing can be opened, paused or chosen until the new place is ready.
 func _load_stage() -> void:
 	_busy = true; _drop_stage(); await get_tree().process_frame; Game.ensure_weapon() if not Game.in_trial() else null
-	stage = TowerFloor.make(Game.trial_floor()) if Game.in_trial() and Game.trial_floor() > 1 else (Floor1.new() if Game.in_trial() else Town.new()); stage.process_mode = PROCESS_MODE_PAUSABLE; add_child(stage); hud = Hud.new(); _layer.add_child(hud); hud.setup(stage); stage.ask.connect(_ask); stage.player.died.connect(_on_died)
+	stage = TowerFloor.make(Game.trial_floor()) if Game.in_trial() and Game.trial_floor() > 1 else (Floor1.new() if Game.in_trial() else Roads.make()); stage.process_mode = PROCESS_MODE_PAUSABLE; add_child(stage); hud = Hud.new(); _layer.add_child(hud); hud.setup(stage); stage.ask.connect(_ask); stage.player.died.connect(_on_died)
 	stage.player.cam.process_mode = PROCESS_MODE_PAUSABLE
 	await stage.warm_up(stage.boss_id() if not stage.hub_mode else "")
 	if stage == null: _busy = false; return

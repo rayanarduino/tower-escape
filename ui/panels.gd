@@ -23,6 +23,7 @@ var _bind_pad := false
 func open(k: String, world: Floor1 = null, arg: Variant = null) -> void:
 	if k.begins_with("shop_"): store = k.substr(5); k = "shop"
 	if k.begins_with("talk_"): _who = k.substr(5); k = "talk"
+	if k.begins_with("road_"): _who = k.substr(5); k = "road"
 	if k.begins_with("job_"): _who = ""; _job = k.substr(4); k = "talk"
 	kind = k; w = world; set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = UI.theme(); process_mode = PROCESS_MODE_ALWAYS
 	add_child(UI.blur(.42))
@@ -32,7 +33,7 @@ func open(k: String, world: Floor1 = null, arg: Variant = null) -> void:
 ## Windows keep a readable width on any screen instead of stretching across it.
 func _fit() -> void:
 	if _box == null: return
-	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "dice": 760.0, "board": 1040.0, "fine": 760.0, "cell": 760.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
+	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "road": 860.0, "dice": 760.0, "board": 1040.0, "fine": 760.0, "cell": 760.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
 	var mx := maxf(34.0, (vs.x - wide) / 2); var my := maxf(28.0, (vs.y - tall) / 2)
 	for q in ["left", "right"]: _box.add_theme_constant_override("margin_" + q, int(mx))
 	for q in ["top", "bottom"]: _box.add_theme_constant_override("margin_" + q, int(my))
@@ -47,6 +48,7 @@ func _build(arg: Variant = null) -> void:
 		"talk": _talk()
 		"jobs": _jobs()
 		"rest": _rest()
+		"road": _road()
 		"dice": _dice()
 		"board": _board()
 		"fine": _fine()
@@ -218,6 +220,7 @@ func _shop() -> void:
 	if cols.size() == 1: h.add_child(_keeper(st))
 	var ex := [UI.button("Sell and repair", func() -> void: kind = "forge"; _build(), 190)] if st.get("w", false) else []
 	if KEEPERS.has(store) and w is Town: ex.append(_word_with(KEEPERS[store]))
+	if w is FarCity and w.keepers.has(store): ex.append(_word_with(w.keepers[store]))
 	_foot(v, ex, "Done")
 const KEEPERS := {"mara": "Mara", "smith": "Brannoch Vey", "armor": "Wren Hale", "potion": "Odile", "bakery": "Pell", "inn": "Tam Orrel", "guild": "Registrar Voss"}
 ## The people behind the counters are busy, so you ask for a word from the counter. A gold star says they want one with you.
@@ -239,7 +242,7 @@ var _talk_n := 0
 func _chose(id: String, i: int) -> void:
 	var last: String = Jobs.step(id).opts[i][1]; var first := Jobs.state(id) == ""; var r := Jobs.choose(id, i)
 	if last == "": close(); return
-	if w is Town: (w as Town).jobs_changed()
+	if w is Town or w is FarCity: w.jobs_changed()
 	if r.is_empty():
 		close(); Game.notice.emit(("New errand: " if first else "") + Jobs.step(id).goal, "gold" if first else ""); return
 	Sfx.ui("confirm"); UI.clear(_box); var v := _head(r[0] if r[0] != "" else Jobs.LIST[id].name, Jobs.LIST[id].name if r[0] != "" else ""); v.add_child(UI.scroll(UI.label(r[1], 24, UI.BONE, "lore", true))); v.add_child(UI.label("+%d gold.   The city will remember this." % r[2], 19, UI.GOLD, "sys")); _foot(v, [], "Goodbye"); _grab.call_deferred()
@@ -248,7 +251,7 @@ func _jobs() -> void:
 	if now.is_empty(): l.add_child(UI.label("Nothing on your mind. People who want a word have a small gold mark over them.", 21, UI.DIM, "ui", true))
 	for id: String in now:
 		var on: bool = Jobs.tracked() == id; var row := UI.hbox(16); l.add_child(row); var t := UI.vbox(2); UI.grow(t); row.add_child(t); t.add_child(UI.label(Jobs.LIST[id].name, 23, UI.GOLD if on else UI.BONE, "ui_bold")); t.add_child(UI.label(Jobs.step(id).goal, 18, UI.DIM, "ui", true))
-		row.add_child(UI.button("Following" if on else "Follow", func() -> void: Game.profile.story["track"] = "" if on else id; Game.save(); if w is Town: (w as Town).jobs_changed(); _again(), 150))
+		row.add_child(UI.button("Following" if on else "Follow", func() -> void: Game.profile.story["track"] = "" if on else id; Game.save(); if w is Town or w is FarCity: w.jobs_changed(); _again(), 150))
 	if Jobs.done_count() > 0:
 		l.add_child(UI.rule()); l.add_child(UI.label("Settled", 21, UI.EMBER, "sys")); for id: String in Jobs.LIST: if Jobs.over(id): l.add_child(UI.label("%s   ·   %s" % [Jobs.LIST[id].name, Jobs.LIST[id].from], 18, UI.DIM, "ui", true))
 	v.add_child(UI.scroll(l)); _foot(v)
@@ -296,9 +299,16 @@ func _board() -> void:
 			b.add_child(UI.label(th[i][0], 21, Color(.32, .13, .07), "ui_bold", true)); b.add_child(UI.label(th[i][1], 18, Color(.16, .12, .08), "ui", true)); var s := UI.label(th[i][2], 17, Color(.36, .28, .18), "lore"); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; b.add_child(s)
 	v.add_child(UI.scroll(two)); _foot(v)
 func _rest() -> void:
-	var t := w as Town; var v := _head("The Last Lantern", "A narrow room, a clean blanket, a window on the Tower. The Guild pays for climbers' beds.", Hours.words(t.hours.h)); v.add_child(UI.label("Sleep until when?", 22, UI.BONE)); var g := UI.vbox(8); v.add_child(UI.grow(g, true))
+	var t: Variant = w; var at_home := w is Town; var v := _head("The Last Lantern" if at_home else String(w.bed[0]), "A narrow room, a clean blanket, a window on the Tower. The Guild pays for climbers' beds." if at_home else String(w.bed[1]), Hours.words(t.hours.h)); v.add_child(UI.label("Sleep until when?", 22, UI.BONE)); var g := UI.vbox(8); v.add_child(UI.grow(g, true))
 	for q in [["First light", 6.5], ["Mid-morning", 10.0], ["Late afternoon", 16.5], ["Dusk", 18.8], ["Deep night", 23.0]]: g.add_child(UI.button(q[0], func() -> void: t.sleep_until(q[1]); close()))
 	_foot(v, [], "Not now")
+## The road to somewhere else: what is there, and how long it takes.
+func _road() -> void:
+	var home := _who == ""; var id := _who if not home else Roads.here(); var c: Dictionary = Roads.CITY[id]; var ok_ := home or Roads.open_to(id)
+	var v := _head(c.road, "To %s   ·   %d hours on foot" % ["Aldermere" if home else c.name, int(c.hours)], Hours.words(float(Game.profile.story.get("hour", 10.0))))
+	v.add_child(UI.scroll(UI.label(("The same road, the other way. You can see the Tower for most of it." if home else c.say) if ok_ else c.closed, 24, UI.BONE, "lore", true)))
+	if not ok_: v.add_child(UI.label("Opens when you have cleared Floor %d.   You have cleared %d." % [c.need, int(Game.profile.highest)], 19, UI.DIM, "ui", true))
+	_foot(v, [UI.button("Set out", func() -> void: w.hours.keep(); w.hours.hold = true; Roads.go(_who); w.hours.h = float(Game.profile.story.hour); w.hours.day = int(Game.profile.story.day); command.emit("hub", null), 160)] if ok_ else [], "Not today")
 ## Shops with one shelf use the other half to show what the purchase would change.
 func _keeper(st: Dictionary) -> Control:
 	var q := UI.vbox(9); UI.grow(q); q.add_child(UI.label("You, now", 24, UI.EMBER, "sys")); var s := Game.stats(); q.add_child(_row("Maximum HP", "%.0f" % s.max_hp)); q.add_child(_row("Maximum MP", "%.0f" % s.max_mp)); q.add_child(_row("Physical damage reduction", "%.0f%%" % (100 - 100 * Rules.armor_mult(s.armor)))); q.add_child(_row("Magical damage reduction", "%.0f%%" % (100 - 100 * Rules.armor_mult(s.ward))))
@@ -597,7 +607,12 @@ var _hintl: Label
 func _map_page() -> void:
 	var town: bool = w.hub_mode; var v := _head("Map", "", (w as Floor1).room_name(w.room_i)); var h := UI.hbox(24); UI.grow(h, true); v.add_child(h); var m := MiniMap.new(w, true); m.process_mode = PROCESS_MODE_ALWAYS; UI.grow(m, true); m.custom_minimum_size = Vector2(420, 420); h.add_child(m)
 	var l := UI.vbox(0 if town else 7); l.custom_minimum_size.x = 268; h.add_child(l); l.add_child(UI.label("Places" if town else "This floor", 22, UI.EMBER, "sys"))
-	if town:
+	if w is FarCity:
+		for q in w.map_icons:
+			var row := UI.hbox(8); l.add_child(row); var ic := Icon.new(); ic.k = q[0]; ic.custom_minimum_size = Vector2(24, 24); row.add_child(ic)
+			var b := UI.button(q[2], func() -> void: w.set_pin(null if w.pin == q[1] else q[1]); m.queue_redraw()); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size", 16); b.custom_minimum_size = Vector2(0, 27); b.clip_text = true; UI.grow(b); row.add_child(b)
+		l.add_child(UI.label("Gold: somebody wants a word", 16, UI.DIM, "ui", true))
+	elif town:
 		var tn := w as Town; var where := {}; for q in MiniMap.places(tn): where[q[0]] = q[1]
 		for q in MiniMap.LEGEND:
 			var row := UI.hbox(8); l.add_child(row); var ic := Icon.new(); ic.k = q[0]; ic.custom_minimum_size = Vector2(24, 24); row.add_child(ic); var at: Vector3 = where.get(q[0], Vector3.ZERO)

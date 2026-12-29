@@ -14,18 +14,16 @@ const ROOFS := [Color("b5544a"), Color("a8483f"), Color("c26a4e"), Color("5f7f86
 const WALLS := [Color("f4ecdc"), Color("efe0c6"), Color("f7f3ea"), Color("e8d6bc"), Color("e9e2d6")]
 
 var crowd: Crowd
-var hours: Hours
 var errands: ErrandsLive
 var pastimes: Pastimes; var mummers: Mummers
 var own_room: OwnRoom
 var _rings: Array[Node3D] = []
-var _sun: DirectionalLight3D
 var _smith: Rig
 var _sails: Node3D
 
 func _build() -> void:
 	mode = "Easy"; rng.seed = 77
-	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); Growth.build(self); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people(); errands = ErrandsLive.new(); add_child(errands); errands.town = self; pastimes = Pastimes.new(); add_child(pastimes); pastimes.setup(self); own_room = OwnRoom.new(); add_child(own_room); own_room.setup(self); mummers = Mummers.new(); add_child(mummers); mummers.setup(self)
+	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); Growth.build(self); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people(); _roads(); errands = ErrandsLive.new(); add_child(errands); errands.town = self; pastimes = Pastimes.new(); add_child(pastimes); pastimes.setup(self); own_room = OwnRoom.new(); add_child(own_room); own_room.setup(self); mummers = Mummers.new(); add_child(mummers); mummers.setup(self)
 ## Everything else worth a mark on the map.
 func _chart() -> void:
 	var cols := {"mara": ROOFS[0], "potion": Color("4f8a72"), "bakery": ROOFS[7], "inn": ROOFS[1], "smith": ROOFS[4], "armor": ROOFS[3], "guild": Color("5b4a86"), "barracks": SLATE}
@@ -58,6 +56,11 @@ func goal() -> Variant:
 	return pin + Vector3(0, 2.0, 0) if pin != null else _errand_goal()
 func _errand_goal() -> Variant: var g: Variant = errands.goal() if errands and crowd and crowd.ready_ else null; return g if g != null else Vector3(0, 2.2, TOWER_R + 3.0)
 ## A night at the inn: the clock jumps, and everybody is where that hour would have them.
+## The gates that open on the roads out, once enough floors have fallen.
+func road_to(id: String) -> Vector3: return at(WALL_R - 5.0, Roads.CITY[id].gate, 1.6)
+func _roads() -> void:
+	for id: String in Roads.CITY: _use(at(WALL_R - 5.0, Roads.CITY[id].gate), "%s to %s" % [Roads.CITY[id].road, Roads.CITY[id].name], func() -> void: ask.emit("road_" + id), 3.4, self)
+func more_roofs() -> Array: return [[Vector4(0, -126, 16.4, 13.8), Vector4(0, 1, 15.0, 0)]]
 func sleep_until(hour: float) -> void: hours.pass_time(fposmod(hour - hours.h - .01, 24.0) + .01); crowd.resettle(); jobs_changed(); Game.save(); Game.notice.emit("You slept well. It is %s." % Hours.words(hours.h), "good")
 ## The small jobs changed: marks, things in the street and the line at the top of the screen follow.
 func jobs_changed() -> void: errands.refresh(); var s := errands.words(); objective.emit(s if s != "" else first_goal())
@@ -70,18 +73,6 @@ func _music(_dt: float) -> void: Sfx.music("hub")
 func _breathe(_dt: float) -> void: pass
 func bake_nav(root: Node3D) -> void: nav_area = AABB(Vector3(-40, -1, 8), Vector3(28, 4, 30)); super(root)
 
-func _environment() -> void:
-	amb = "amb_town"; env = WorldEnvironment.new(); var e := Environment.new(); var q := int(Settings.v.quality); var gm := float(Settings.v.gamma)
-	var sm := ShaderMaterial.new(); sm.shader = preload("res://assets/sky.gdshader"); var sk := Sky.new(); sk.sky_material = sm; sk.radiance_size = Sky.RADIANCE_SIZE_128; sk.process_mode = Sky.PROCESS_MODE_QUALITY
-	e.background_mode = Environment.BG_SKY; e.sky = sk; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(.66, .78, 1.0); e.ambient_light_energy = .52 * gm; e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; e.tonemap_exposure = 1.0 * gm; e.tonemap_white = 4.0
-	e.glow_enabled = q > 0; e.glow_intensity = .35; e.glow_bloom = .02; e.glow_hdr_threshold = 1.1
-	e.fog_enabled = true; e.fog_light_color = Color(.66, .82, 1.0); e.fog_density = .00042; e.fog_sky_affect = 0.0; e.fog_light_energy = 1.0; e.fog_aerial_perspective = 0.0
-	if q >= 1: e.ssao_enabled = true; e.ssao_radius = 1.4; e.ssao_intensity = 1.4; e.ssao_light_affect = .1
-	e.adjustment_enabled = true; e.adjustment_contrast = 1.10 if Settings.v.contrast else 1.02; e.adjustment_saturation = 1.12
-	env.environment = e; add_child(env)
-	_sun = DirectionalLight3D.new(); _sun.light_color = Color(1, .95, .84); _sun.light_energy = 1.35; _sun.rotation_degrees = Vector3(-48, 28, 0); _sun.shadow_enabled = true; _sun.directional_shadow_max_distance = [60.0, 85.0, 120.0][q]; _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q < 1 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; _sun.directional_shadow_split_1 = .09; _sun.directional_shadow_split_2 = .24; _sun.directional_shadow_split_3 = .52; _sun.directional_shadow_blend_splits = q > 0; _sun.shadow_bias = .05; _sun.shadow_normal_bias = 3.2; _sun.shadow_blur = 1.0; RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 8192][q], false); RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q]); _sun.light_angular_distance = 0.0; add_child(_sun)
-
 # ================================================================ ground, canal, Tower
 static func ring_mesh(r0: float, r1: float, y0: float, y1: float, n := 96, a0 := 0.0, a1 := TAU, up := true) -> ArrayMesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -93,6 +84,7 @@ static func ring_mesh(r0: float, r1: float, y0: float, y1: float, n := 96, a0 :=
 		for k in idx: st.set_normal(nn); st.add_vertex(v[k])
 	return st.commit()
 
+static func _flat_of(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.roughness = 1; Kit.toon(m); return m
 func _flat(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.roughness = 1; Kit.toon(m); return m
 
 func _ground() -> void:
