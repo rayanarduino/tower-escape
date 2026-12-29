@@ -10,11 +10,11 @@ Follows docs/GIANT_PROMPT.md. Update before every stop. **Run `tools/check_all.s
 | 3 Floor 1 | Working: watches, events, prisoner, duel, Warden turns done; Golden Goblin not built | Tests, bot climbs, pictures. No human playtest |
 | 4 City | Working: every district filled, landmarks, animals, map done; stories and jobs not started | Overhead and street pictures, 100 s crowd test |
 | 5 Growth and gear | Working: titles, achievements, relics, reward choice done | Tests |
-| 6 Look and sound | Not started | |
+| 6 Look and sound | Partial: filled city, animals, minimap and map in; more faces and bodies, music and voices not started | Screenshots |
 | 7 Tutorial | Not started | |
 | 8 Plan for 100 floors | Not started | |
-| 9 Floors | Not started. Floor 2 is in, early. Drafts of 3 to 10 are switched off | |
+| 9 Floors | Partial: Floor 2 is in, early. Drafts of 3 to 10 are switched off | Tests, bot climbs |
 | 10 Endings | Not started | |
-| 11 Release | Not started | |
+| 11 Release | Not started; ARM export preset in, builds not cut yet | |
 
-**Next:** read the owner's speedtest.txt and notes, then finish Stage 1 (camera, hit audit).
+**Next:** read the owner's speedtest.txt and notes, then finish Stage 1 (camera, hit audit). Then balance review after step-in/cancels.
