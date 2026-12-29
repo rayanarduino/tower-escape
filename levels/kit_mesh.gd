@@ -4,8 +4,9 @@ extends RefCounted
 ## Vertex colour carries the paint in rgb and how clean the spot is in a (1 clean, 0 filthy).
 
 ## How many metres one repeat of each scan covers. The roof is laid by hand: see StreetKit._slope.
-const SIZE := {"plaster": 2.0, "timber": .9, "stone": 1.5, "roof": 2.0, "cobble": 2.0, "slab": 1.5, "plank": .9, "cloth": .8, "metal": 1.0, "glass": 1.0, "leaf": 1.0}
+const SIZE := {"plaster": 2.0, "timber": .9, "stone": 1.5, "roof": 2.0, "cobble": 2.0, "slab": 1.5, "plank": .9, "cloth": .8, "metal": 1.0, "glass": 1.0, "leaf": 1.0, "shade": 1.0}
 var s := {}
+var plain := false                     ## the version seen from down the street: same shapes and colours, square edges and rounder numbers
 var xf := Transform3D()                ## where the piece being made stands in the building
 
 func _of(k: String) -> Array:
@@ -25,7 +26,7 @@ func tri(k: String, a: Vector3, b: Vector3, c: Vector3, out: Vector3, col: Color
 
 ## A block with its edges taken off, as anything old has. The cut edge is paler where hands and carts have rubbed it.
 func block(k: String, c: Vector3, size: Vector3, col: Color, bev := .015, clean := 1.0, turn := Basis()) -> void:
-	var h := size / 2; var g := Vector3.ZERO; g[size.max_axis_index()] = 1.0; g = turn * g; bev = minf(bev, h[size.min_axis_index()] * .5); var w := [clean, clean, clean, clean]; var edge := col.lightened(.16)
+	var h := size / 2; var g := Vector3.ZERO; g[size.max_axis_index()] = 1.0; g = turn * g; bev = 0.0 if plain else minf(bev, h[size.min_axis_index()] * .5); var w := [clean, clean, clean, clean]; var edge := col.lightened(.16)
 	for ax in 3:
 		var bx := (ax + 1) % 3; var cx := (ax + 2) % 3
 		for q in [-1.0, 1.0]:
@@ -40,7 +41,9 @@ func beam(k: String, a: Vector3, b: Vector3, wide: float, deep: float, col: Colo
 	var y := (b - a).normalized(); var x := y.cross(face).normalized(); block(k, (a + b) / 2, Vector3(wide, a.distance_to(b), deep), col, bev, clean, Basis(x, y, x.cross(y)))
 ## Part of a tube from one point to another: a0 to a1 round it, starting from `side`. Gutters, pipes, ridge tiles.
 func tube(k: String, a: Vector3, b: Vector3, r: float, col: Color, side := Vector3.RIGHT, a0 := 0.0, a1 := TAU, n := 8, clean := 1.0, inside := false, r2 := -1.0) -> void:
-	var y := (b - a).normalized(); var x := (side - y * side.dot(y)).normalized(); var z := x.cross(y); var w := [clean, clean, clean, clean]; if r2 < 0: r2 = r
+	var y := (b - a).normalized(); var x := (side - y * side.dot(y)).normalized(); var z := x.cross(y); var w := [clean, clean, clean, clean]
+	if r2 < 0: r2 = r
+	if plain: n = maxi(3, n / 2); inside = false
 	for i in n:
 		var t := lerpf(a0, a1, float(i) / n); var u := lerpf(a0, a1, float(i + 1) / n); var p := x * cos(t) + z * sin(t); var q := x * cos(u) + z * sin(u)
 		quad(k, a + p * r, a + q * r, b + q * r2, b + p * r2, p + q, col, w, y)
@@ -69,6 +72,13 @@ func wall(k: String, x0: float, x1: float, y0: float, y1: float, z: float, col: 
 func done(mats: Dictionary) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	for k in s:
+		if not mats.has(k): continue      # "shade" is for shadows only
 		var o: Array = s[k]; var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = o[0]; a[Mesh.ARRAY_NORMAL] = o[1]; a[Mesh.ARRAY_TANGENT] = o[2]; a[Mesh.ARRAY_COLOR] = o[3]; a[Mesh.ARRAY_TEX_UV] = o[4]; a[Mesh.ARRAY_TEX_UV2] = o[5]
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.surface_set_material(m.get_surface_count() - 1, mats[k])
 	return m
+## The same shapes as one bare surface, for casting a shadow and nothing else.
+func shade(only: Array) -> ArrayMesh:
+	var v := PackedVector3Array(); for k in only: if s.has(k): v.append_array(s[k][0])
+	var m := ArrayMesh.new()
+	if v.is_empty(): return m
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m

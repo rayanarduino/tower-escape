@@ -11,7 +11,7 @@ func run():
 	if not "stage" in m: push_error("the street did not load"); quit(1); return
 	root.add_child(m); DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps = 0; root.size = Vector2i(1280, 720); m._read.visible = false; m.hud.visible = false
 	var st = m.stage; var S = st.scene; var p = st.player; p.frozen = true; for e in st.enemies: e.ai = SCRIPTED
-	var c := Camera3D.new(); c.near = .08; c.far = 1200; root.add_child(c); var all = {}; for v in S.VIEWS: all[v[0]] = [v[1], v[2], 62.0]
+	var c := Camera3D.new(); c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; c.near = .08; c.far = 1200; root.add_child(c); var all = {}; for v in S.VIEWS: all[v[0]] = [v[1], v[2], 62.0]
 	all["market"] = [Vector3(-.6, 1.7, 98.6), Vector3(-5.6, 1.1, 93.6), 58.0]
 	var aim = func(v): c.fov = all[v][2]; c.look_at_from_position(all[v][0], all[v][1]); c.make_current()
 	var kind = "kit" if S.use_kit else "blocks"; print("slice: %s, %s, %s" % [kind, RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method()])

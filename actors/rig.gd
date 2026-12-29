@@ -384,6 +384,9 @@ func detail(n: int) -> void:
 	var was := _detail; _detail = n
 	if n > 0 or was > 0: for m in _mats: m.next_pass = Kit.ink() if n == 0 else null
 	for c in ["Eyes", "Lashes", "Belt", "Bracers"]: (skel.get_node(c) as Node3D).visible = n < 2 and not look.get("hide", []).has(c)
+	if has_meta("real"): # a realistic body casts from its light copies alone
+		for g in skel.get_children(): if String(g.name).begins_with("RealShade"): g.visible = n < 2
+		return
 	# the shapes that make the shadow, and not the eyelashes; far off, only the clothes
 	var solid: Array = [["MinnyQuinn", "Body", "Skirt", "Tunic", "Hair", "Hood", "Helm", "Mantle", "Armor"], ["Skirt", "Tunic"], []][n]
 	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if String(g.name) in solid or n == 0 and g is MeshInstance3D and g.get_aabb().size.length() > .55 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

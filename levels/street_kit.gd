@@ -18,6 +18,7 @@ const TRIM := Color("f3ead8")
 const PAINT := [Color("3f7a68"), Color("a8443a"), Color("3f649c"), Color("d9a03c"), Color("6b8f4e"), Color("4d8296")]
 const PETAL := [Color("ec5f7d"), Color("ffc94d"), Color("fff6ec"), Color("e2483f"), Color("b77fd6")]
 const EDGE := 6.35                     ## where the road stops and the pavement starts, from the middle of the avenue
+const BODY := ["plaster", "timber", "plank", "stone", "slab", "roof"]     ## what throws a building's shadow; the rest is too thin to be missed
 const WEAR := 4                        ## render layer the wear decals reach, so moss never lands on a passer-by
 const LIFT := .1                       ## height of the pavement
 
@@ -26,6 +27,7 @@ var _root: Node3D
 var _mats := {}
 var _m: KitMesh
 var _near := true
+var _again := false                    ## making the same building a second time, for the view from down the street
 var _tubs: Array = []
 var solids: Array = []                  ## things to walk round: [middle, size, turn about the upright]
 var _home := Transform3D()             ## where the building being made stands
@@ -43,13 +45,16 @@ static func shape(q: Dictionary) -> Dictionary:
 
 func build(root: Node3D, plots: Array, avenue := 0, z0 := 66.0, z1 := 122.0) -> void:
 	_root = root; rng.seed = 11; _materials(); var turn := Basis(Vector3.UP, TAU * avenue / 8)
-	for q in plots: _building(q, turn)
+	for q in plots:
+		_building(q, turn)
+		if _near: _again = true; _building(q, turn); _again = false
 	_street(turn, z0, z1); _things(turn, plots, z0, z1); _wear()
 
 # ================================================================ materials
 func _materials() -> void:
 	var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 4; var nt := ImageTexture.create_from_image(_rgb(fn.get_seamless_image(256, 256)))
 	for k in KitMesh.SIZE:
+		if k == "shade": continue
 		var m := ShaderMaterial.new(); _mats[k] = m
 		if k in ["leaf", "cloth"]: m.shader = load("res://assets/slice/leaf.gdshader"); m.set_shader_parameter("sway", .012 if k == "leaf" else .035); continue
 		m.set_shader_parameter("noise_tex", nt)
@@ -75,12 +80,15 @@ func _show(m: KitMesh, p := Transform3D(), shadow := true, detail := false) -> M
 	var i := MeshInstance3D.new(); i.mesh = m.done(_mats); i.transform = p; i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED if detail else GeometryInstance3D.GI_MODE_STATIC; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	i.layers = 1 | WEAR; if detail: i.add_to_group("slice_detail")
 	_root.add_child(i); return i
-func _block_off(t: Transform3D, size: Vector3) -> void: solids.append([t * Vector3(0, size.y / 2, 0), size, t.basis.get_euler().y])
-func _decal(k: String, p: Vector3, size: Vector2, out: Vector3, a := .8) -> void: var t := _home * _m.xf; _decals.append([k, t * p, size, (t.basis * out).normalized(), a])
+func _shade(m: KitMesh, p: Transform3D, only: Array) -> void: var i := MeshInstance3D.new(); i.mesh = m.shade(only); i.transform = p; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; _root.add_child(i)
+func _block_off(t: Transform3D, size: Vector3) -> void: if not _again: solids.append([t * Vector3(0, size.y / 2, 0), size, t.basis.get_euler().y])
+func _decal(k: String, p: Vector3, size: Vector2, out: Vector3, a := .8) -> void:
+	if _again: return
+	var t := _home * _m.xf; _decals.append([k, t * p, size, (t.basis * out).normalized(), a])
 
 # ================================================================ one building
 func _building(q: Dictionary, turn: Basis) -> void:
-	rng.seed = hash(q.c); var f := shape(q); _m = KitMesh.new(); var home := Transform3D(Basis(Vector3.UP, q.yaw), q.c); var side: Vector3 = turn.inverse() * q.c; _near = absf(side.x) < 24.0; var trim: Color = PAINT[rng.randi() % PAINT.size()]
+	rng.seed = hash(q.c); var f := shape(q); _m = KitMesh.new(); _m.plain = _again; var home := Transform3D(Basis(Vector3.UP, q.yaw), q.c); var side: Vector3 = turn.inverse() * q.c; _near = absf(side.x) < 24.0; var trim: Color = PAINT[rng.randi() % PAINT.size()]
 	_home = home
 	for i in f.storeys.size():
 		var s: Dictionary = f.storeys[i]; var ground: bool = i == 0; var stone: bool = ground and not s.shop and f.timber
@@ -90,7 +98,12 @@ func _building(q: Dictionary, turn: Basis) -> void:
 		_m.xf = Transform3D()
 		if i > 0 and not f.storeys[i - 1].shop and f.timber: _jetty(s, f.storeys[i - 1])
 		if s.shop: _m.block("timber", Vector3(0, StreetPlan.SHOP_H + .05, 0), Vector3(s.w + .3, .3, s.d + .3), WOOD, .025, .85)
-	_roof(q, f, home); _m.xf = Transform3D(); _show(_m, home)
+	_roof(q, f, home); _m.xf = Transform3D(); var parts := [_show(_m, home, false)]
+	if _again or not _near: _shade(_m, home, BODY.map(func(k: String) -> String: return "shade" if k == "roof" and _again else k))      # the plain version casts for both, so carved edges are not paid for again in every shadow
+	if _near: for p: MeshInstance3D in parts:
+		p.add_to_group("slice_far" if _again else "slice_near")
+		if not _again: p.gi_mode = GeometryInstance3D.GI_MODE_DISABLED      # the plain version stands for the house in bounced light
+	if _again: return
 	if q.name != "": _sign_board(q, home)
 
 ## One side of one floor.
@@ -202,11 +215,14 @@ func _box(c: Vector3, w: float) -> void:
 	_plant(c + Vector3(0, .08, .02), Vector3(w * .48, .15, .12), int(w * 95), int(w * 17))
 ## A bank of leaves and flowers: every leaf is there.
 func _plant(c: Vector3, r: Vector3, leaves: int, flowers: int, green := Color("5f9440")) -> void:
+	var after := rng.state; var big := 1.0      # its own run of luck, so whatever is built next does not depend on how many leaves there are
+	if _again: leaves = leaves / 4; flowers = flowers / 2; big = 1.7
 	for i in leaves:
-		var p := Vector3(rng.randf_range(-1, 1), rng.randf_range(-.5, 1), rng.randf_range(-1, 1)); p *= .6 + .4 / maxf(1.0, p.length()); var d := (p + Vector3(0, .5, 0)).normalized(); _leaf(c + p * r, d, rng.randf_range(.05, .095), _vary(green, .28))
+		var p := Vector3(rng.randf_range(-1, 1), rng.randf_range(-.5, 1), rng.randf_range(-1, 1)); p *= .6 + .4 / maxf(1.0, p.length()); var d := (p + Vector3(0, .5, 0)).normalized(); _leaf(c + p * r, d, rng.randf_range(.05, .095) * big, _vary(green, .28))
 	var pc: Color = PETAL[rng.randi() % PETAL.size()]; var p2: Color = PETAL[rng.randi() % PETAL.size()]
 	for i in flowers:
-		var a := rng.randf() * TAU; var e := rng.randf_range(.15, 1.0); var d := Vector3(cos(a) * cos(e), sin(e), absf(sin(a)) * cos(e)); _flower(c + Vector3(rng.randf_range(-.95, .95) * r.x, 0, 0) + d * Vector3(.06, r.y * 1.25, r.z * 1.3), d, rng.randf_range(.032, .05), _vary(pc if i % 3 else p2, .08))
+		var a := rng.randf() * TAU; var e := rng.randf_range(.15, 1.0); var d := Vector3(cos(a) * cos(e), sin(e), absf(sin(a)) * cos(e)); _flower(c + Vector3(rng.randf_range(-.95, .95) * r.x, 0, 0) + d * Vector3(.06, r.y * 1.25, r.z * 1.3), d, rng.randf_range(.032, .05) * sqrt(big), _vary(pc if i % 3 else p2, .08))
+	rng.state = after; rng.randf()
 func _leaf(p: Vector3, d: Vector3, L: float, col: Color) -> void:
 	var x := d.cross(Vector3(rng.randf() - .5, rng.randf() - .5, rng.randf() - .5)).normalized() * L * .34; var tip := p + d * L + Vector3(0, -L * .3, 0); var n := x.cross(d).normalized(); if n.y < 0: n = -n
 	_m.quad("leaf", p, p + d * L * .5 + x, tip, p + d * L * .5 - x, n, col, [1.0, .5, 0.0, .5])
@@ -266,15 +282,19 @@ func _roof(q: Dictionary, f: Dictionary, home: Transform3D) -> void:
 	_m.xf = Transform3D()
 ## One side of a roof. Every row overlaps the one below, so the edge of the roof is stepped as a real one is.
 func _slope(low: Vector3, top: Vector3, half: float, s: float, col: Color) -> void:
-	var L := low.distance_to(top); var up := (top - low) / L; var n := Vector3(s * up.y, absf(up.x), 0).normalized(); var rows := ceili(L / .25) if _near else 1; var cols := ceili(half * 2 / 1.0) if _near else 1; var z: float = KitMesh.SIZE.roof; var e := L / rows; var shift := rng.randf()
+	var L := low.distance_to(top); var up := (top - low) / L; var n := Vector3(s * up.y, absf(up.x), 0).normalized(); var rows := ceili(L / .25) if _near else 1; var cols := ceili(half * 2 / 1.0) if _near else 1; var z: float = KitMesh.SIZE.roof; var e := L / rows; var shift := rng.randf(); var after := rng.state
+	if _again: # every row stays, so the roof looks the same from down the street; its shadow comes from one flat sheet just under the tiles
+		cols = ceili(cols / 2.0); var h := Vector3(0, 0, half); _m.quad("shade", low - h, low + h, top + h, top - h, n, col)
 	for i in rows:
-		var a := low + up * (i * e) + n * (.045 if _near else 0.0); var b := low + up * minf(L, (i + 1) * e + .02) + n * .012; var butt := a - n * .035; var moss := 1.0 - .4 * exp(-i * .5)
+		var a := low + up * (i * e) + n * (.045 if _near else 0.0)
+		var b := low + up * minf(L, (i + 1) * e + .02) + n * .012; var butt := a - n * .035; var moss := 1.0 - .4 * exp(-i * .5)
 		for j in cols:
 			var z0 := lerpf(-half, half, float(j) / cols); var z1 := lerpf(-half, half, float(j + 1) / cols); var c := _vary(col, .055); var w := moss - rng.randf() * .12
 			var uv := [Vector2(z0 * -s / z + shift, -i * e / z), Vector2(z1 * -s / z + shift, -i * e / z), Vector2(z1 * -s / z + shift, -(i + 1) * e / z), Vector2(z0 * -s / z + shift, -(i + 1) * e / z)]
 			_m.quad("roof", a + Vector3(0, 0, z0), a + Vector3(0, 0, z1), b + Vector3(0, 0, z1), b + Vector3(0, 0, z0), n, c, [w, w, w, w], Vector3(0, 0, -s), uv)
 			if _near: _m.quad("roof", a + Vector3(0, 0, z0), a + Vector3(0, 0, z1), butt + Vector3(0, 0, z1), butt + Vector3(0, 0, z0), -up, c.darkened(.35), [.6, .6, .5, .5])
 		if _near: for g in [-1.0, 1.0]: _m.quad("roof", a + Vector3(0, 0, g * half), b + Vector3(0, 0, g * half), b - n * .09 + Vector3(0, 0, g * half), a - n * .12 + Vector3(0, 0, g * half), Vector3(0, 0, g), col.darkened(.2), [.7, .7, .6, .6])
+	rng.state = after; rng.randf()
 func _gutter(s: float, x: float, y: float, L: float, f: Dictionary, eave: float, hw: float) -> void:
 	_m.tube("metal", Vector3(s * x, y, -L), Vector3(s * x, y, L), .075, ZINC, Vector3.RIGHT, 0, PI, 7, .75, true)
 	for g in [-1.0, 1.0]: _m.block("metal", Vector3(s * x, y - .03, g * L), Vector3(.14, .08, .012), ZINC, .003)
@@ -308,7 +328,7 @@ func _sign_board(q: Dictionary, home: Transform3D) -> void:
 	if q.awning.a > 0: _awning(q, hd)
 	# tubs of flowers under the window
 	for w in StreetPlan.shop_windows(q.w): var c: float = (w[0] + w[1]) / 2; for i in 2: _tub(Vector3(c - .5 + i, LIFT, hd + .5), home)
-	_show(_m, home, true, true)
+	_show(_m, home, false, true); _shade(_m, home, ["plank", "timber", "cloth"])
 func _tub(c: Vector3, home: Transform3D) -> void: _tubs.append(home * Transform3D(Basis(Vector3.UP, rng.randf_range(-.04, .04)), c)); _block_off(home * Transform3D(Basis(), c), Vector3(.95, .5, .45)); _plant(c + Vector3(0, .46, 0), Vector3(.40, .22, .17), 150, 20)
 ## Striped canvas that sags between its ribs, with a cut edge.
 func _awning(q: Dictionary, hd: float) -> void:
@@ -347,11 +367,11 @@ func _street(turn: Basis, z0: float, z1: float) -> void:
 	for i in 14: _decal("moss", Vector3((1 if i % 2 else -1) * (EDGE - .1), .02, rng.randf_range(z0 + 1, z1 - 1)), Vector2(.7, rng.randf_range(1.2, 2.4)), Vector3.UP, .7)
 	# weeds where nobody walks: along the walls and in the joints of the curb
 	for i in 60: var s := 1.0 if i % 2 else -1.0; var p := Vector3(s * (8.55 if i % 3 else EDGE + .24), LIFT - .02, rng.randf_range(z0, z1)); for k in 9: var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(.7, 1.6), rng.randf_range(-1, 1)).normalized(); _leaf(p + Vector3(rng.randf_range(-.05, .05), 0, rng.randf_range(-.08, .08)), d, rng.randf_range(.07, .16), _vary(Color("7a9c45"), .2))
-	_show(_m, at, true)
+	_show(_m, at, false)      # flat ground
 func _drain(p: Vector3) -> void: _m.block("metal", p, Vector3(.36, .03, .5), IRON.darkened(.3), .004, .6); for i in 6: _m.block("metal", p + Vector3(0, .016, -.2 + i * .08), Vector3(.32, .02, .035), IRON.lightened(.08), .006, .7)
 
 # ================================================================ things in the street
-## One Poly Haven model many times over, as a multimesh for each of its parts. False when the file is not there.
+## One Poly Haven model many times over. False when the file is not there.
 func _model(n: String, xs: Array, tall := 0.0) -> bool:
 	var path := "res://assets/slice/props/%s/%s.gltf" % [n, n]
 	if xs.is_empty() or not ResourceLoader.exists(path): return false
@@ -360,9 +380,8 @@ func _model(n: String, xs: Array, tall := 0.0) -> bool:
 		var t := Transform3D(); var p: Node = m; while p is Node3D: t = p.transform * t; p = p.get_parent()
 		own[m] = t; box = t * m.get_aabb() if first else box.merge(t * m.get_aabb()); first = false
 	var k := tall / box.size.y if tall > 0 else 1.0; var fit := Transform3D(Basis().scaled(Vector3.ONE * k), -Vector3(box.get_center().x, box.position.y, box.get_center().z) * k)
-	for m: MeshInstance3D in parts:
-		var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = m.mesh; mm.instance_count = xs.size(); for i in xs.size(): mm.set_instance_transform(i, xs[i] * fit * own[m])
-		var i := MultiMeshInstance3D.new(); i.multimesh = mm; i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; i.add_to_group("slice_detail"); _root.add_child(i)
+	# one by one, not as a multimesh: a multimesh has one level of detail for the whole street, so the farthest lamp was drawn as finely as the nearest. The engine still draws equal meshes together
+	for m: MeshInstance3D in parts: for x: Transform3D in xs: var i := MeshInstance3D.new(); i.mesh = m.mesh; i.transform = x * fit * own[m]; i.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; i.lod_bias = .5; i.add_to_group("slice_detail"); _root.add_child(i)
 	sc.free(); return true
 
 ## What stands for each thing in StreetPlan.LOOSE and beside the shops: models that take turns, and their height in metres.
