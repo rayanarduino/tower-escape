@@ -9,10 +9,10 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - The street kit: Poly Haven scans in the town's colours, recessed windows with a room behind the glass, overlapping tiles, gutters, curbs, flowers, wear decals, puddles, scanned props. The fruit stall and hand cart come from pull request 3.
 - The new bodies use the game's skeleton, so attacks, timing and reach are unchanged: five sword attacks compared tip for tip, no difference. Six goblin kinds have them: weak, goblin, warrior, archer, bomber, thief.
 - Pavements, steps, lamps, planters and props are solid, and goblins plan their way round them.
-- Laptop leaves out SDFGI, SSIL, SSR and volumetric fog and starts FSR 2 from 59%; medium and high start from 67%. FSR 2 smooths over time itself, so plain TAA stays off.
+- Only high uses SDFGI and volumetric fog; laptop also leaves out SSIL and SSR and starts FSR 2 from 59%, medium and high from 67%. FSR 2 smooths over time itself, so plain TAA stays off.
 - Left behind from pull request 3: its hand-made building materials, sky and building set.
-- On the owner's laptop (Adreno X1-85, 1280x720), the street alone, before the characters: high about 50 ms a frame, medium 29 to 36. Laptop quality not measured. The combined street has not been timed on a graphics card.
-- Made lighter, looking the same (medium, street view, with the Knight and three goblins): 3.02 to 1.39 million triangles, 1,477 to about 1,170 draws. Houses have a plainer version for down the street, and cast their shadow from one bare shape; people cast theirs from a light copy; lamps and planters are drawn by distance; the Tower is one piece. Time on the laptop not measured yet.
+- On the owner's laptop (Adreno X1-85, 1280x720, Knight and three goblins) before the speed work: laptop 11 ms on average, medium 28, high 48; slowest 1% on medium 57 ms, mostly SDFGI, which medium no longer uses. Not measured since.
+- Made lighter, looking the same (medium, street view, with the Knight and three goblins): 3.02 to 1.39 million triangles, 1,477 to about 1,170 draws. Houses have a plainer version for down the street, and cast their shadow from one bare shape; people cast theirs from a light copy; lamps and planters are drawn by distance; the Tower is one piece.
 - Not done: motion capture, women, other classes, townsfolk, street sounds of its own.
 
 ## New in 0.7.1

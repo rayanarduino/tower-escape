@@ -99,7 +99,9 @@ func _building(q: Dictionary, turn: Basis) -> void:
 		if s.shop: _m.block("timber", Vector3(0, StreetPlan.SHOP_H + .05, 0), Vector3(s.w + .3, .3, s.d + .3), WOOD, .025, .85)
 	_roof(q, f, home); _m.xf = Transform3D(); var parts := [_show(_m, home, false)]
 	if _again or not _near: _shade(_m, home, BODY)      # the plain version casts for both, so carved edges are not paid for again in every shadow
-	if _near: for p: MeshInstance3D in parts: p.add_to_group("slice_far" if _again else "slice_near")
+	if _near: for p: MeshInstance3D in parts:
+		p.add_to_group("slice_far" if _again else "slice_near")
+		if not _again: p.gi_mode = GeometryInstance3D.GI_MODE_DISABLED      # the plain version stands for the house in bounced light
 	if _again: return
 	if q.name != "": _sign_board(q, home)
 

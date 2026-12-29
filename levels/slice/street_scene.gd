@@ -16,7 +16,7 @@ const PRESETS := ["laptop", "medium", "high"]
 ## Each quality level in one place. `scale` is what FSR 2 starts from: .59 balanced, .67 quality.
 const LOOK := {
 	"laptop": {"scale": .59, "shadow": 2048, "soft": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "far": 60.0, "sdfgi": false, "ssao": RenderingServer.ENV_SSAO_QUALITY_LOW, "ssil": -1, "ssr": 0, "fog": 0, "decals": 25.0, "lod": 22.0, "detail": 45.0},
-	"medium": {"scale": .67, "shadow": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "far": 90.0, "sdfgi": true, "half_gi": true, "rays": RenderingServer.ENV_SDFGI_RAY_COUNT_8, "ssao": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "ssil": RenderingServer.ENV_SSIL_QUALITY_LOW, "ssr": 32, "fog": 64, "decals": 45.0, "lod": 30.0, "detail": 80.0},
+	"medium": {"scale": .67, "shadow": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "far": 90.0, "sdfgi": false, "ssao": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "ssil": RenderingServer.ENV_SSIL_QUALITY_LOW, "ssr": 32, "fog": 0, "decals": 45.0, "lod": 30.0, "detail": 80.0},
 	"high": {"scale": .67, "shadow": 8192, "soft": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS, "far": 130.0, "sdfgi": true, "half_gi": false, "rays": RenderingServer.ENV_SDFGI_RAY_COUNT_32, "ssao": RenderingServer.ENV_SSAO_QUALITY_HIGH, "ssil": RenderingServer.ENV_SSIL_QUALITY_HIGH, "ssr": 96, "fog": 96, "decals": 120.0, "lod": 45.0, "detail": 200.0}}
 
 var use_kit := true                    ## off: plain blocks with the same footprints and heights
@@ -43,7 +43,7 @@ func _light() -> void:
 	env.glow_enabled = true; env.glow_intensity = .28; env.glow_bloom = .01; env.glow_hdr_threshold = 1.6
 	# depth haze costs nothing and is always on; the volumetric kind is added by the better presets
 	env.fog_enabled = true; env.fog_light_color = Color(.70, .82, .95); env.fog_density = .0002; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = .2; env.fog_sun_scatter = .08
-	env.sdfgi_cascades = 4; env.sdfgi_min_cell_size = .2; env.sdfgi_use_occlusion = true; env.sdfgi_bounce_feedback = .45; env.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
+	env.sdfgi_cascades = 4; env.sdfgi_min_cell_size = .3; env.sdfgi_use_occlusion = true; env.sdfgi_bounce_feedback = .45; env.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
 	env.ssao_radius = 1.1; env.ssao_intensity = 2.4; env.ssao_ao_channel_affect = .6; env.ssil_radius = 4.0; env.ssil_intensity = .9
 	env.ssr_fade_in = .15; env.ssr_fade_out = 2.0; env.ssr_depth_tolerance = .3
 	env.volumetric_fog_density = .0002; env.volumetric_fog_albedo = Color(.96, .98, 1); env.volumetric_fog_anisotropy = .55; env.volumetric_fog_length = 90; env.volumetric_fog_ambient_inject = .15; env.volumetric_fog_sky_affect = 0.0
@@ -58,8 +58,8 @@ func set_preset(n: String) -> void:
 	vp.anisotropic_filtering_level = Viewport.ANISOTROPY_4X if preset == "laptop" else Viewport.ANISOTROPY_16X
 	RS.directional_shadow_atlas_set_size(q.shadow, false); RS.directional_soft_shadow_filter_set_quality(q.soft); sun.directional_shadow_mode = q.splits; sun.directional_shadow_max_distance = q.far
 	env.sdfgi_enabled = q.sdfgi; env.ssao_enabled = true; env.ssil_enabled = q.ssil >= 0; env.ssr_enabled = q.ssr > 0; env.volumetric_fog_enabled = q.fog > 0
-	# without bounced light the shade needs a little more sky, or it goes grim
-	env.ambient_light_energy = 1.05 if q.sdfgi else .72; env.sdfgi_energy = 1.1
+	# SDFGI gives the truest shade, but it stutters whenever the player walks far enough to move it along: 57 ms at worst on the owner's laptop. Only high uses it. The others let a third of the open sky into the shade and add a little warmth, as if thrown back by the walls
+	env.ambient_light_sky_contribution = 1.0 if q.sdfgi else .35; env.ambient_light_color = Color(.76, .72, .66); env.ambient_light_energy = 1.05 if q.sdfgi else .12; env.sdfgi_energy = 1.1; env.ssao_intensity = 2.4 if q.sdfgi else 3.0
 	RS.environment_set_ssao_quality(q.ssao, preset != "high", .5, 2, 50, 200)
 	if q.sdfgi: RS.gi_set_use_half_resolution(q.half_gi); RS.environment_set_sdfgi_ray_count(q.rays)
 	if q.ssil >= 0: RS.environment_set_ssil_quality(q.ssil, preset != "high", .5, 4, 40, 150)
