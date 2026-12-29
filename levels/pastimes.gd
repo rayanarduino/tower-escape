@@ -10,11 +10,20 @@ static func prize(key: String, gold: int, words: String) -> void:
 	b[key] = 1; Game.profile.gold = int(Game.profile.gold) + gold; Game.changed.emit(); Game.save(); Sfx.ui("coin"); Game.notice.emit("%s  +%d gold" % [words, gold], "gold")
 
 func setup(t: Town) -> void:
-	town = t; _race_setup(); _ladder_setup(); _fish_setup()
+	town = t; _race_setup(); _ladder_setup(); _fish_setup(); _board_setup()
 	var s: Dictionary = t.doors.inn; t._use(t._in(s, Vector3(5.2, 0, 3.4)), "Play dice with Tam", func() -> void: t.ask.emit("dice"), 1.6)
 func _process(dt: float) -> void:
 	if town.player == null: return
 	_race_tick(dt); _ladder_tick(); _fish_tick(dt)
+
+## The notice board, on the way from the south bridge to the Tower.
+const BOARD := Vector3(-6.6, 0, 35.2)
+func _board_setup() -> void:
+	var t := TownMesh.new(); var wd := TownMesh.WOOD; for x in [-1.35, 1.35]: t.box(Vector3(x, 1.2, 0), Vector3(.14, 2.4, .14), wd)
+	t.box(Vector3(0, 1.55, 0), Vector3(2.7, 1.45, .08), wd.lightened(.22)); t.quad(Vector3(-1.65, 2.42, .42), Vector3(1.65, 2.42, .42), Vector3(1.65, 2.72, 0), Vector3(-1.65, 2.72, 0), Color("b5544a"), Vector3(0, 1, 1)); t.quad(Vector3(-1.65, 2.42, -.42), Vector3(1.65, 2.42, -.42), Vector3(1.65, 2.72, 0), Vector3(-1.65, 2.72, 0), Color("a8483f"), Vector3(0, 1, -1))
+	for i in 11: var c := Vector3(-1.08 + (i % 4) * .70 + sin(i * 2.7) * .07, 2.0 - int(i / 4.0) * .44 + cos(i * 1.9) * .04, .05); t.box(c, Vector3(.42 + sin(i * 4.0) * .07, .34, .012), [Color("fbf3df"), Color("efe0ae"), Color("f4e8cf")][i % 3], Basis(Vector3.BACK, sin(i * 3.0) * .09)); t.ball(c + Vector3(0, .13, .015), Vector3(.018, .018, .014), Color("b8402f"))
+	var m := MeshInstance3D.new(); m.mesh = t.done(); var at_ := town.crowd.spot(BOARD, 1.0) if town.crowd and town.crowd.ready_ else BOARD; m.position = at_; m.rotation.y = .18; add_child(m); town._solid(at_ + Vector3(0, 1.2, 0), Vector3(2.9, 2.4, .3), .18)
+	town._use(at_ + Vector3(.2, 0, 1.1), "Read the notice board", func() -> void: town.ask.emit("board"), 1.9, self)
 
 # ---------------------------------------------------------------- the wall race
 const WALK_R := 151.4; const WALK_Y := 9.08; const POSTS := 16; const START := .16

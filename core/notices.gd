@@ -1,0 +1,29 @@
+class_name Notices
+extends RefCounted
+## What is pinned to the notice board on the plaza. Threads: a notice, then the answers that turn up on the days after. Drafted by the Nemotron worker, chosen and edited here.
+const THREADS := [
+	[["Lost: grey cat", "One white paw. Has not been home since market day. Likes fish heads, and sleeps on the step by the bakery. Reward of three coppers.", "Old Hem"], ["Found: grey cat", "One white paw, eating scraps behind my stall. Bring a loaf of rye and you may have her.", "The fishmonger"], ["Lost: grey cat", "Same cat. She preferred the fishmonger. I would like my loaf back.", "Old Hem"]],
+	[["Boots for sale", "Sturdy, size large, mended once at the heel. Five silver. Try them on before you buy, please.", "The cobbler's wife"], ["About those boots", "The left one fits. The right one does not. They are by your door, with six coppers for the trouble.", "A tall dyer"], ["ONE boot for sale", "Right foot. Hardly worn. I do not wish to discuss it.", "The cobbler's wife"]],
+	[["Sock mending taught", "Third bell, every tenth day. Bring your own needle and some thread. Two coppers a lesson.", "A quiet seamstress"], ["I will come", "I have three socks with holes and a needle that bends. I will bring the thread, and a small cake.", "A baker's boy"], ["Whoever left socks on my step", "Thank you. They keep out the cold. One of them has cake in it.", "The night porter"]],
+	[["Sorry about the bread board", "I borrowed it and left it in the rain, and now it is a boat. Here is a new one, and a loaf.", "Next door"], ["Board accepted", "It is a good board. Keep the loaf. Next time, ask first.", "Next door to next door"]],
+	[["GOATS", "Somebody's goats have had my lettuces and walked on the carrots. I found hoof prints and one bell. I am keeping the bell.", "A turnip grower"], ["That is my bell", "I will mend the fence and bring a sprig of mint. Please ring the bell by the wall so that they come home.", "The goat keeper"], ["The bell", "I rang it. They all came. They are in the turnips.", "A turnip grower"]],
+	[["Lost near the Tower steps", "A blue scarf with red stripes. It smells of wood smoke. Will swap for a cake.", "A clerk of the Guild"], ["Blue scarf", "It is on the railing where you left it. We have all been walking round it for a week, in case you were coming back.", "The plaza guard"]],
+	[["Bread taught", "Rye, in a stone oven. We start at sunrise. Bring flour and a bowl. One silver.", "A master baker"], ["Sunrise?", "I have the flour and I have the bowl. Could it be a different sunrise, nearer to noon?", "A sleepy clerk"]],
+	[["Old keys bought", "Iron, any size, broken ones too. One copper each. I do not need to know what they opened.", "The lock mender"], ["Key number forty-one", "It opened my shed. I would like to buy it back.", "A man outside his shed"]],
+	[["An apology for the drum", "My son practised all evening. I have taken the drum away, and he is mending socks instead.", "The drummer's father"], ["The drum", "We rather miss it.", "Number nine, upstairs"]],
+	[["Three copper pots", "Dented but sound. Four silver for the three, or one and a half each. I can do sums. That is on purpose.", "The tinker"]],
+	[["Cat sitter wanted", "Five days. She eats dried fish and dislikes a closed door. Four silver. She will tell you when you are doing it wrong.", "The spice seller"], ["Regarding your cat", "We get on very well. Could you stay another week?", "The linen weaver, blue door"]],
+	[["BY ORDER OF THE WATCH", "Climbers' boots are to be wiped BEFORE the castle hall. We know who it is. We have the boot prints.", "Captain Holloway"]],
+	[["Thank you for the water", "It put out the kitchen and saved the flour. I owe eleven people a pie. Please form a line.", "The oven keeper"]]]
+## The notices up on a given day: six threads out of all of them, each as far along as it has got.
+static func up_on(day: int) -> Array:
+	var o := []; var n := THREADS.size()
+	for i in 6: var k := posmod(day * 2 + i, n); var t: Array = THREADS[k]; var age := int((day * 2 + i) / float(n)); var since := 5 - i; o.append(t.slice(0, clampi(1 + int(since / 2.0) + mini(age, 1), 1, t.size())))
+	return o
+## A line about you, when there is something to say.
+static func about(p: Dictionary) -> Array:
+	var o := []; var play: Dictionary = p.get("story", {}).get("play", {})
+	if float(play.get("race", 0)) > 0: o.append(["Round the wall", "%s, in %s. The guards have a bet on whether it can be beaten. Please do not run on the stairs." % [p.name, Pastimes.clock_words(float(play.race))], "The wall guards"])
+	if int(p.get("highest", 0)) > 0: o.append(["CAME BACK", "%s. Floor %d. On foot. Hot supper on the house, once." % [p.name, int(p.highest)], "The Last Lantern"])
+	if (play.get("fish", {}) as Dictionary).has("Grandfather Carp"): o.append(["Grandfather", "Somebody has caught him. He has been put back, as is right. He looked surprised, for the first time in thirty years.", "Odo Finnery"])
+	return o

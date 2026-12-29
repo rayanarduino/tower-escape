@@ -19,6 +19,7 @@ func go(up: bool) -> void:
 	else: inside = false; _put(_back, town.doors.inn.yaw)
 	_shell.visible = inside
 	for u in _uses: u.enabled = inside
+	if inside and Game.profile.story.get("cat", 0) != 0 and not _shell.has_node("Cat"): var c := town._use(Vector3(1.7, .1, .1), "Greet the cat", _pet, 1.0, _shell); c.name = "Cat"; _uses.append(c)
 	town.hours.indoors = inside; var tw2 := create_tween(); tw2.tween_property(_fade, "color:a", 0.0, .3); p.frozen = false
 func _put(at: Vector3, yaw: float) -> void: var p := town.player; p.global_position = at; p.velocity = Vector3.ZERO; p.facing = yaw; p.reset_physics_interpolation(); p._safe = at; town.cam.yaw = yaw + PI; town.cam.snap()
 func _process(_dt: float) -> void:
@@ -71,6 +72,7 @@ func _dress() -> void:
 		if not fish.has(f[0]) or k >= 9: continue
 		var L := clampf(float(fish[f[0]][1]) / 130.0, .10, 1.0) * .42; var c := Vector3(-3.44, 2.45 - int(k / 3.0) * .36, 2.3 - (k % 3) * .62); t.box(c, Vector3(.03, .27, .56), wood.lightened(.15)); t.ball(c + Vector3(.03, .03, 0), Vector3(.02, L * .22 + .015, L * .5 + .03), Color("6f8fa6")); t.box(c + Vector3(.03, .03, -L * .5 - .05), Vector3(.015, L * .3 + .02, .05), Color("5a7a92")); _text(f[0], c + Vector3(.02, -.09, 0), PI / 2, 12, Color("2a1c12"), 200); k += 1
 	var tn := 0; for id in p.eq_titles: _text(Data.TITLES[id].name, Vector3(2.35, 2.35 - tn * .2, D / 2 - .03), PI, 30, Color("8a5a1c"), 500); tn += 1
+	if Game.profile.story.get("cat", 0) != 0: var cm := MeshInstance3D.new(); cm.mesh = Critters._body("cat", 0); cm.material_override = _mat(); cm.position = Vector3(2.7, .62, -1.5); cm.rotation.y = -2.0; _stuff.add_child(cm)
 	for n in mini(letters().size(), 12): t.box(Vector3(-2.7 + sin(n * 2.4) * .14, .80 + n * .006, -1.6 + cos(n * 3.1) * .30), Vector3(.22, .006, .30), Color("f4ead0") if n % 2 else Color("eadcb8"), Basis(Vector3.UP, sin(n * 5.0) * .7))
 	if Jobs.state("fourth") == "=first": t.ball(Vector3(-2.45, .83, -2.2), Vector3(.03, .03, .03), Color("3f9a5a"))
 	if int(Pastimes.book().get("ladder", 0)) >= Pastimes.RUNGS.size(): t.box(Vector3(3.36, 1.34, 1.9), Vector3(.05, .14, .4), Color("dcb75c")); _text("THE LADDER", Vector3(3.32, 1.34, 1.9), -PI / 2, 14, Color("3a2410"))
@@ -79,6 +81,7 @@ func _dress() -> void:
 static func letters() -> Array:
 	var o := []; for id in Jobs.LIST: if Jobs.over(id): var a: Array = Jobs.LIST[id].after[Jobs.state(id)]; o.append(a)
 	return o
+func _pet() -> void: town.line.emit("", ["The cat has chosen the middle of the bed.", "It leans its whole weight on your hand, which is not much weight.", "It watches the Tower through the window. It does not blink first."][randi() % 3]); Sfx.ui("confirm", -8)
 func _read() -> void:
 	var l := letters()
 	if l.is_empty(): town.line.emit("", "The desk is empty. It is a good desk. Somebody ought to write to you."); return

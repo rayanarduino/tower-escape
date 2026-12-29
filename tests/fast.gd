@@ -11,7 +11,7 @@ func _ready() -> void: run.call_deferred()
 
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
-	scripts(); classes(); swings(); saves(); settings(); map(); street(); city(); play()
+	scripts(); classes(); swings(); saves(); settings(); map(); street(); city(); play(); climbs(); board()
 	print("fast: %d checks, %d failed, %d ms" % [total, fails, Time.get_ticks_msec() - t0]); get_tree().quit(mini(fails, 100))
 
 ## Every script in the project loads, including ai/ and tools/, which tools/check.gd does not visit.
@@ -110,6 +110,16 @@ func play() -> void:
 			me += d
 		sum += Pastimes.settle(me, Pastimes.tam(func() -> int: return r.randi_range(1, 6)), 1)
 	ok(absf(sum / 20000.0) < .09, "dice are close to fair: %.3f a game" % (sum / 20000.0)); ok(Pastimes.post_at(16, 1.0).distance_to(Pastimes.post_at(0, 1.0)) < .1, "the race ends where it began")
+func board() -> void:
+	var seen := {}; for d in 30: var up := Notices.up_on(d); ok(up.size() == 6 and up.all(func(t: Array) -> bool: return not t.is_empty()), "six notices on day %d" % d); for t in up: seen[t[-1][1]] = 1
+	for t in Notices.THREADS: ok(seen.has(t[-1][1]), "the end of '%s' is reached" % t[0][0])
+	ok(Notices.about({"name": "A"}).is_empty() and Notices.about({"name": "A", "highest": 1, "story": {"play": {"race": 150.0}}}).size() == 2, "the board knows about you")
+## What changes from climb to climb on Floor 1.
+func climbs() -> void:
+	var g := 0; var odd := {}; for s in 8400: g += int(Golden.here(s)); odd[Watch.oddity(s)] = int(odd.get(Watch.oddity(s), 0)) + 1
+	ok(absf(g / 8400.0 - .5) < .02, "the golden goblin is there on half of all climbs"); ok(odd.size() == 4 and odd.values().min() > 900, "every oddity happens: %s" % [odd])
+	for id in Floor1.ENTER: ok(Data.BOSS.has(id), "%s is a real boss" % id); for b in Floor1.ENTER[id].beats: ok(b.size() == 6 and b[0] < 3.4 and (ResourceLoader.exists("res://assets/audio/%s.ogg" % b[1]) or Sfx.SETS.has(b[1])), "its entrance can be heard: %s" % b[1])
+	ok(Golden.stage_for(1, {}) == -1 and Golden.stage_for(1, {"hall_done": true}) == 0 and Golden.stage_for(3, {"gold0": true}) == 1 and Golden.stage_for(3, {}) == -1 and Golden.stage_for(4, {"gold0": true, "gold1": true, "gauntlet": true}) == 2, "it waits for you in the right room"); ok(Golden.stage_for(1, {"hall_done": true, "gold_lost": true}) == -1 and Golden.stage_for(4, {"gold0": true, "gold1": true, "gold2": true, "gauntlet": true}) == -1, "and stays gone")
 func settings() -> void:
 	var S: Node = get_tree().root.get_node("Settings"); var seen := {}
 	ok(S.file != S.FILE, "tests keep their own settings file, never the player's")

@@ -12,6 +12,8 @@ const LIST := {
 }
 ## One thing is different on every climb. Decided by the climb's own seed, so a suspended climb remembers it.
 const EVENTS := ["thief", "horn", "duel"]
+## Something small and harmless that is there on some climbs and not on others. The golden goblin keeps its own hours, see actors/golden.gd.
+static func oddity(seed_: int) -> String: return ["", "dark", "cat", "", "dark", "cat", "spill"][posmod(int(seed_ / 12.0), 7)]
 static func event(mode: String, seed_: int) -> String:
 	var e: String = EVENTS[posmod(seed_, 3)]
 	if e == "thief" and mode in ["Normal", "Hell"]: e = "duel"          # they are already on duty

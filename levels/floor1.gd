@@ -90,6 +90,7 @@ func mood(i: int) -> Array:
 func _breathe(dt: float) -> void:
 	if env == null: return
 	var m := mood(room_i); var k := 1.0 - exp(-1.4 * dt); var e := env.environment; var gm := float(Settings.v.gamma)
+	var low := .62 if _odd == "dark" and room_i == 1 else _dusk * .85; gm *= 1.0 - low; k = maxf(k, minf(1.0, dt * 5.0) if _dusk > 0 else 0.0)
 	_rage = move_toward(_rage, 1.0 if _boss_state == 3 and boss and is_instance_valid(boss) and boss._phase2 and not boss.dead else 0.0, dt * .7)
 	e.ambient_light_color = e.ambient_light_color.lerp(m[0].lerp(Color(1.0, .52, .44), _rage * .7), k); e.ambient_light_energy = lerpf(e.ambient_light_energy, AMB * m[1] * gm, k)
 	e.fog_light_color = e.fog_light_color.lerp(m[2].lerp(Color(.75, .18, .12), _rage * .7), k); e.fog_light_energy = lerpf(e.fog_light_energy, .55 * m[3], k); kit.surge = 1.0 + .55 * _rage
@@ -345,7 +346,7 @@ func _ascent() -> void:
 	for s in [Vector2(-5.4, 5.4)]: for z in [-129.2, -140.4]: kit.box("wall", Vector3(0, 7, z), Vector3(11.6, 4.2, .8))
 	for x in [-5.4, 5.4]: kit.box("wall", Vector3(x, 7, -134.8), Vector3(.8, 4.2, 11.6))
 	kit.prop("lift", Vector3(0, 0, -135), 0, Vector3.ONE * 1.2); kit.shaft(Vector3(0, 8.6, -135), Vector3(0, 0, -135), Color(1, .88, .66), 14, 16); kit.torch(Vector3(-3.4, 2, -139.85), 0); kit.torch(Vector3(3.4, 2, -139.85), 0)
-	var rr := kit.prop("ring", Vector3(0, 3.0, -139.9), 0, Vector3.ONE * 1.3); rr.rotation_degrees.x = 90
+	var rr := kit.prop("ring", Vector3(0, 3.0, -139.9), 0, Vector3.ONE * 1.3); rr.rotation_degrees.x = 90; _last_ring = rr
 	var i := _use(Vector3(0, 0, -135), "Ascend", func() -> void: ask.emit("ascend"), 2.4); i.enabled = Game.flag("boss"); _asc = i
 var _asc: Interactable
 
@@ -438,6 +439,51 @@ func _wave_two() -> void:
 	Sfx.ui("bell"); line.emit("", "A bell. More are coming from the far gate."); var k := 0
 	for id in add:
 		var e := spawn(id, Vector3(-9.4 + k * 2.0, 0, -97.5), 0, "gauntlet"); e.fire_points = [Vector3(8.6, 1.9, -82), Vector3(8.6, 1.9, -90), Vector3(-9.6, 0, -88)]; var tw := e.create_tween(); tw.tween_interval(1.6); tw.tween_callback(func() -> void: e.called(player.global_position)); k += 1
+
+# ================================================================ what is not there every time
+var _dusk := 0.0; var _golden: Golden; var _golden_t := 0.0; var _odd := ""; var _odd_up := false
+func _oddities(dt: float) -> void:
+	if not Game.in_trial() or Game.trial_floor() != 1 or hub_mode: return
+	if not _odd_up: _odd_up = true; _odd = Watch.oddity(int(Game.profile.trial.seed)); _set_odd()
+	_golden_t -= dt
+	if _golden_t <= 0 and not is_instance_valid(_golden) and Golden.here(int(Game.profile.trial.seed)):
+		_golden_t = 1.0; var s := Golden.stage_for(room_i, Game.profile.trial.flags); if s >= 0 and not in_combat(): _golden = Golden.make(self, s)
+func _into(n: String) -> void: for r in kit.rooms: if String(r.name) == n: kit.room = r
+func _set_odd() -> void:
+	match _odd:
+		"dark": # somebody has let the torches in the hall burn down
+			for f in kit.flames: if String(f[0].get_parent().name) in ["hall", "passage"]: f[1] *= .16
+			for c in kit.rooms: if String(c.name) == "hall": for p in c.get_children(): if p is CPUParticles3D and p.amount == 16: p.amount = 4; p.scale = Vector3.ONE * .5
+			if room_i <= 1: get_tree().create_timer(7.0, false).timeout.connect(_say_dark)
+		"cat":
+			if Game.flag("cat") or Game.profile.story.get("cat", 0) != 0: return
+			var c := MeshInstance3D.new(); c.mesh = Critters._body("cat", 0); c.scale = Vector3.ONE * 1.15; c.position = Vector3(4.7, 0, -67.6); c.rotation.y = -2.2; _into("seals"); kit.room.add_child(c)
+			var u := _use(Vector3(4.4, 0, -67.4), "Say hello to the cat", func() -> void: pass, 1.5); u.once = true
+			u.used.connect(func() -> void:
+				Game.set_flag("cat"); Sfx.ui("confirm"); line.emit("", "It smells your hand for a long time. Then it walks past you, towards the way out, as if you had been the one who was lost."); var t := c.create_tween(); t.tween_interval(.8); t.tween_property(c, "rotation:y", -.25, .4); t.tween_property(c, "position", Vector3(.6, 0, -58.6), 3.4); t.tween_callback(c.hide))
+		"spill": # a sack of coppers dropped in a hurry, from the store to the arch
+			_into("hall"); var t := TownMesh.new(); for i in 26: var p := Vector3(9.0 - i * .34 + sin(i * 2.4) * .3, .015, -26.5 - sin(i * .5) * 1.1 + cos(i * 3.1) * .3); t.cone(p, .05, .05, .018, Color("c98a4a") if i % 4 else Color("e2bd52"), 7)
+			var m := MeshInstance3D.new(); m.mesh = t.done(); kit.room.add_child(m); m.visible = not Game.flag("spill")
+			if Game.flag("spill"): return
+			_use(Vector3(4.6, 0, -26.8), "Pick up the coins", func() -> void: Game.set_flag("spill"); m.visible = false; Sfx.ui("coin"); Game.gain_gold(18); line.emit("", "Eighteen, and a button. Whoever dropped them was running, and not towards the door."), 2.6).once = true
+func _say_dark() -> void: if room_i == 1 and not in_combat(): line.emit("", "Nobody has fed the torches. What daylight there is comes in at the windows.")
+
+## Someone has come through without being touched. The Tower has never said that it was counting.
+var _quiet_done := false; var _last_ring: Node3D
+func _quiet() -> void:
+	Sfx.music("none"); hush(); objective.emit(""); var lit: Array = []
+	for r in kit.rooms: if String(r.name) == "ascent": for l in r.get_children(): if l is Light3D: lit.append([l, l.light_energy])
+	for f in kit.flames: for q in lit: if q[0] == f[0]: q.append(f)
+	var level := func(k: float) -> void:
+		for q in lit:
+			if q.size() > 2: q[2][1] = float(q[1]) * k
+			else: q[0].light_energy = float(q[1]) * k
+	for r in kit.rooms: if String(r.name) == "ascent": for m in r.get_children(): if m is MeshInstance3D and m.material_override is ShaderMaterial: create_tween().tween_property(m, "transparency", 1.0, 2.4)
+	_into("ascent"); var l3 := kit.sign_text("", Vector3(0, 1.62, -139.72), 0, 120, Color(.20, .11, .04), 2400); l3.shaded = false; var words := "%s.  Not once." % Game.profile.name; var from := _last_ring.basis
+	var t := create_tween(); t.tween_method(func(k: float) -> void: level.call(k); _dusk = 1.0 - k, 1.0, .10, 2.6); t.tween_interval(1.0); t.tween_callback(func() -> void: Sfx.at("creak", _last_ring.global_position, -2, .5))
+	t.tween_method(func(a: float) -> void: _last_ring.basis = Basis(Vector3.BACK, a) * from, 0.0, PI / 5, 4.6).set_trans(Tween.TRANS_SINE)   # it has never moved before
+	t.tween_method(func(n: float) -> void: l3.text = words.substr(0, int(n)), 0.0, float(words.length()), words.length() * .13); t.tween_interval(1.6); t.tween_callback(func() -> void: Sfx.ui("bell_far", -4))
+	t.tween_method(func(k: float) -> void: level.call(k); _dusk = clampf(1.0 - k, 0.0, 1.0), .10, 1.2, 3.5); t.tween_callback(func() -> void: line.emit("", "Far above, on a floor nobody has seen, something puts down its pen."); objective.emit("Ascend"))
 
 # ================================================================ people in the way
 ## Someone is locked in the cells, and something large has the key.
@@ -555,7 +601,7 @@ func start_trial() -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	if player == null or player.dead: return
-	_progress(); _nearest(); _boss_flow(dt); _tick_tamsin(dt); _music(dt)
+	_progress(); _nearest(); _oddities(dt); _boss_flow(dt); _tick_tamsin(dt); _music(dt)
 
 func _progress() -> void:
 	var r := room_at(player.global_position)
@@ -568,6 +614,8 @@ func _progress() -> void:
 			if r == 3 and Game.unhurt_since("walk"): Game.feat("walk")
 			if r == 3: _reward(20, 20, "The Arrow Walk"); objective.emit("Read the inscription, turn the right seal")
 			if r == 4: objective.emit("Cross the Gauntlet")
+	if room_i == 6 and not _quiet_done and Game.in_trial() and Game.flag("boss") and Game.trial_floor() == 1:
+		_quiet_done = true; if Game.profile.trial.flawless: _quiet()
 	if Game.in_trial() and room_i == 1 and gates.trial.open and player.global_position.z < -12.6: gates.trial.set_open(false); Sfx.ui("bell"); objective.emit("Find a way through the north door")
 
 ## Where the next step lies, for the small mark on screen. Null while there is nothing to walk to.
@@ -600,6 +648,13 @@ func _nearest() -> void:
 		if d.length() > .3: player.facing = atan2(d.x, d.z)
 		inter.use()
 
+const ENTER_ANY := {"eye": [Vector3(2.6, 1.5, 1.6), Vector3(-.5, 0, -.5)], "beats": [[1.0, "boss_roar", 3.0, 1.0, "", ""]]}
+## How each one makes itself known. eye: where the look at it starts and how it drifts, from the middle of the ring; the boss stands at (0, 0, -5.5). beats: when, sound, volume, pitch, move, effect.
+const ENTER := {
+	"warden_easy": {"eye": [Vector3(1.7, 1.3, -2.0), Vector3(-.35, 0, -.12)], "beats": [[.35, "cloth", 2.0, .8, "", ""], [1.0, "boss_roar", 2.0, 1.22, "Heavy1", ""]]},
+	"warden_iron": {"eye": [Vector3(-2.2, .7, -1.2), Vector3(.35, .12, 0)], "beats": [[.5, "clang", 2.0, .7, "ShieldBash", "spark"], [1.05, "clang", 3.0, .62, "ShieldBash", "spark"], [1.6, "clang", 4.0, .55, "ShieldBash", "spark"], [2.1, "boss_roar", 2.0, .92, "", ""]]},
+	"warden_ash": {"eye": [Vector3(2.5, 1.9, -3.4), Vector3(-1.1, -.12, .22)], "beats": [[.5, "bow_draw", 4.0, .8, "BowAiming", ""], [1.7, "bow_shoot", 3.0, .9, "BowShoot", ""], [1.95, "arrow_stone", 5.0, 1.0, "", ""], [2.5, "boss_roar", -5.0, 1.45, "", ""]]},
+	"warden_shaman": {"eye": [Vector3(-.5, 2.4, -.2), Vector3(.12, -.35, -.75)], "beats": [[.3, "bell_far", 0.0, .8, "", ""], [1.2, "cast", 3.0, .6, "HeavyRelease", "ember"], [2.2, "boss_roar", -4.0, .72, "", ""]]}}
 func _boss_flow(dt: float) -> void:
 	match _boss_state:
 		0:
@@ -610,8 +665,12 @@ func _boss_flow(dt: float) -> void:
 				player.frozen = true; player.lock_target = null; boss_started.emit(boss); boss.facing = PI * .8; Sfx.ui("boss_sting")
 		1:
 			_reveal += dt; boss.facing = lerp_angle(boss.facing, 0.0, 1.0 - exp(-3.0 * dt)); boss.rotation.y = boss.facing
-			var e := rc + Vector3(2.6 - _reveal * .5, 1.5, 1.6 - _reveal * .5); cam.override_xf = Transform3D(Basis(), e).looking_at(boss.global_position + Vector3(0, boss.height * .62, 0), Vector3.UP)
-			if _reveal > 1.0 and _reveal - dt <= 1.0: Sfx.at("boss_roar", boss.eye(), 3)
+			var en: Dictionary = ENTER.get(boss_id(), ENTER_ANY); var from: Vector3 = en.eye[0]; var drift: Vector3 = en.eye[1]; var e := rc + from + drift * _reveal; cam.override_xf = Transform3D(Basis(), e).looking_at(boss.global_position + Vector3(0, boss.height * .62, 0), Vector3.UP)
+			for b: Array in en.beats:
+				if _reveal > b[0] and _reveal - dt <= b[0]:
+					Sfx.at(b[1], boss.eye(), b[2], b[3], .02)
+					if b[4] != "": boss.rig.play(b[4], 1.2 if b[4] == "BowAiming" else .7)
+					if b[5] != "": fx(boss.mid(), b[5])
 			if _reveal > 3.4 or (_reveal > .4 and (_any_skip())): _begin_boss()
 		2:
 			_reveal += dt

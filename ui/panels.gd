@@ -32,7 +32,7 @@ func open(k: String, world: Floor1 = null, arg: Variant = null) -> void:
 ## Windows keep a readable width on any screen instead of stretching across it.
 func _fit() -> void:
 	if _box == null: return
-	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "dice": 760.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
+	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "dice": 760.0, "board": 1040.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
 	var mx := maxf(34.0, (vs.x - wide) / 2); var my := maxf(28.0, (vs.y - tall) / 2)
 	for q in ["left", "right"]: _box.add_theme_constant_override("margin_" + q, int(mx))
 	for q in ["top", "bottom"]: _box.add_theme_constant_override("margin_" + q, int(my))
@@ -48,6 +48,7 @@ func _build(arg: Variant = null) -> void:
 		"jobs": _jobs()
 		"rest": _rest()
 		"dice": _dice()
+		"board": _board()
 		"marks": _marks()
 		"notes": _notes()
 		"titles": _titles()
@@ -274,6 +275,16 @@ func _pay(g: int, said: String) -> void:
 	var b := Pastimes.book(); var day := (w as Town).hours.day; var won: Array = b.get("dice", [day, 0]); if int(won[0]) != day: won = [day, 0]
 	b["dice"] = [day, int(won[1]) + g]; Game.profile.gold = maxi(0, int(Game.profile.gold) + g); Game.changed.emit(); Game.save(); if g > 0: Sfx.ui("coin")
 	_climb = -1; _said = said; _build()
+func _board() -> void:
+	var v := _head("Notices", "Pinned up by whoever had a pin. New ones every day.", ""); var two := UI.hbox(26); UI.grow(two); var cols := [UI.vbox(16), UI.vbox(16)]; for c in cols: UI.grow(c); two.add_child(c)
+	var all := []; for n in Notices.about(Game.profile): all.append([n])
+	all.append_array(Notices.up_on((w as Town).hours.day)); var k := 0
+	for th: Array in all:
+		var c: VBoxContainer = cols[k % 2]; k += 1; var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", UI.sb(Color(.95, .91, .80, .96), Color(.45, .33, .18), 1, 14)); c.add_child(card); var b := UI.vbox(4); card.add_child(b)
+		for i in th.size():
+			if i > 0: var r := ColorRect.new(); r.color = Color(.45, .33, .18, .35); r.custom_minimum_size.y = 1; b.add_child(r)
+			b.add_child(UI.label(th[i][0], 21, Color(.32, .13, .07), "ui_bold", true)); b.add_child(UI.label(th[i][1], 18, Color(.16, .12, .08), "ui", true)); var s := UI.label(th[i][2], 17, Color(.36, .28, .18), "lore"); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; b.add_child(s)
+	v.add_child(UI.scroll(two)); _foot(v)
 func _rest() -> void:
 	var t := w as Town; var v := _head("The Last Lantern", "A narrow room, a clean blanket, a window on the Tower. The Guild pays for climbers' beds.", Hours.words(t.hours.h)); v.add_child(UI.label("Sleep until when?", 22, UI.BONE)); var g := UI.vbox(8); v.add_child(UI.grow(g, true))
 	for q in [["First light", 6.5], ["Mid-morning", 10.0], ["Late afternoon", 16.5], ["Dusk", 18.8], ["Deep night", 23.0]]: g.add_child(UI.button(q[0], func() -> void: t.sleep_until(q[1]); close()))
@@ -402,6 +413,7 @@ func _death(r: Variant) -> void:
 func _names() -> void:
 	var v := _head("The Wall of Names", "Somebody has scratched most of them out."); var l := UI.vbox(10); UI.grow(l, true); v.add_child(l); var n: int = Game.profile.deaths
 	l.add_child(UI.label(Game.profile.name, 46, UI.GOLD, "display")); l.add_child(UI.label("Cut this morning. The dust is still on the floor." if n == 0 else "%d %s beside it. You do not remember anyone holding the chisel." % [n, "scratch" if n == 1 else "scratches"], 21, UI.BONE, "lore", true))
+	if Game.profile.story.get("quiet", 0) != 0: l.add_child(UI.label("There is a clean line of stone around it. The masons have tried to work there. The chisel slides off.", 21, UI.GOLD, "lore", true))
 	if not Game.profile.ledger.is_empty():
 		l.add_child(UI.rule()); l.add_child(UI.label("From the ledger   %d" % Game.profile.ledger.size(), 24, UI.EMBER, "sys")); var ll := UI.vbox(8); var pg: Array = Game.profile.ledger.duplicate(); pg.sort()
 		for q in pg: ll.add_child(UI.label(Floors.page(int(q)), 20, UI.BONE, "lore", true))
