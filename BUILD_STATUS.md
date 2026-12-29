@@ -15,6 +15,27 @@ Two versions of the same street, made separately, are now one: the scanned stree
 - Made lighter, looking the same (medium, street view, with the Knight and three goblins): 3.02 to 1.39 million triangles, 1,477 to about 1,170 draws. Houses have a plainer version for down the street, and cast their shadow from one bare shape; people cast theirs from a light copy; lamps and planters are drawn by distance; the Tower is one piece.
 - Not done: motion capture, women, other classes, townsfolk, street sounds of its own.
 
+## The living city and the rest of Floor 1 (branch city/alive, 29 December 2026)
+**The city**
+- An hour of the day that moves (dawn, day, evening, night) and weather (clear, mist, rain, snow). Lamps and windows light up, the market shuts, the inn fills, patrols carry lanterns. A room at the inn passes the time.
+- Thirty named people with a place by day and by evening, and things to say. Greetings and chats follow the hour and the weather.
+- Sixteen errands with choices that people remember. One of them, the hearing about the Tower door, changes what stands beside it, and each answer has its own consequence after Floor 2.
+- Things to do: a race round the wall, the captain's ladder, fishing, dice, the notice board, and the players on the stage, who act out your climbs and get them wrong.
+- A room of your own over the inn, with a window on the Tower and your trophies.
+- The Watch warns, fines, and gives you a night in the cells. The map takes a pin, and shows who wants a word.
+
+**Floor 1**
+- The golden goblin, on half of all climbs: chase it through three rooms. It never counts as a fight and a climb is complete without it.
+- Small things that differ between climbs (dark hall, spilled coins, a lost cat that can come home with you), chosen by the climb's own seed.
+- Each Warden has its own entrance. Whoever finishes without being hit gets a quiet ending, and a mark on the Wall of Names.
+- No combat number was changed.
+
+**Drawing**
+- Windows now uses Direct3D 12. With Vulkan on the Adreno X1-85, ground, roofs and swords sometimes went black for a moment, in 0.7.1 too: 7 of 12 fourteen-second runs. Direct3D 12: 0 of 9, at about the same speed. The cause inside Vulkan was not found.
+- Townsfolk cast shadows only from the parts that shape them. Laptop, medium, 1280x720, ms a frame, Vulkan, 0.7.1 then now: avenue 23.5 / 24.5, plaza 16.7 / 17.7, market 14.4 / 15.3, mill 9.8 / 11.8; the avenue in the evening 22.
+
+Tests: `tools/errand_test.tscn` walks every errand and pastime, `tools/floor1_test.tscn` runs the chase and the ending, and `tests/fast.gd` checks all the words and rules. Notices, greetings and small talk were drafted by the Nemotron worker, then chosen and edited.
+
 ## New in 0.7.1
 Outside review of 0.7, checked item by item.
 - Settings read from file are checked against a range and type; damaged values fall back to the default. Test and tool runs use a throwaway settings file.

@@ -300,6 +300,7 @@ const TITLES := {
 	"opener": {"name": "Opener of Doors", "desc": "+8 maximum HP.", "hp": 8, "src": "Let someone out of the cells."},
 	"light_fingers": {"name": "Light Fingers", "desc": "+15% gold from the Tower. People will know.", "gold": .15, "src": "", "secret": true},
 	"worthy": {"name": "The Worthy", "desc": "+3% damage.", "dmg": .03, "src": "Win a duel in the Tower."},
+	"gilded": {"name": "The Gilded", "desc": "+5% gold from the Tower, +2% movement.", "gold": .05, "move": .02, "src": "Catch the golden goblin three times in one climb."},
 	"thief_taker": {"name": "Thief-Taker", "desc": "+8% gold from the Tower.", "gold": .08, "src": "Catch a Cutpurse."},
 	"hurried": {"name": "The Hurried", "desc": "+2% movement.", "move": .02, "src": "Clear Floor 1 in under five minutes."},
 	"dry_throat": {"name": "Dry Throat", "desc": "+10 maximum HP.", "hp": 10, "src": "Clear Floor 1 without a potion or the spring."},

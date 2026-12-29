@@ -7,6 +7,7 @@ var mode: int = M.DO; var speed := 1.35; var path: Array = []; var pi := 0; var 
 var post: Variant = null              ## where a guard or keeper belongs
 var beat: Array = []                  ## a guard's round
 var partner: Person; var friend: Person
+var named := {}                       ## somebody from ai/folk.gd
 var purposes := {}                    ## what this person has done so far, for the crowd test
 var stuck := 0; var _best := 1e9; var _best_t := 0.0; var _side := 0.0; var _v := 0.0; var _anim := 0.0; var _cool := 0.0; var _greet := 0.0; var _bark: Label3D; var _bark_t := 0.0; var _yaw := 0.0; var _step := 0.0; var _beat_i := 0; var _shy := 0.0; var _line := 0; var _nb := Vector3.ZERO; var _slow := 1.0; var _use: Interactable; var _tool_t := 0.0
 func _ready() -> void:
@@ -86,7 +87,7 @@ func _notice(p: Player, pl: Vector3, pd: float, dt: float) -> void:
 	var swing: bool = p.state == Player.S.ATTACK or p.state == Player.S.DRAW
 	if swing and pd < 4.6 and mode != M.ALARM and crowd.yard_far(p.global_position) and act.get("kind", "") != "sit":
 		if mode == M.CHAT: _end_chat()
-		mode = M.ALARM; t = randf_range(2.4, 3.6); _v = 0
+		mode = M.ALARM; t = randf_range(2.4, 3.6); _v = 0; crowd.town.fuss()
 		if role in ["guard", "royal"]:
 			rig.posture = ""; rig.combat = true; if crowd.warn(): Game.tally("warned")
 			if crowd.shout(): say(["Put that away, climber. Not in the streets.", "Blades down. The Tower is that way.", "Swing at the straw men, not the citizens."][randi() % 3])
@@ -127,6 +128,9 @@ func _end_chat() -> void:
 	partner = null; rig.posture = "carry" if rig.load_ and rig.load_.visible else ""; rig.look_at_ = null; mode = M.WALK; _best = 1e9; _best_t = 0
 func _talked() -> void:
 	var met: Dictionary = Game.profile.story.get_or_add("met", {}); met[who] = 1; if met.size() >= 20: Game.feat("talk")
+	if Jobs.with(who) != "":
+		if mode == M.WALK: mode = M.CHAT; partner = null; t = 5.0; _wait()
+		crowd.town.ask.emit("talk_" + who); return
 	var p := crowd.town.player; if mode == M.CHAT: _end_chat()
 	if mode == M.WALK: mode = M.CHAT; partner = null; t = 5.0; _wait()
 	rig.look_at_ = p.chest() + Vector3(0, .35, 0); _greet = 60; crowd.town.line.emit(who, crowd.reply(self, _line)); _line += 1; if act.get("kind", "") not in ["sit"]: rig.posture = "talk" if rig.posture in ["", "wave"] else rig.posture

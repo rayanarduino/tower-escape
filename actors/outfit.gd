@@ -154,6 +154,7 @@ static func person(role: String, i: int, female: bool) -> Rig:
 		"smith": d.merge({"tunic_mat": "leather_brown", "tunic": Color(.44, .28, .18), "skirt": Color(.30, .20, .15), "hair": Color(.62, .58, .54), "skin": Color(.82, .62, .50), "bald": true}, true)
 		"priest": d.merge({"tunic_mat": "cloth_bone", "tunic": Color(.96, .94, .88), "skirt": Color(.96, .94, .88), "hood": true, "hood_mat": "cloth_bone", "hood_col": Color(.90, .84, .70)}, true)
 		"alchemist": d.merge({"tunic_mat": "cloth_green", "tunic": Color(.24, .46, .34), "skirt": Color(.20, .36, .28), "hair": Color(.90, .88, .90)}, true)
+	if role == "elder": d["hair"] = [Color(.86, .85, .84), Color(.70, .69, .70), Color(.94, .92, .88)][i % 3]; d["bald"] = false
 	r.build(female, d); var k := .95 + (i * 37 % 11) * .011; var fat := .94 + (i * 53 % 13) * .016; r.scale = Vector3(k * fat, k, k * fat); var fx := "f" if female else "m"
 	match role:
 		"guard":

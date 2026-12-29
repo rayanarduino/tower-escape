@@ -13,6 +13,7 @@ var _focus_after: Callable
 var _hold := 0.0
 var _hold_btn: Button
 var tab := 0
+var _who := ""; var _job := ""          ## who you are speaking with, or the job whose clue you are looking at
 var _pick := ""
 var _draft := {}
 var _bind_wait := ""
@@ -21,6 +22,8 @@ var _bind_pad := false
 
 func open(k: String, world: Floor1 = null, arg: Variant = null) -> void:
 	if k.begins_with("shop_"): store = k.substr(5); k = "shop"
+	if k.begins_with("talk_"): _who = k.substr(5); k = "talk"
+	if k.begins_with("job_"): _who = ""; _job = k.substr(4); k = "talk"
 	kind = k; w = world; set_anchors_and_offsets_preset(PRESET_FULL_RECT); theme = UI.theme(); process_mode = PROCESS_MODE_ALWAYS
 	add_child(UI.blur(.42))
 	_box = MarginContainer.new(); _box.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _fit(); resized.connect(_fit); add_child(_box)
@@ -29,7 +32,7 @@ func open(k: String, world: Floor1 = null, arg: Variant = null) -> void:
 ## Windows keep a readable width on any screen instead of stretching across it.
 func _fit() -> void:
 	if _box == null: return
-	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0}.get(kind, 760.0); var vs := get_viewport_rect().size
+	var wide: float = {"lore": 900.0, "ascend": 860.0, "leave": 760.0, "death": 960.0, "names": 860.0, "guild": 860.0, "clear": 1100.0, "talk": 820.0, "rest": 760.0, "dice": 760.0, "board": 1040.0, "fine": 760.0, "cell": 760.0}.get(kind, 1220.0); var tall: float = {"lore": 600.0, "leave": 330.0, "ascend": 560.0, "names": 640.0, "talk": 560.0, "rest": 500.0, "dice": 540.0}.get(kind, 760.0); var vs := get_viewport_rect().size
 	var mx := maxf(34.0, (vs.x - wide) / 2); var my := maxf(28.0, (vs.y - tall) / 2)
 	for q in ["left", "right"]: _box.add_theme_constant_override("margin_" + q, int(mx))
 	for q in ["top", "bottom"]: _box.add_theme_constant_override("margin_" + q, int(my))
@@ -41,6 +44,13 @@ func _build(arg: Variant = null) -> void:
 		"leave": _leave()
 		"status": _status()
 		"map": _map_page()
+		"talk": _talk()
+		"jobs": _jobs()
+		"rest": _rest()
+		"dice": _dice()
+		"board": _board()
+		"fine": _fine()
+		"cell": _cell()
 		"marks": _marks()
 		"notes": _notes()
 		"titles": _titles()
@@ -118,8 +128,8 @@ func _input(e: InputEvent) -> void:
 	_bind_wait = ""; _build()
 
 const SET_TABS := ["Video", "Audio", "Camera", "Comfort", "Keyboard", "Controller"]
-const STATUS := ["pause", "map", "status", "inventory", "character", "marks", "notes", "titles", "deeds"]
-const STATUS_NAME := ["Menu", "Map", "Status", "Gear", "Arts", "Marks", "Field notes", "Titles", "Achievements"]
+const STATUS := ["pause", "map", "jobs", "status", "inventory", "character", "marks", "notes", "titles", "deeds"]
+const STATUS_NAME := ["Menu", "Map", "Errands", "Status", "Gear", "Arts", "Marks", "Field notes", "Titles", "Achievements"]
 func _turn(d: int) -> bool:
 	if kind == "settings": tab = wrapi(tab + d, 0, SET_TABS.size())
 	elif kind in STATUS: kind = STATUS[wrapi(STATUS.find(kind) + d, 0, STATUS.size())]
@@ -154,7 +164,7 @@ func _side() -> Control:
 	v.add_child(UI.grow(Control.new(), true)); v.add_child(UI.label("%d gold" % (Game.profile.gold), 20, UI.GOLD, "sys")); if Game.in_trial(): v.add_child(UI.label("+%d pending" % Game.profile.trial.gain.gold, 16, UI.DIM))
 	return v
 func _nav(t: String, k: String) -> Button:
-	var b := UI.button(t, func() -> void: kind = k; tab = 0; _build()); b.focus_mode = FOCUS_NONE; b.custom_minimum_size.y = 38
+	var b := UI.button(t, func() -> void: kind = k; tab = 0; _build()); b.focus_mode = FOCUS_NONE; b.custom_minimum_size.y = 31
 	if k == kind: b.add_theme_color_override("font_color", UI.EMBER); b.add_theme_stylebox_override("normal", UI.sb(Color(UI.EMBER, .16), UI.EMBER, 3, 9, SIDE_LEFT))
 	if k == "status" and Game.profile.points > 0: b.text += "   +%d" % Game.profile.points
 	return b
@@ -206,7 +216,89 @@ func _shop() -> void:
 		var m := UI.vbox(6); cols.append(m); m.add_child(UI.label("On the board today", 24, UI.EMBER, "sys")); for id in Data.MEALS: if Data.MEALS[id].at == store: m.add_child(_price_row(id, Data.MEALS[id].name, Data.MEALS[id].desc, "Eaten" if Game.profile.meal == id else ""))
 	for c in cols: h.add_child(UI.scroll(c))
 	if cols.size() == 1: h.add_child(_keeper(st))
-	_foot(v, [UI.button("Sell and repair", func() -> void: kind = "forge"; _build(), 190)] if st.get("w", false) else [], "Done")
+	var ex := [UI.button("Sell and repair", func() -> void: kind = "forge"; _build(), 190)] if st.get("w", false) else []
+	if KEEPERS.has(store) and w is Town: ex.append(_word_with(KEEPERS[store]))
+	_foot(v, ex, "Done")
+const KEEPERS := {"mara": "Mara", "smith": "Brannoch Vey", "armor": "Wren Hale", "potion": "Odile", "bakery": "Pell", "inn": "Tam Orrel", "guild": "Registrar Voss"}
+## The people behind the counters are busy, so you ask for a word from the counter. A gold star says they want one with you.
+func _word_with(who: String) -> Button:
+	var b := UI.button(("★ " if Jobs.with(who) != "" else "") + "A word with " + who.get_slice(" ", 1 if who.begins_with("Registrar") else 0), func() -> void: _who = who; _job = ""; kind = "talk"; _build(), 210)
+	if Jobs.with(who) != "": b.add_theme_color_override("font_color", UI.GOLD)
+	return b
+
+# ---------------------------------------------------------------- errands: talking, the list, a bed for the night
+func _talk() -> void:
+	var id := _job if _job != "" else Jobs.with(_who)
+	if id == "" or _job != "" and not Jobs.step(id).has("find"): # nothing to settle: a few words
+		var v0 := _head(_who if _who != "" else "Nothing more here", ""); var ln: Array = Jobs.remember(_who) + Folk.TALK.get(_who, []); v0.add_child(UI.grow(UI.label(ln[_talk_n % ln.size()] if not ln.is_empty() else "You have seen what there is to see.", 25, UI.BONE, "lore", true), true)); _talk_n += 1
+		_foot(v0, [UI.button("Go on", _build, 130)] if ln.size() > 1 else [], "Goodbye"); return
+	var s := Jobs.step(id); var v := _head(s.get("at", Jobs.LIST[id].name), Jobs.LIST[id].name if s.has("at") else ""); v.add_child(UI.scroll(UI.label(s.say, 24, UI.BONE, "lore", true)))
+	for i in s.opts.size():
+		var o: Array = s.opts[i]; var b := UI.button(o[0], func() -> void: _chose(id, i)); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.disabled = not Jobs.can(o); v.add_child(b)
+var _talk_n := 0
+func _chose(id: String, i: int) -> void:
+	var last: String = Jobs.step(id).opts[i][1]; var first := Jobs.state(id) == ""; var r := Jobs.choose(id, i)
+	if last == "": close(); return
+	if w is Town: (w as Town).jobs_changed()
+	if r.is_empty():
+		close(); Game.notice.emit(("New errand: " if first else "") + Jobs.step(id).goal, "gold" if first else ""); return
+	Sfx.ui("confirm"); UI.clear(_box); var v := _head(r[0] if r[0] != "" else Jobs.LIST[id].name, Jobs.LIST[id].name if r[0] != "" else ""); v.add_child(UI.scroll(UI.label(r[1], 24, UI.BONE, "lore", true))); v.add_child(UI.label("+%d gold.   The city will remember this." % r[2], 19, UI.GOLD, "sys")); _foot(v, [], "Goodbye"); _grab.call_deferred()
+func _jobs() -> void:
+	var v := _head("Errands", "Small things people in Aldermere have asked of you. Nobody is counting. Everybody remembers.", "%d done" % Jobs.done_count()); var l := UI.vbox(9); var now := Jobs.current()
+	if now.is_empty(): l.add_child(UI.label("Nothing on your mind. People who want a word have a small gold mark over them.", 21, UI.DIM, "ui", true))
+	for id: String in now:
+		var on: bool = Jobs.tracked() == id; var row := UI.hbox(16); l.add_child(row); var t := UI.vbox(2); UI.grow(t); row.add_child(t); t.add_child(UI.label(Jobs.LIST[id].name, 23, UI.GOLD if on else UI.BONE, "ui_bold")); t.add_child(UI.label(Jobs.step(id).goal, 18, UI.DIM, "ui", true))
+		row.add_child(UI.button("Following" if on else "Follow", func() -> void: Game.profile.story["track"] = "" if on else id; Game.save(); if w is Town: (w as Town).jobs_changed(); _again(), 150))
+	if Jobs.done_count() > 0:
+		l.add_child(UI.rule()); l.add_child(UI.label("Settled", 21, UI.EMBER, "sys")); for id: String in Jobs.LIST: if Jobs.over(id): l.add_child(UI.label("%s   ·   %s" % [Jobs.LIST[id].name, Jobs.LIST[id].from], 18, UI.DIM, "ui", true))
+	v.add_child(UI.scroll(l)); _foot(v)
+## Dice with Tam: every throw climbs that many floors, a one and you fall. Then he throws.
+var _climb := -1; var _stake := 0; var _said := ""; var _last_die := 0
+const DAY_LIMIT := 100                ## Tam stops playing for the day when he is this far down
+func _dice() -> void:
+	var b := Pastimes.book(); var day := (w as Town).hours.day; var won: Array = b.get("dice", [day, 0]); if int(won[0]) != day: won = [day, 0]
+	var v := _head("Climb and Fall", "Throw as often as you dare. Each throw climbs that many floors. A one, and you fall. Then Tam throws, and he keeps it if you are level.", "%d gold" % Game.profile.gold); var c := UI.vbox(12); UI.grow(c, true); c.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(c)
+	if _said != "": var sl := UI.label(_said, 24, UI.BONE, "lore", true); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; c.add_child(sl)
+	if _climb >= 0:
+		var n := UI.label("Floor %d" % _climb, 54, UI.GOLD, "display"); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; c.add_child(n); var row := UI.hbox(14); row.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(row); row.add_child(UI.button("Throw", _throw, 190)); var st := UI.button("Stop here", _stand, 190); st.disabled = _climb == 0; row.add_child(st)
+	elif int(won[1]) >= DAY_LIMIT: c.add_child(UI.label("Tam puts the dice in his apron. \"Tomorrow,\" he says. \"I have a roof to keep up.\"", 22, UI.DIM, "lore", true))
+	else:
+		var row := UI.hbox(14); row.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(row)
+		for s in [5, 10, 25]: var q := UI.button("Stake %d gold" % s, func() -> void: _stake = s; _climb = 0; _said = "Your throw."; _build(), 180); q.disabled = int(Game.profile.gold) < s; row.add_child(q)
+	_foot(v, [], "Leave the table")
+func _throw() -> void:
+	var d := randi_range(1, 6); Sfx.ui("ui_click", 0)
+	if d == 1: _said = "A one. You fall from floor %d." % _climb if _climb > 0 else "A one, straight away."; _climb = 0; _finish()
+	else: _climb += d; _said = "A %s." % ["", "one", "two", "three", "four", "five", "six"][d]; _build()
+func _stand() -> void: _said = "You stop at floor %d." % _climb; _finish()
+func _finish() -> void:
+	var him := Pastimes.tam(func() -> int: return randi_range(1, 6)); var g := Pastimes.settle(_climb, him, _stake); _pay(g, _said + ("  Tam falls." if him == 0 else "  Tam stops at floor %d." % him) + ("  You win %d gold." % g if g > 0 else ("  Nobody wins." if g == 0 else "  He takes the %d gold." % _stake)))
+func _pay(g: int, said: String) -> void:
+	var b := Pastimes.book(); var day := (w as Town).hours.day; var won: Array = b.get("dice", [day, 0]); if int(won[0]) != day: won = [day, 0]
+	b["dice"] = [day, int(won[1]) + g]; Game.profile.gold = maxi(0, int(Game.profile.gold) + g); Game.changed.emit(); Game.save(); if g > 0: Sfx.ui("coin")
+	_climb = -1; _said = said; _build()
+func _fine() -> void:
+	var t := w as Town; var again := int(Game.profile.story.get("cells", 0)) > 0; var v := _head("The City Watch", ""); v.add_child(UI.scroll(UI.label("\"%s There are children here, and washing. It is %d gold, or it is a night with us. The beds are not bad.\"" % ["You again." if again else "All right, climber, that is enough.", WatchHouse.COST], 24, UI.BONE, "lore", true)))
+	var pay := UI.button("Pay the fine.  (%d gold)" % WatchHouse.COST, func() -> void: Game.profile.gold = int(Game.profile.gold) - WatchHouse.COST; Game.changed.emit(); Game.save(); Sfx.ui("coin"); close(); Game.notice.emit("Fined %d gold. It goes towards the washing." % WatchHouse.COST, "")); pay.disabled = int(Game.profile.gold) < WatchHouse.COST; pay.alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(pay)
+	var go := UI.button("Go along quietly.", func() -> void: t.cells(); kind = "cell"; _build()); go.alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(go)
+func _cell(answer := -1) -> void:
+	var c := WatchHouse.cell(int(Game.profile.story.get("cells", 1)) - 1); var v := _head(c[0], "The cells, some time after midnight"); v.add_child(UI.scroll(UI.label(c[1] if answer < 0 else c[2][answer][1], 24, UI.BONE, "lore", true)))
+	if answer < 0: for i in c[2].size(): var b := UI.button(c[2][i][0], func() -> void: UI.clear(_box); _cell(i); _grab.call_deferred()); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(b)
+	else: _foot(v, [], "Morning")
+func _board() -> void:
+	var v := _head("Notices", "Pinned up by whoever had a pin. New ones every day.", ""); var two := UI.hbox(26); UI.grow(two); var cols := [UI.vbox(16), UI.vbox(16)]; for c in cols: UI.grow(c); two.add_child(c)
+	var all := []; for n in Notices.about(Game.profile): all.append([n])
+	all.append_array(Notices.up_on((w as Town).hours.day)); var k := 0
+	for th: Array in all:
+		var c: VBoxContainer = cols[k % 2]; k += 1; var card := PanelContainer.new(); card.add_theme_stylebox_override("panel", UI.sb(Color(.95, .91, .80, .96), Color(.45, .33, .18), 1, 14)); c.add_child(card); var b := UI.vbox(4); card.add_child(b)
+		for i in th.size():
+			if i > 0: var r := ColorRect.new(); r.color = Color(.45, .33, .18, .35); r.custom_minimum_size.y = 1; b.add_child(r)
+			b.add_child(UI.label(th[i][0], 21, Color(.32, .13, .07), "ui_bold", true)); b.add_child(UI.label(th[i][1], 18, Color(.16, .12, .08), "ui", true)); var s := UI.label(th[i][2], 17, Color(.36, .28, .18), "lore"); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; b.add_child(s)
+	v.add_child(UI.scroll(two)); _foot(v)
+func _rest() -> void:
+	var t := w as Town; var v := _head("The Last Lantern", "A narrow room, a clean blanket, a window on the Tower. The Guild pays for climbers' beds.", Hours.words(t.hours.h)); v.add_child(UI.label("Sleep until when?", 22, UI.BONE)); var g := UI.vbox(8); v.add_child(UI.grow(g, true))
+	for q in [["First light", 6.5], ["Mid-morning", 10.0], ["Late afternoon", 16.5], ["Dusk", 18.8], ["Deep night", 23.0]]: g.add_child(UI.button(q[0], func() -> void: t.sleep_until(q[1]); close()))
+	_foot(v, [], "Not now")
 ## Shops with one shelf use the other half to show what the purchase would change.
 func _keeper(st: Dictionary) -> Control:
 	var q := UI.vbox(9); UI.grow(q); q.add_child(UI.label("You, now", 24, UI.EMBER, "sys")); var s := Game.stats(); q.add_child(_row("Maximum HP", "%.0f" % s.max_hp)); q.add_child(_row("Maximum MP", "%.0f" % s.max_mp)); q.add_child(_row("Physical damage reduction", "%.0f%%" % (100 - 100 * Rules.armor_mult(s.armor)))); q.add_child(_row("Magical damage reduction", "%.0f%%" % (100 - 100 * Rules.armor_mult(s.ward))))
@@ -221,7 +313,7 @@ func _guild() -> void:
 		var k: String = "1:" + md; var c: Dictionary = Game.profile.clears.get(k, {}); var rk: String = Game.profile.ranks.get(k, "D")
 		l.add_child(_row(md, "not yet cleared" if c.is_empty() else "Rank %s    %d:%02d    %d %s%s" % [rk, int(c.best) / 60, int(c.best) % 60, c.n, "time" if c.n == 1 else "times", "    untouched" if c.flawless else ""], UI.DIM if c.is_empty() else RANK_COL[rk], 21))
 	if Game.profile.story.get("tamsin", "") == "robbed": l.add_child(UI.rule()); l.add_child(UI.label("A note is pinned beside your line: \"A woman came asking for you, by your gear and not your name. She did not leave a message. She left a look.\"", 19, UI.STEEL, "lore", true))
-	_foot(v)
+	_foot(v, [_word_with("Registrar Voss")] if w is Town else [])
 func _owns(id: String) -> bool:
 	for it in Game.profile.inv: if it.id == id: return true
 	return false
@@ -331,6 +423,7 @@ func _death(r: Variant) -> void:
 func _names() -> void:
 	var v := _head("The Wall of Names", "Somebody has scratched most of them out."); var l := UI.vbox(10); UI.grow(l, true); v.add_child(l); var n: int = Game.profile.deaths
 	l.add_child(UI.label(Game.profile.name, 46, UI.GOLD, "display")); l.add_child(UI.label("Cut this morning. The dust is still on the floor." if n == 0 else "%d %s beside it. You do not remember anyone holding the chisel." % [n, "scratch" if n == 1 else "scratches"], 21, UI.BONE, "lore", true))
+	if Game.profile.story.get("quiet", 0) != 0: l.add_child(UI.label("There is a clean line of stone around it. The masons have tried to work there. The chisel slides off.", 21, UI.GOLD, "lore", true))
 	if not Game.profile.ledger.is_empty():
 		l.add_child(UI.rule()); l.add_child(UI.label("From the ledger   %d" % Game.profile.ledger.size(), 24, UI.EMBER, "sys")); var ll := UI.vbox(8); var pg: Array = Game.profile.ledger.duplicate(); pg.sort()
 		for q in pg: ll.add_child(UI.label(Floors.page(int(q)), 20, UI.BONE, "lore", true))
@@ -503,8 +596,13 @@ var _hintl: Label
 
 func _map_page() -> void:
 	var town: bool = w.hub_mode; var v := _head("Map", "", (w as Floor1).room_name(w.room_i)); var h := UI.hbox(24); UI.grow(h, true); v.add_child(h); var m := MiniMap.new(w, true); m.process_mode = PROCESS_MODE_ALWAYS; UI.grow(m, true); m.custom_minimum_size = Vector2(420, 420); h.add_child(m)
-	var l := UI.vbox(7); l.custom_minimum_size.x = 268; h.add_child(l); l.add_child(UI.label("Places" if town else "This floor", 22, UI.EMBER, "sys"))
-	if town: for q in MiniMap.LEGEND: var row := UI.hbox(10); l.add_child(row); var ic := Icon.new(); ic.k = q[0]; ic.custom_minimum_size = Vector2(26, 26); row.add_child(ic); var t := UI.label(q[1], 17, UI.BONE, "ui", true); UI.grow(t); row.add_child(t)
+	var l := UI.vbox(0 if town else 7); l.custom_minimum_size.x = 268; h.add_child(l); l.add_child(UI.label("Places" if town else "This floor", 22, UI.EMBER, "sys"))
+	if town:
+		var tn := w as Town; var where := {}; for q in MiniMap.places(tn): where[q[0]] = q[1]
+		for q in MiniMap.LEGEND:
+			var row := UI.hbox(8); l.add_child(row); var ic := Icon.new(); ic.k = q[0]; ic.custom_minimum_size = Vector2(24, 24); row.add_child(ic); var at: Vector3 = where.get(q[0], Vector3.ZERO)
+			var b := UI.button(String(q[1]).get_slice(":", 0), func() -> void: tn.set_pin(null if tn.pin == at else at); m.queue_redraw()); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size", 16); b.custom_minimum_size = Vector2(0, 27); b.clip_text = true; b.tooltip_text = q[1]; UI.grow(b); row.add_child(b)
+		l.add_child(UI.label("Gold: somebody wants a word", 16, UI.DIM, "ui", true))
 	else: for t in ["Rooms appear once you have walked in them.", "Red: an enemy that has noticed you.", "Blue: something you can use."]: l.add_child(UI.label(t, 18, UI.BONE, "ui", true))
 	_foot(v)
 class Icon extends Control:

@@ -378,16 +378,18 @@ func _leap(dt: float) -> void:
 			var sp := skel.find_bone("Spine"); _rot_global(sp, Basis(Vector3.RIGHT, deg_to_rad(20.0 * a)) * skel.get_bone_global_pose(sp).basis, 1.0)
 
 ## 0 close, 1 across the street, 2 far. Outlines, eyelashes and shadows are only drawn where they can be seen.
-var _detail := 0
+var _detail := -1
 func detail(n: int) -> void:
 	if n == _detail: return
-	_detail = n
-	for m in _mats: m.next_pass = Kit.ink() if n == 0 else null
+	var was := _detail; _detail = n
+	if n > 0 or was > 0: for m in _mats: m.next_pass = Kit.ink() if n == 0 else null
 	for c in ["Eyes", "Lashes", "Belt", "Bracers"]: (skel.get_node(c) as Node3D).visible = n < 2 and not look.get("hide", []).has(c)
 	if has_meta("real"): # a realistic body casts from its light copies alone
 		for g in skel.get_children(): if String(g.name).begins_with("RealShade"): g.visible = n < 2
 		return
-	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if n == 0 or n == 1 and String(g.name) in ["Body", "Skirt", "Tunic"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the shapes that make the shadow, and not the eyelashes; far off, only the clothes
+	var solid: Array = [["MinnyQuinn", "Body", "Skirt", "Tunic", "Hair", "Hood", "Helm", "Mantle", "Armor"], ["Skirt", "Tunic"], []][n]
+	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if String(g.name) in solid or n == 0 and g is MeshInstance3D and g.get_aabb().size.length() > .55 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for w in worn: w.material_override = null if n == 0 else Outfit.plain()
 
 # ---------------------------------------------------------------- body language for townsfolk

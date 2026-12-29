@@ -36,7 +36,7 @@ func _weld() -> void:
 		for g in room.get_children():
 			if not g is MeshInstance3D or g.get_child_count() > 0 or not g.visible or g.mesh == null or g.get_script() != null or g.has_meta("spin") or g.has_meta("stir") or g.has_meta("keep") or g.name.begins_with("Echo"): continue
 			var c := Vector2i(floori(g.position.x / 40.0), floori(g.position.z / 40.0)); var solid := true
-			for s in g.mesh.get_surface_count(): var m: Material = g.material_override if g.material_override else g.mesh.surface_get_material(s); if m == null or m is ShaderMaterial or m is BaseMaterial3D and m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: solid = false
+			for s in g.mesh.get_surface_count(): var m: Material = g.material_override if g.material_override else g.mesh.surface_get_material(s); if m == null or m is ShaderMaterial and m != TownMesh.mat() or m is BaseMaterial3D and m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: solid = false
 			if not solid: continue
 			for s in g.mesh.get_surface_count():
 				var m: Material = g.material_override if g.material_override else g.mesh.surface_get_material(s); var f: int = g.mesh.surface_get_format(s) & (Mesh.ARRAY_FORMAT_COLOR | Mesh.ARRAY_FORMAT_TEX_UV | Mesh.ARRAY_FORMAT_TANGENT) if g.mesh is ArrayMesh else 1; var k := [m, g.cast_shadow, g.visibility_range_end, c, f]

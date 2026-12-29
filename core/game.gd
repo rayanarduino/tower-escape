@@ -476,6 +476,8 @@ func _judge(floor_id: int, t: Dictionary) -> void:
 		if mode != "Easy" and float(r.get("dressed", 0)) == 0: feat("bare")
 		if ["Easy", "Normal", "Hard", "Nightmare"].all(func(m: String) -> bool: return profile.feats.has("f1_" + m.to_lower())): feat("f1_four")
 		if ["f1_cells", "f1_star", "ledger1"].all(func(k: String) -> bool: return k in cur().found) and (fl.get("tamsin_free", false) or fl.get("tamsin_robbed", false) or profile.story.has("tamsin")): feat("thorough")
+		if fl.get("cat", false): profile.story["cat"] = 1
+		if t.flawless: profile.story["quiet"] = 1
 		if fl.get("tamsin_free", false): profile.story["tamsin"] = "freed"
 		elif fl.get("tamsin_robbed", false): profile.story["tamsin"] = "robbed"
 	elif floor_id == 2: feat("f2_clear")

@@ -13,7 +13,7 @@ func _open() -> void:
 	for i in 3: await get_tree().physics_frame
 	if not is_inside_tree(): return
 	map.build(town); for p in folk: if not p.act.get("forever", false) and p.friend == null: _place(p)
-	ready_ = true
+	ready_ = true; town.jobs_changed.call_deferred()
 
 # ---------------------------------------------------------------- who lives here
 func _add(role: String, n: String, female: bool, pos: Vector3, yaw := 0.0, child := false) -> Person:
@@ -56,10 +56,19 @@ func populate() -> void:
 	for k in 3: var p := _add("porter", _name(folk.size()) + ", porter", k == 1, Vector3(50, 0, -90)); Outfit.hold(p.rig, "crate"); p.rig.load_.visible = false
 	for k in ([12, 26, 34][q]):
 		var fem: bool = k % 2 == 1; var p := _add("folk", "%s, %s" % [_name(folk.size()), JOBS[k % JOBS.size()]], fem, Vector3.ZERO); var h: Array = town.homes[randi() % town.homes.size()] if not town.homes.is_empty() else [Vector3(0, 0, 90), 0.0]; p.home = h[0]; p.home_yaw = h[1]
+	for fp in Folk.PEOPLE: # and the ones with something to say
+		var p := _add(fp.role, fp.n, fp.f, Vector3(fp.day[0], 0, fp.day[1]), deg_to_rad(fp.day[2])); p.named = fp; p.home = p.position; var best := 1e9; for hm in town.homes: var dd: float = p.position.distance_squared_to(hm[0]); if dd < best: best = dd; p.home = hm[0]; p.home_yaw = hm[1]
 	randomize()
+## Standing room as near as possible to where somebody was meant to be.
+func spot(p: Vector3, r := .45) -> Vector3:
+	for i in 60: var q := p + CityParts.at(.35 * sqrt(i) * 1.1, i * 2.4); if map.clear(q, q + Vector3(0, .01, 0), r): return q
+	return p
 func _name(i: int) -> String: return NAMES_F[i / 2 % NAMES_F.size()] if i % 2 else NAMES_M[i / 2 % NAMES_M.size()]
 ## Everyone starts the day somewhere sensible, half of them already busy.
 func _place(p: Person) -> void:
+	if not p.named.is_empty():
+		p.choose(); if p.mode == Person.M.WALK: p.global_position = p.path[-1]; p.pi = p.path.size(); p._arrive()
+		return
 	if p.post == "wall" or p.child: p.choose(); return
 	if p.role in ["folk", "elder", "porter", "sweeper"]:
 		var ids := map.star.get_point_ids(); var n: Vector3 = map.star.get_point_position(ids[randi() % ids.size()])
@@ -68,6 +77,25 @@ func _place(p: Person) -> void:
 	p.choose()
 	if p.role in ["folk", "elder"] and randf() < .55 and p.path.size() > 1 and p.act.kind != "home": p.global_position = p.path[-1]; p.pi = p.path.size(); p._arrive(); p.t *= randf()
 
+## The clock has jumped: everybody is found where the new hour would have them.
+func resettle() -> void:
+	if not ready_: return
+	for p in folk:
+		if p.act.get("forever", false) or p.friend != null: continue
+		if p.mode == Person.M.CHAT: p._end_chat()
+		free_spot(p.act); p.act = {}; p.rig.posture = ""; if p.mode == Person.M.INSIDE: p.visible = true; p.collision_layer = 4; if p._use: p._use.enabled = true
+		_place(p); if p.act.kind == "home" and p.mode == Person.M.WALK: p.global_position = p.path[-1]; p.pi = p.path.size(); p._arrive()
+		p.reset_physics_interpolation()
+	_keep_hours(true)
+## Stallholders pack up for the night, and the pairs on patrol carry a lantern. Nobody vanishes while you are looking.
+var _shift_t := 0.0; var _lanterns: Array[OmniLight3D] = []
+func _keep_hours(now := false) -> void:
+	var night: bool = town.hours.part() == "night"; var eye := town.player.global_position
+	for p in folk:
+		if p.role == "vendor" and p.visible == night and (now or p.global_position.distance_to(eye) > 48.0): p.visible = not night; p.collision_layer = 0 if night else 4; if p._use: p._use.enabled = not night
+		if not p.beat.is_empty() and p.post == null and not p.has_node("Lantern"): var l := OmniLight3D.new(); l.name = "Lantern"; l.light_color = Color(1, .72, .38); l.omni_range = 7.0; l.position = Vector3(.35, 1.25, .5); l.distance_fade_enabled = true; l.distance_fade_begin = 45; l.distance_fade_length = 12; p.add_child(l); _lanterns.append(l)
+	var k: float = town.hours.dark(); for l in _lanterns: l.visible = k > .3; l.light_energy = 1.7 * k
+
 # ---------------------------------------------------------------- what there is to do
 func _claim(key: String) -> bool:
 	if taken.has(key): return false
@@ -75,6 +103,15 @@ func _claim(key: String) -> bool:
 func free_spot(a: Dictionary) -> void: if a.has("slot"): taken.erase(a.slot)
 func errand(p: Person) -> Dictionary:
 	if p.post == "wall": p._beat_i += 1; return {"kind": "wall", "at": p.beat[p._beat_i % 2], "time": randf_range(5, 11), "pose": "", "face": p.beat[p._beat_i % 2]}
+	var hr := town.hours.h; var part := town.hours.part(); var foul: bool = town.hours.weather == "rain"
+	if not p.named.is_empty():
+		var q: Variant = p.named.day if part in ["day", "dawn"] or p.named.get("night", "") == "stay" else (p.named.eve if part == "evening" else null)
+		if q is Array: return {"kind": "post", "at": spot(Vector3(q[0], 0, q[1])), "face": deg_to_rad(q[2]), "pose": q[3], "time": randf_range(30, 60)}
+		if q is String: var s: Dictionary = town.doors.inn; for i in s.seats.size(): if _claim("in%d" % i): return {"kind": "sit", "shop": "inn", "at": s.seats[i][0], "rise": s.seats[i][0] + Basis(Vector3.UP, s.seats[i][1]) * Vector3(0, 0, -.55), "face": s.seats[i][1], "time": randf_range(40, 70), "slot": "in%d" % i, "pose": "sit"}
+		return {"kind": "home", "at": p.home, "face": p.home_yaw + PI, "time": randf_range(20, 40)}
+	if p.beat.is_empty() and p.role in ["folk", "elder", "porter", "sweeper"] or p.child: # most of the city keeps sensible hours, and nobody likes rain
+		var bed := p.child and (hr < 6.8 or hr >= 19.6) or part == "night" and p.idx % 6 != 0 or part == "evening" and randf() < .25 or foul and randf() < .45
+		if bed: return {"kind": "home", "at": p.home if not p.child else _around(p.home, 9.0), "face": p.home_yaw + PI, "time": randf_range(30, 70)}
 	if not p.beat.is_empty(): p._beat_i += 1; return {"kind": "patrol", "at": p.beat[p._beat_i % p.beat.size()], "time": randf_range(3, 8)}
 	if p.child: return {"kind": "play", "at": _around(p.home, 7.0), "time": randf_range(.2, 1.6), "pace": 1.9, "pose": ["wave", "", "hips", ""][randi() % 4]}
 	match p.role:
@@ -178,6 +215,7 @@ func _escort(p: Person, dt: float, near: bool) -> void:
 ## Animation follows the camera: close people move every frame, distant ones every few, far ones not at all.
 func _process(dt: float) -> void:
 	if town.player == null: return
+	_shift_t -= dt; if _shift_t <= 0: _shift_t = 1.5; _keep_hours()
 	var cp := town.cam.cam.global_position; var fw := -town.cam.cam.global_basis.z; var tick := Engine.get_process_frames(); var far := [55.0, 80.0, 110.0][int(Settings.v.quality)] as float
 	for i in folk.size():
 		var p := folk[i]; var d := p.global_position - cp; var L := d.length(); p.rig.visible = L < far; p._anim += dt; p.rig.detail(0 if L < 16 else (1 if L < 32 else 2))
@@ -199,13 +237,14 @@ func greeting(p: Person) -> String:
 	if not worn.is_empty() and not p.child and randf() < .45: var ls: Array = Deeds.CALLED[worn[randi() % worn.size()]]; return ls[randi() % ls.size()]
 	var c: String = Game.profile.cls; var won := int(Game.profile.highest) > 0; var fell := int(Game.profile.deaths) > 0
 	if p.role in ["guard", "royal"]: return ["Climber.", "Move along safely.", "All quiet.", "Tower is open. It is always open."][randi() % 4]
+	var sky := StreetTalk.key(town.hours.part(), town.hours.weather); if sky != "" and randf() < .5: var hs: Array = StreetTalk.HELLO[sky]; return hs[randi() % hs.size()]
 	if p.child: return ["Are you going IN?", "Can I hold it? Just the handle.", "You are it!", "My brother says you will not come back."][randi() % 4]
 	if p.role == "vendor": return ["Fresh this morning!", "Apples, two for one.", "Come and look, looking is free.", "Best in Aldermere. Ask anyone but him."][randi() % 4]
 	var r := randf()
 	if r < .45: return CLASS_LINE[c][randi() % 2]
 	if won and r < .75: return ["That is the one who cleared the first floor!", "You came back. Good. Good for you.", "Floor 1! My cousin never saw Floor 1."][randi() % 3]
 	if fell and r < .75: return ["Rough climb? You are standing. That counts.", "The Tower gives most of us back, they say.", "Eat something before you go in again."][randi() % 3]
-	return ["Morning.", "Good climbing.", "Fine weather for it.", "Bright day.", "Watch the step at the bridge."][randi() % 5]
+	return ["Watch the step at the bridge.", "Good climbing.", "Mind how you go.", "Morning." if town.hours.h < 12.0 else "Good day.", "Fine weather for it." if town.hours.weather == "clear" and town.hours.dark() < .3 else "Go well."][randi() % 5]
 const TALK := {
 	"Fenn, lamplighter": ["A hundred floors, they say. I have only ever counted lamps.", "You can see the rings turn at dusk. My mother said they speed up when somebody is close."],
 	"Sister Aveline": ["One wish to the one who reaches the top. The Tower has never once said it was free.", "People come for gold. The ones who climb far always came for a person."],
@@ -219,7 +258,10 @@ func reply(p: Person, i: int) -> String:
 	if p.who.begins_with("Tamsin"):
 		if not Game.profile.story.has("knot"): Game.profile.story["knot"] = 1; Game.add_item(Game.profile, "tamsin_knot"); Game.save(); Game.notice.emit("Tamsin's Knot", "gold"); return "I said I would think of something better than thank you. I could not. So here: my brother tied this for me. It holds once. Then it needs a day."
 		return ["His name was scratched off the wall. I found the place. You can still feel the T.", "I am going back up. Not today. Today I am having soup, sitting down.", "If you meet a goblin in a coat that is too big for it, that was a person's coat. I would like you to know that."][i % 3]
-	if TALK.has(p.who): return TALK[p.who][i % TALK[p.who].size()]
+	if TALK.has(p.who) and (Jobs.remember(p.who).is_empty() or i % 2 == 1): return TALK[p.who][i % TALK[p.who].size()]
+	var past := Jobs.remember(p.who)
+	if not past.is_empty() and i % 2 == 0: return past[(i / 2) % past.size()]
+	if Folk.TALK.has(p.who): var ls: Array = Folk.TALK[p.who]; return ls[(i / 2 if not past.is_empty() else i) % ls.size()]
 	if p.role in ["guard", "royal"]: return GUARD[(p.idx + i) % GUARD.size()]
 	if p.child: return ["We are playing Warden. You can be the Warden.", "I am going to climb it when I am nine.", "Dot says there is a star in there. In a room. An actual star."][(p.idx + i) % 3]
 	return SMALL[(p.idx * 3 + i) % SMALL.size()]
@@ -227,7 +269,9 @@ const CHATS := [
 	["Did you hear? Another one went in this morning.", "And came out?", "Not yet."], ["The price of candles!", "Do not start.", "I am only saying."], ["Your roof still leaking?", "Only when it rains.", "That will do it."],
 	["I dreamt about the top again.", "What was there?", "A door. Just another door."], ["Pell burned the first batch.", "He burns the first batch every day.", "I like the burnt ones."], ["My girl wants to climb.", "What did you say?", "I said after supper."],
 	["The rings look faster to you?", "They always look faster to you.", "One day I will be right."], ["Guard at the east gate smiled at me.", "He was squinting.", "Let me have this."], ["What would you wish for?", "A longer lunch.", "Be serious.", "I was."]]
-func converse(a: Person, b: Person) -> void: _talk.append([a, b, CHATS[randi() % CHATS.size()], 0, .6])
+func converse(a: Person, b: Person) -> void:
+	var sky := StreetTalk.key(town.hours.part(), town.hours.weather); var from: Array = StreetTalk.CHATS[sky] if StreetTalk.CHATS.has(sky) and randf() < .6 else CHATS
+	_talk.append([a, b, from[randi() % from.size()], 0, .6])
 func _lines(dt: float) -> void:
 	for c in _talk.duplicate():
 		c[4] -= dt; if c[4] > 0: continue
