@@ -1,7 +1,7 @@
 # Progress
 Follows docs/GIANT_PROMPT.md. Update before every stop. **Run `tools/check_all.sh` after every large update; no build goes out until it says "All clear."**
 
-**Baseline:** build 0.7.1. City, classes, status card, Floors 1 to 10, two cities outside.
+**Baseline:** build 0.8.0. City, classes, status card, Floors 1 to 10, two cities outside.
 
 | Stage | State | How it was checked |
 |---|---|---|

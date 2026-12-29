@@ -1,6 +1,6 @@
 # Build status
 
-Engine: Godot 4.6.2 stable. Build 0.7.1, 27 December 2026. Follows docs/GIANT_PROMPT.md.
+Engine: Godot 4.6.2 stable. Build 0.8.0, 29 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
 ## Floors 3 to 10, Tidewick and Highcairn (branch tower/floors-3-10, 29 December 2026)

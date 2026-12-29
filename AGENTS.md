@@ -96,7 +96,7 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 
 ## Where things stand
 
-_Build 0.7.1 and the living city, 29 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
+_Build 0.8.0, 29 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
 - Done: Floors 1 to 10 (3 to 10 are new and nobody has played them); Tidewick and Highcairn, by road after 3 and 6 floors; six classes; authored swings; status card, marks, titles, relics.
 - City (branch `city/alive`): hours and weather, 30 named people, 18 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Floor 2 (branch `floor2/cellars`): `docs/floors/02.md`, `tools/floor2_test.tscn`. Check the others with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
