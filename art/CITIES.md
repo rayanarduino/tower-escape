@@ -46,10 +46,10 @@ trousers, bare feet or tarred boots, knives at belts, hands that mend nets
 while talking. Hair tied against wind. Nobody wears a long skirt near
 water; nobody carries anything they cannot drop and grab a rail.
 
-**Props and footprints.** Net racks (2.4 by 0.6 m, against rails, never
+**Props and footprints.** Net racks (3.0 by 0.4 m, against rails, never
 across), fish crates stacked three high (0.6 m square), coiled rope
 (0.5 m disc, flat enough to walk over), barrels of salt (0.7 m), drying
-racks for fish (1.8 by 0.8 m, downwind of doors), mooring posts at every
+racks for fish (1.8 by 0.9 m, downwind of doors), mooring posts at every
 boardwalk edge, gulls on posts, cats on crates. Tide marks on every stilt:
 green below, white salt above, so the water's reach is always legible.
 
@@ -88,7 +88,7 @@ cords, snowshoes by doors, miners with lamps still lit at the belt coming
 off shift, children sledging the switchbacks where the rail allows.
 Everyone stamps snow off at thresholds; porches are for boots.
 
-**Props and footprints.** Ore carts on short rails (1.2 by 0.8 m, rails
+**Props and footprints.** Ore carts on short rails (1.12 by 1.62 m at the rim, rails
 flush or ramped where paths cross), timber stacks (2 by 1 m, against
 walls), coal scuttles (0.5 m), lift crates, sledges leaned at doors,
 icicles only where nobody walks, snowmen with miners' lamps. Cleared paths
