@@ -139,7 +139,8 @@ func _drink(dt: float) -> void:
 		if e.asleep: continue
 		left = true
 		if e.engaged() or e.ai in [Enemy.A.BEG, Enemy.A.FLEE]: fought = true; continue
-		var far := e.global_position.distance_to(r[1]); if r[2] <= 0 and far > (2.4 if e._stuck > .6 else 1.0): e.home = r[1]; e._pi = 0; e.patrol = [r[1]]; e._wait = 0 if e.ai == Enemy.A.IDLE else e._wait; continue
+		var crowded := e._stuck > .6 or _round.any(func(q: Array) -> bool: return is_instance_valid(q[0]) and q[0].asleep)      # the first to nod off lie in front of the tap: drink from behind them
+		var far := e.global_position.distance_to(r[1]); if r[2] <= 0 and far > (2.4 if crowded else 1.0): e.home = r[1]; e._pi = 0; e.patrol = [r[1]]; e._wait = 0 if e.ai == Enemy.A.IDLE else e._wait; continue
 		e.patrol = []; e.home_yaw = atan2(_tun_at.x + .4 - e.global_position.x, _tun_at.z - e.global_position.z); r[2] += dt
 		if tick: Sfx.at("slosh", e.mid(), -6, 1.3); e.rig.play("OpenChest", 1.1)
 		if r[2] > 7.0: e.asleep = true; e._aware = 0; Sfx.at("gob_hurt", e.eye(), -12, .6)
