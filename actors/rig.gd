@@ -325,6 +325,7 @@ func advance(dt: float) -> void:
 	if swings: _off_hand(dt)
 	if human: _fists(dt)
 	if not drapes.is_empty() or orbit: _hang(dt)
+	if not human and weapon_node and look.get("heavy", false): _shoulder(dt)
 	if two_hand != "" and weapon_node: _two_hands(dt)
 	if is_bow and weapon_node: _hold_bow(dt)
 	if has_meta("real"): RealMotion.step(self, dt)
@@ -577,6 +578,14 @@ func _curl(side: String, amt := 1.0) -> void:
 			if i >= 0: skel.set_bone_pose_rotation(i, skel.get_bone_pose_rotation(i).slerp(skel.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(CURL_AXIS, p[1]), amt))
 const CURL_AXIS := Vector3(1, 0, 0)
 
+var _sh := 0.0
+## Between blows a big creature lays its weapon back over the shoulder, so its face is seen. The blows themselves are untouched.
+func _shoulder(dt: float) -> void:
+	var was := _sh; _sh = move_toward(_sh, 1.0 if _act == "" else 0.0, dt * (4.0 if _act == "" else 14.0))
+	if _sh < .01: if was >= .01: weapon_node.transform = _hold0
+	if _sh < .01: return
+	weapon_node.transform = _hold0; var f := global_basis.z.normalized(); var r := -global_basis.x.normalized(); var d := (-f * .62 + Vector3.UP * .70 + r * .36).normalized(); var side := Vector3.UP.cross(d).normalized(); var k := weapon_node.global_basis.get_scale()
+	weapon_node.global_basis = Basis(weapon_node.global_basis.orthonormalized().get_rotation_quaternion().slerp(Basis(side, d, side.cross(d)).get_rotation_quaternion(), smoothstep(0, 1, _sh))).scaled_local(k)
 func _two_hands(dt: float) -> void:
 	skel.force_update_all_bone_transforms()
 	var gx := skel.global_transform

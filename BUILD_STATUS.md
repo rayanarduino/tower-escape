@@ -9,6 +9,7 @@ The version before this is the tag `before-characters-2`. Everything is made by 
 - **Weapons:** all ten rebuilt to the size and grip of the old ones.
 - **Monsters:** ten different creatures instead of one goblin: runt, goblin, shaman kind, gloom goblin, chieftain, bugbear, hobgoblin, orc, troll, ogre. The same role is held by something worse the higher the floor (`People.RANGE`): goblins on Floors 1 to 3, hobgoblins to 6, orcs, trolls and ogres to 10. Combat numbers are unchanged; big creatures have a taller body to hit.
 - **Wardens:** each has a design of its own drawn from its story.
+- Large creatures rest their weapon on the shoulder. `tools/people_art/blades.gd` measures each weapon against the reach of its blow.
 - **Townsfolk:** ten people, two of them children, with a wardrobe that is mixed and dyed; guards, royal guards and Lady Iselle have their own. Beyond 32 m each is one plain shape.
 - Pictures of every creature by name: `godot -s tools/people_art/bestiary.gd -- OUTDIR`.
 

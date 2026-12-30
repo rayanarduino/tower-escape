@@ -35,7 +35,7 @@ elif cls=='Vanguard':
     p.cuirass(mat='steel_dark:plate',off=.034,ridge=.2,th=.004,top=1.440); O=p.cu
     for a0 in (-1,1): p.strap([[a0*.15,1.47,.05],[a0*.10,1.36,.16],[0,1.27,.18],[-a0*.12,1.15,.15]],node='Armor',wd=.019,lift=.055,studs='brass:trim')
     c=O[17,0]; ball(p.G('Armor','brass:trim'),c+[0,-.02,.016],(.052,.052,.016),one('UpperChest'),24,8); ball(p.G('Armor','steel_dark:plate'),c+[0,-.02,.026],(.030,.030,.014),one('UpperChest'),20,8)
-    for S,s in SIDES: p.pauldron(s,mat='steel_dark:plate',size=1.32,lames=4,crest=.012); p.arm_plate(S,mat='steel_dark:plate',upper=False,big=.007); p.leg_plate(S,mat='steel_dark:plate',big=.004)
+    for S,s in SIDES: p.pauldron(s,mat='steel_dark:plate',size=1.32,lames=4,crest=.012); p.arm_plate(S,mat='steel_dark:plate',upper=False,big=.007); p.leg_plate(S,mat='steel_dark:plate',big=.010)
     p.faulds(mat='steel_dark:plate',n=2,off=.036); p.belt(y=1.035,h=.066,off=.050,size=1.35); p.skirt('Skirt','leather_dark:skirt',y=.99,L=.33,wave=.4,uvs=4,shoulder=.012); p.flaps('Skirt','leather:main','brass:trim',y=1.0,L=.31,n=13,off=.046,stud='brass:trim'); p.fur_collar(r1=.200,y1=1.415,rows=4,per=50,L=.055)
     p.panel('Skirt','cloth:main',y=1.02,L=.46,w0=.085,w1=.105,hem='brass_cloth:trim',z=.075)
     if not fem: p.beard(.115,point=.75,dense=.6)
@@ -56,7 +56,7 @@ elif cls=='Reaver':
     if not fem: p.beard(.075,point=.5,dense=.7)
     p.helm(mat='steel_dark:plate',kind='horns')
 elif cls=='Sentinel':
-    p.shirt('Shirt','cloth:light',sleeve=.40,y0=.90,off=lambda V:.003+.010*sms(.20,.27,np.abs(V[:,0])),fold=.002,hem='cloth:trim',hr=.004); p.skin(lambda q:wide(q)-.33); p.trousers('Trousers','cloth:light',y0=.43,off=.003,fold=.0012)
+    p.shirt('Shirt','cloth:light',sleeve=.40,y0=.90,off=lambda V:.003+.010*sms(.20,.27,np.abs(V[:,0])),fold=.002,hem='cloth:trim',hr=.004); p.skin(lambda q:wide(q)-.33); p.trousers('Trousers','cloth:main',y0=.43,off=.003,fold=.0012)
     p.scales(1.055,1.44,rows=9,off=.026,top=lambda a:1.452-.120*np.exp(-((abs(wrap(a))-1.60)/.48)**4)-.03*np.exp(-(abs(wrap(a))/.3)**2)); p.cowl('Armor','cloth:light','cloth:trim',r1=.165,y1=1.435,neck=.080,wave=0.)
     for S,s in SIDES:
         A=J(S+'UpperArm')

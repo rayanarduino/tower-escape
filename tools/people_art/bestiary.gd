@@ -2,8 +2,8 @@ extends SceneTree
 ## Named pictures of every creature:  godot -s tools/people_art/bestiary.gd -- OUTDIR   (one sheet for each group)
 const SHEETS := [
 	["goblins", "Goblins  (floors 1 to 4)", [["weak", 1, "Goblin Runt", "all floors"], ["goblin", 1, "Goblin Raider", "floors 1-3"], ["warrior", 1, "Shield Goblin", "floors 1-2"], ["archer", 1, "Goblin Archer", "floors 1-4"], ["shaman", 1, "Goblin Shaman", "floors 1-5"]]],
-	["goblins2", "Goblin specialists", [["bomber", 1, "Powder Goblin", "all floors"], ["horn", 1, "Goblin Hornblower", "all floors"], ["thief", 1, "Goblin Cutpurse", "all floors"], ["duelist", 1, "Knight Goblin", "floor 1 duel"], ["stalker", 3, "Gloom Goblin", "floors 2-6"]]],
-	["hobgoblins", "Hobgoblins and the Bugbear  (floors 3 to 10)", [["goblin", 5, "Hobgoblin Raider", "floors 4-6"], ["warrior", 5, "Hobgoblin Soldier", "floors 3-6"], ["archer", 6, "Hobgoblin Archer", "floors 5-10"], ["stalker", 9, "Bugbear", "floors 7-10"]]],
+	["goblins2", "Goblin specialists", [["bomber", 1, "Powder Goblin", "all floors"], ["horn", 1, "Goblin Hornblower", "all floors"], ["thief", 1, "Goblin Cutpurse", "all floors"], ["duelist", 1, "Knight Goblin", "floor 1 duel"], ["golden", 1, "Golden Goblin", "rare, any floor"]]],
+	["hobgoblins", "Gloom Goblin, Hobgoblins and Bugbear  (floors 2 to 10)", [["stalker", 3, "Gloom Goblin", "floors 2-6"], ["goblin", 5, "Hobgoblin Raider", "floors 4-6"], ["warrior", 5, "Hobgoblin Soldier", "floors 3-6"], ["archer", 6, "Hobgoblin Archer", "floors 5-10"], ["stalker", 9, "Bugbear", "floors 7-10"]]],
 	["orcs", "Orcs  (floors 2 to 10)", [["brute", 2, "Orc Butcher", "floors 2-4"], ["goblin", 9, "Orc Raider", "floors 7-10"], ["warrior", 9, "Orc Guard", "floors 7-10"], ["shaman", 9, "Orc Shaman", "floors 6-10"]]],
 	["giants", "Trolls and Ogres  (floors 5 to 10)", [["brute", 6, "Stone Troll", "floors 5-7"], ["brute", 9, "Ogre", "floors 8-10"], ["cooper", 9, "Ogre Cooper", "cellars"], ["jailer", 1, "Ogre Jailer", "floor 1 cells"]]],
 	["wardens1", "Wardens, floor 1  (one for each difficulty)", [["warden_easy", 1, "The Goblin Warden", "Easy"], ["warden_iron", 1, "The Iron Warden", "Normal"], ["warden_ash", 1, "Ash Bow", "Hard"], ["warden_shaman", 1, "The Mending Voice", "Nightmare"]]],
@@ -25,9 +25,9 @@ func go() -> void:
 		var n: int = s[2].size(); var step := 2.15; var tall: bool = s[0] in ["orcs", "giants", "wardens1", "wardens2", "wardens3"]; step = 1.95 if tall else 1.55; root.size = Vector2i(1600, 900); await process_frame; var v := root.get_visible_rect().size; var cw := v.x / n; cam.size = step * n; cam.position = Vector3(0, 1.10 if tall else .92, 14); var born: Array = []
 		var t := _label(s[1], 34, Vector2(0, 14), v.x); ui.add_child(t); born.append(t)
 		for i in n:
-			var q: Array = s[2][i]; var g = Lk.make(q[0], q[1]); r.add_child(g); g.position.x = (i + .5 - n / 2.0) * step; g.rotation_degrees.y = 24; g.look["heavy"] = false; g.set_stance(false); born.append(g)
+			var q: Array = s[2][i]; var g = Lk.make(q[0], q[1]); r.add_child(g); g.position.x = (i + .5 - n / 2.0) * step; g.rotation_degrees.y = 24; born.append(g)
 			for k in 90: g.advance(1.0 / 60)
-			var a := _label(q[2], 27 if n < 5 else 24, Vector2(cw * i, v.y - 92), cw); var b := _label(q[3], 19, Vector2(cw * i, v.y - 50), cw); b.modulate = Color(.75, .80, .88); ui.add_child(a); ui.add_child(b); born.append(a); born.append(b)
+			var a := _label(q[2], 27 if n < 5 else (24 if n == 5 else 20), Vector2(cw * i, v.y - 92), cw); var b := _label(q[3], 19, Vector2(cw * i, v.y - 50), cw); b.modulate = Color(.75, .80, .88); ui.add_child(a); ui.add_child(b); born.append(a); born.append(b)
 		for i in 14: await process_frame
 		root.get_texture().get_image().save_jpg("%s/%s.jpg" % [out, s[0]], .92); for b in born: b.queue_free()
 		await process_frame
