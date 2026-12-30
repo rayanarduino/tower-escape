@@ -1,4 +1,4 @@
-# Tower Escape, partial build 0.8.0
+# Tower Escape, partial build 0.9.0
 
 A single-player third-person fantasy action RPG in Godot 4.6.2. **This build is partial.** It has the walled city of Aldermere, with the Tower at its centre, Floors 1 to 10, and two smaller cities outside the walls, Tidewick and Highcairn.
 
