@@ -1,8 +1,8 @@
-from body import *; import cv2, tex
+from body import *; import os, cv2, tex
 from tex import noise,sm,mix,normal,srgb,gf
 from scipy.spatial import cKDTree
 OUT=tex.OUT
-MASK='../mpfb2/src/mpfb/data/textures/'
+MASK=os.environ.get('MPFB','../mpfb2')+'/src/mpfb/data/textures/'
 def submesh(b,fmask,uvfn,levels=1,W=None):
     """body faces as a subdivided mesh, with uv and weights carried along"""
     vt=b.r['vt']; F=b.F[fmask];FT=b.FT[fmask]; W=b.W if W is None else W; used=np.unique(F); rm=-np.ones(len(b.v),int); rm[used]=np.arange(len(used))
@@ -61,15 +61,15 @@ def lock(g,P,N_,w0,w1,wt,col,q,bow=.25):
 def fibre(g,P,r,wt,col):
     """a single stiff hair: brows and lashes"""
     n=len(P);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True)+1e-9;S=np.cross(T,[0,0,1.]);S/=np.linalg.norm(S,axis=1,keepdims=True)+1e-9;u=np.linspace(0,1,n)[:,None];V=np.stack([P-S*r*(1-u*.9),P+S*r*(1-u*.9)],1); N=np.cross(S,T);N*=np.sign(N[:,2:3]+1e-9);N=np.repeat(N[:,None],2,1).reshape(-1,3); g.add(V.reshape(-1,3),fixf(gridf(n,2,False),V.reshape(-1,3),N),np.zeros((2*n,2)),np.repeat(wt,2*n,0),N,np.repeat(col[None],2*n,0))
-def human_skin(name,g,b,base='d2a184',stubble=.6,hair='4a321f',seed=3,scalp=True,N=2048):
+def human_skin(name,g,b,base='d2a184',stubble=.6,hair='4a321f',seed=3,scalp=True,N=2048,lip='a9604f',lipk=.62,blush=0.):
     A,M=raster(g,N,{'p':g['v'],'n':g['n']}); p=A['p'];nm=A['n']; x,y,z=p[...,0],p[...,1],p[...,2]; ax=np.abs(x); e=np.array([.0326,1.6656]); r=np.random.default_rng(seed)
     n1=noise(N,2.4,4,60,seed=seed);n2=noise(N,1.8,30,500,seed=seed+1);n3=noise(N,1.0,200,1000,seed=seed+2)
     c=srgb(base)*np.ones((N,N,3),np.float32); c*=(1+.030*n1+.022*n2+.018*n3)[...,None]
     B=lambda cx,cy,cz,rad:np.exp(-(((ax-cx)**2+(y-cy)**2+(z-cz)**2)/rad**2)); lm=b.land
     red=.24*B(.045,lm['nose'][1]+.004,lm['nose'][2]-.035,.026)+.42*B(0,lm['nose'][1],lm['nose'][2],.018)+.15*B(0,lm['chin'][1],lm['chin'][2],.016)+.55*sm(.073,.088,ax)*(y>1.62)*(y<1.70)+.10*B(0,1.73,lm['nose'][2]-.03,.03)
-    c=mix(c,c*np.array([1.03,.74,.68],np.float32),np.clip(red*(1+.25*n2),0,1)); shade=B(e[0],e[1]-.012,.085,.014); c=mix(c,c*np.array([.80,.70,.72],np.float32),np.clip(shade*.55,0,1))
+    c=mix(c,c*np.array([1.03,.74,.68],np.float32),np.clip(red*(1+.25*n2),0,1)); c=mix(c,c*np.array([1.04,.74,.70],np.float32),blush*B(.047,lm['nose'][1]+.006,lm['nose'][2]-.045,.024)); shade=B(e[0],e[1]-.012,.085,.014); c=mix(c,c*np.array([.80,.70,.72],np.float32),np.clip(shade*.55,0,1))
     fr=(noise(N,1.3,60,260,seed=seed+5)>2.35)&(ax<.07)&(y>1.60)&(y<1.70); c=mix(c,c*np.array([.80,.66,.55],np.float32),gf(fr.astype(np.float32),1.1)*.8)
-    lp=b.lips(p); c=mix(c,srgb('a9604f')*(1+.05*n2)[...,None],np.clip(lp,0,1)*.62); seam=np.exp(-((y-lm['mouth'][1])/.0016)**2)*sm(.021,.014,ax)*(z>.07); c=mix(c,c*.45,np.clip(seam,0,1)*.8)
+    lp=b.lips(p); c=mix(c,srgb(lip)*(1+.05*n2)[...,None],np.clip(lp,0,1)*lipk); seam=np.exp(-((y-lm['mouth'][1])/.0016)**2)*sm(.021,.014,ax)*(z>.07); c=mix(c,c*.45,np.clip(seam,0,1)*.8)
     jaw=sm(lm['mouth'][1]+.020,lm['mouth'][1]+.004,y)*sm(1.545,1.565,y)*sm(-.005,.03,z); mou=sm(.034,.022,ax)*sm(lm['nose'][1]-.004,lm['nose'][1]-.012,y)*(y>1.55)*(z>.06); side=sm(.050,.064,ax)*sm(1.665,1.62,y)*sm(1.56,1.58,y)*sm(-.005,.012,z); bd=np.clip(np.maximum(np.maximum(jaw,mou),side)*(1-lp),0,1); dots=np.clip(noise(N,.6,250,1000,seed=seed+6)-.35,0,1.6)/1.6; c=mix(c,srgb(hair)*.8*np.ones(3,np.float32),bd*stubble*(.30+.60*dots))
     if scalp: h=b.hairline(p); c=mix(c,srgb(hair)*.55*(1+.12*n3)[...,None],np.clip(h,0,1)*.92)
     ln=noise(N,2.,20,300,ax=1,ay=1,seed=seed+8); fore=np.zeros_like(y)

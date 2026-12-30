@@ -63,6 +63,7 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 | `combat/rules.gd` | Pure combat maths, unit tested |
 | `actors/player.gd` | Input, movement, combat states, air attacks, attack step-in, cancels |
 | `actors/rig.gd` | The animated body: locomotion blend, IK, grips, shield arm, leaning, trails |
+| `actors/people.gd`, `assets/people/` | Bodies, faces, clothes and creatures, made by `tools/people_art`. The old body stays underneath, hidden, as the frame things hang on |
 | `actors/swings.gd` | **Every player weapon swing, authored as keyframed paths** |
 | `actors/enemy.gd` | Enemy and boss AI |
 | `levels/floor1.gd`, `levels/tower_floor.gd`, `levels/cellars.gd` | Floor 1; the recipe-built later floors; what only Floor 2 has. Briefs in `docs/floors/` |
@@ -92,11 +93,12 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 - **Settings and saves:** a new setting needs a default and a `RANGE` entry in `core/settings.gd`; a new save key only needs its default, old saves are filled in at any depth. Runs started from `tests/` or `tools/` use throwaway settings.
 - Scripts run with `-s` cannot name autoloads; use `root.get_node("Game")`.
 - Windows draws with Direct3D 12 on purpose: Vulkan flashed black materials on the owner's Adreno laptop.
+- **New bodies:** a file in `assets/people` holds named parts, and a material is called `<texture set>:<tint slot>`; the palettes in `people.gd` colour the slots. After new textures run `tools/people_art/imports.py`, then import again, or they sparkle.
 - The town is welded into large meshes after building. Give a node the `keep` meta if it must stay separate.
 
 ## Where things stand
 
-_Build 0.8.0, 29 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
+_Build 0.9.0, 30 December 2026. Keep this section under 12 lines; detail in `PROGRESS.md` and `BUILD_STATUS.md`._
 
 - Done: Floors 1 to 10 (3 to 10 are new and nobody has played them); Tidewick and Highcairn, by road after 3 and 6 floors; six classes; authored swings; status card, marks, titles, relics.
 - City (branch `city/alive`): hours and weather, 30 named people, 18 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Floor 2 (branch `floor2/cellars`): `docs/floors/02.md`, `tools/floor2_test.tscn`. Check the others with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
@@ -105,7 +107,8 @@ _Build 0.8.0, 29 December 2026. Keep this section under 12 lines; detail in `PRO
 - Next: the owner plays the city and Floor 1; then the approved look on the avenue and plaza of the real game.
 - Also open: frame rate on the owner's ARM laptop (plaza is about 2M triangles; look there first); camera in tight rooms; balance review after step-in/cancels.
 - Difficulty of Floors 3 to 10 lives in `core/floors.gd` (packs, `hp_mult`, `dmg_mult`, `warden_mult`). Measure with `tests/playthrough` (FLOOR=n) before and after. Tag `before-floors-3-10` is the version before them.
-- Later: faces/bodies and music/voices (Stage 6), tutorial (Stage 7), floors 11 to 100 (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
+- 0.9: every person and monster is new (`actors/people.gd`, `tools/people_art`). Which creature holds which role on which floor: `People.RANGE`. Tag `before-characters-2` is the version before.
+- Later: music/voices (Stage 6), tutorial (Stage 7), floors 11 to 100 (Stages 8 and 9). Roadmap: `docs/GIANT_PROMPT.md`.
 
 ## Reviewing or optimising
 

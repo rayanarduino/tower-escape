@@ -13,6 +13,9 @@
 | Human and goblin bodies: base mesh and shape targets | MakeHuman community | github.com/makehumancommunity/mpfb2 (LICENSE.ASSETS.md) | CC0 1.0 | Reshaped, fitted to the game's skeleton, ears and head changed for the goblin |
 | Its skins, eyes, hair, clothes, armour, sword, shield, cleaver, club | Made for this project | tools/slice_art | Yours | |
 | Its timber, planks, metal, leather, mail and cloth | Made for this project | tools/slice_art | Yours | |
+| **Characters since 0.9** (`assets/people/`) | | | | |
+| Bodies and faces of heroes, monsters and townsfolk: base mesh and shape targets | MakeHuman community | github.com/makehumancommunity/mpfb2 (LICENSE.ASSETS.md) | CC0 1.0 | Reshaped, sculpted into goblins, hobgoblins, orcs, trolls, ogres, fitted to the game's skeleton |
+| All their skins, eyes, hair, clothes, armour, weapons and bones | Made for this project | tools/people_art | Yours | |
 
 The template's author states that nothing in it comes from Mixamo. One unused rest-pose clip inside the source models carries a Mixamo-style layer name.
 

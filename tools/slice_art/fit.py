@@ -1,6 +1,6 @@
 """Fit the MakeHuman CC0 base mesh to the game's 55-bone skeleton, in its T-pose, with morph targets."""
 import json,gzip,re,sys,numpy as np,os
-D='../mpfb2/src/mpfb/data/'
+D=os.environ.get('MPFB','../mpfb2')+'/src/mpfb/data/'
 def load_obj():
     v=[];vt=[];F=[];FT=[];G=[];g=''
     for l in open(D+'3dobjs/base.obj'):
@@ -26,7 +26,7 @@ def morph(v,ts):
             if len(i): np.add.at(v,i,o*w)
     return v
 # target skeleton
-SK_=json.load(open('tools/slice_art/skel.json')); names=[b[0] for b in SK_]; B={b[0]:(b[1],np.array(b[2][3])) for b in SK_}
+SK_=json.load(open(os.environ.get('SKEL','tools/slice_art/skel.json'))); names=[b[0] for b in SK_]; B={b[0]:(b[1],np.array(b[2][3])) for b in SK_}
 IDX={n:i for i,n in enumerate(names)}
 MAP={'pelvis':'Hips','spine_01':'Spine','spine_02':'Chest','spine_03':'UpperChest','neck_01':'Neck','head':'Head','Root':'Hips'}
 for s,S in (('l','Left'),('r','Right')):

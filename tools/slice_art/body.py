@@ -79,7 +79,7 @@ def limb(b,bones,A,B,up,t,nt,off,smooth=(1.,1.),arc=None,th=.5):
     A,B,up=map(np.asarray,(A,B,up)); d=(B-A)/np.linalg.norm(B-A); U=up-d*(up@d); U/=np.linalg.norm(U); V=np.cross(d,U); C=np.array([A+(B-A)*x for x in t]); R=b.radii(b.tree(bones,th),C,U,V,48,smooth)
     a=2*np.pi*np.arange(nt)/nt if arc is None else np.linspace(arc[0],arc[1],nt); r=np.stack([np.interp(a%(2*np.pi),2*np.pi*np.arange(49)/48,np.r_[q,q[:1]]) for q in R]); r=r+np.array([[off(x,(y+np.pi)%(2*np.pi)-np.pi) for y in a] for x in t])
     return C[:,None]+(U*np.cos(a)[:,None]+V*np.sin(a)[:,None])[None]*r[...,None]
-def bake_ao(meshes,skip=(),dist=.12,samples=48):
+def bake_ao(meshes,skip=(),dist=.12,samples=48,only=None):
     """ambient shade from the figure itself, kept in vertex colours"""
     Vs=[];Fs=[];k=0
     for nm,ps in meshes.items():
@@ -88,6 +88,7 @@ def bake_ao(meshes,skip=(),dist=.12,samples=48):
             Vs.append(g['v']);Fs.append(g['f']+k);k+=len(g['v'])
     V=np.concatenate(Vs);F=np.concatenate(Fs); T=BVHTree.FromPolygons(V.tolist(),F.tolist()); r=np.random.default_rng(1); D=r.normal(size=(samples,3));D/=np.linalg.norm(D,axis=1,keepdims=True)
     for nm,ps in meshes.items():
+        if only and nm not in only: continue
         for mn,g in ps.items():
             if mn in skip: continue
             o=np.ones(len(g['v']))

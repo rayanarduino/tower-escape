@@ -103,7 +103,7 @@ func named(who: String, role: String, female: bool, idx: int, at_: Vector3, yaw:
 func strollers(n: int, roles: Array, greet: Array, seed_: int) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = seed_
 	for i in n:
-		var v := Villager.new(); v.city = self; v.role = roles[i % roles.size()]; v.idx = seed_ % 50 + i * 3; v.child = v.role == "child"; v.rig = Outfit.person("folk" if v.child else v.role, v.idx, i % 2 == 0); if v.child: v.rig.scale *= .66; v.speed = 2.1
+		var v := Villager.new(); v.city = self; v.role = roles[i % roles.size()]; v.idx = seed_ % 50 + i * 3; v.child = v.role == "child"; v.rig = Outfit.person(v.role, v.idx, i % 2 == 0); if v.child: v.rig.scale *= .66; v.speed = 2.1
 		else: v.speed = r.randf_range(1.05, 1.5) * (.75 if v.role == "elder" else 1.0)
 		if i % 7 == 3 and not v.child: Outfit.hold(v.rig, "crate"); v.rig.posture = "carry"
 		v.node = r.randi() % nodes.size(); v.from = v.node; v.off = Vector3(r.randf_range(-1.2, 1.2), 0, r.randf_range(-1.2, 1.2)); v.position = nodes[v.node] + v.off; v.goal = v.position; v._wait = r.randf() * 4.0; var g := greet.duplicate(); for k in g.size(): g[k] = greet[(k + i * 3) % greet.size()]

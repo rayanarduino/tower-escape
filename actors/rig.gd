@@ -159,9 +159,10 @@ func set_armor(chest: bool, helm: bool, tint := Color(0, 0, 0, 0)) -> void:
 	if not look.get("goblin", false): skel.get_node("Mantle").visible = look.get("mantle", false) and not chest
 	skel.get_node("Hair").visible = not helm and not look.get("bald", false) and (human or not look.get("hood", false))
 	if look.get("hood", false): skel.get_node("Hood").visible = not helm
-	if has_meta("real"): RealLook.tidy(self)
+	if has_meta("people"): People.tidy(self); People.helm(self, helm)
+	elif has_meta("real"): RealLook.tidy(self)
 
-func drop_mantle() -> void: skel.get_node("Mantle").visible = false
+func drop_mantle() -> void: for n in ["Mantle", "RealMantle", "RealShadeMantle"]: if skel.has_node(n): skel.get_node(n).visible = false
 func set_weapon(prop: String, shield := false) -> void:
 	if weapon_node: weapon_node.queue_free(); weapon_node = null
 	if shield_node: shield_node.queue_free(); shield_node = null
@@ -185,7 +186,7 @@ func set_weapon(prop: String, shield := false) -> void:
 		else: sock_l.add_child(n); n.position = Vector3(0, .0, -.075)
 		n.basis = Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1))
 		shield_node = n
-	if has_meta("real"): RealLook.arm(self)
+	if has_meta("real") and not has_meta("people"): RealLook.arm(self)
 	tag(self)
 
 func _build_tree(s: Node3D, ap: AnimationPlayer) -> void:
@@ -382,6 +383,7 @@ var _detail := -1
 func detail(n: int) -> void:
 	if n == _detail: return
 	var was := _detail; _detail = n
+	if has_meta("far"): People.detail(self, n); return
 	if n > 0 or was > 0: for m in _mats: m.next_pass = Kit.ink() if n == 0 else null
 	for c in ["Eyes", "Lashes", "Belt", "Bracers"]: (skel.get_node(c) as Node3D).visible = n < 2 and not look.get("hide", []).has(c)
 	if has_meta("real"): # a realistic body casts from its light copies alone
