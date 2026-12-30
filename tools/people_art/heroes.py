@@ -28,7 +28,7 @@ wide=lambda q:np.abs(q[:,0])
 if cls=='Knight':
     p.shirt('Under','mail:a',sleeve=.66,off=.004,fold=.001,uvs=11); p.trousers('Under','mail:a',off=.004,fold=.001,uvs=11); p.gloves()
     p.gorget(); p.cuirass(); p.sun(); p.faulds(); [p.pauldron(s) for S,s in SIDES]; [p.arm_plate(S) for S,s in SIDES]; [p.leg_plate(S) for S,s in SIDES]; p.belt(y=1.040)
-    p.skirt('Skirt','cloth:main',y=.985,L=.42,hem='cloth:trim',r=(.170,.146)); p.panel('Skirt','cloth:main',y=1.03,L=.50,w0=.075,w1=.105,hem='cloth:trim',z=.052); p.cape(); [ball(p.G('Cape','brass:trim'),[s*.118,1.468,.056],(.020,.020,.009),one('UpperChest'),14,7) for S,s in SIDES]; tube(p.G('Cape','brass:trim'),np.array([[x*.118,1.462-.020*(1-x*x),.066+.018*(1-x*x)] for x in np.linspace(-1,1,15)]),.0032,one('UpperChest',15),False,6)
+    p.skirt('Skirt','cloth:main',y=.985,L=.42,hem='cloth:trim',r=(.170,.146)); p.panel('Skirt','cloth:main',y=1.03,L=.50,w0=.075,w1=.105,hem='cloth:trim',z=.052); p.cape(clear=.032,belt=.185); [ball(p.G('Cape','brass:trim'),[s*.118,1.468,.056],(.020,.020,.009),one('UpperChest'),14,7) for S,s in SIDES]; tube(p.G('Cape','brass:trim'),np.array([[x*.118,1.462-.020*(1-x*x),.066+.018*(1-x*x)] for x in np.linspace(-1,1,15)]),.0032,one('UpperChest',15),False,6)
     p.helm(kind='wings' if fem else 'sallet',plume='hair:plume')
 elif cls=='Vanguard':
     p.shirt('Shirt','quilt:main',sleeve=.64,y0=.86,smooth=20,off=.014,fold=.003,neck=.080,uvs=5); p.trousers('Trousers','leather_dark:trousers',off=.003,fold=.001); p.gloves(cuff='leather_dark:gloves')
@@ -64,7 +64,7 @@ elif cls=='Sentinel':
             m=17;a=np.linspace(-1.25,1.25,m); x0=-.035+i*.046; r0=.098-.004*i; O=np.stack([np.stack([np.full(m,A[0]+s*(x0+.058*v)),A[1]+.004+np.cos(a)*(r0+.006*v),A[2]+np.sin(a)*(r0+.006*v)*1.08],1) for v in np.linspace(0,1,4)]); plate(p.G('Armor','lamellar:a' if i%2 else 'lamellar:b'),O,one({S+'UpperArm':.5+.13*i,S+'Shoulder':.5-.13*i},4*m),False,.0025,uvs=6,trim=p.G('Armor','silver:trim'),tr=.0028)
         p.bracer(S,mat='lamellar:a',strap='leather:belt',off=.012,studs='silver:trim',straps=2); p.leg_plate(S,mat='lamellar:a',trim='silver:trim',strap='',thigh=False,foot=False); p.wraps(S,'LowerArm',.86,.99,turns=3,mat='cloth:light')
     p.boots(top=.30,cuff=False,trim='leather:boots'); p.belt(mat='cloth:sash',h=.075,y=1.0,off=.040,metal='silver:trim'); p.skirt('Skirt','cloth:light',y=1.0,L=.46,hem='cloth:trim',wave=1.0,shoulder=.010); p.flaps('Skirt','lamellar:a','silver:trim',y=1.0,L=.25,n=14,off=.034,stud='silver:trim'); p.panel('Skirt','cloth:main',y=1.01,L=.54,w0=.07,w1=.095,hem='cloth:trim',z=.056)
-    p.cape(mat='cloth:light',L=1.0,w0=.12,w1=.13,wave=.8); o=p.o   # winged circlet
+    p.cape(mat='cloth:light',L=1.0,w0=.12,w1=.13,wave=.8,clear=.032,belt=.185); o=p.o   # winged circlet
     G=p.G('Crown','silver:trim'); a=2*np.pi*np.arange(40)/40; tube(G,np.stack([np.sin(a)*.1005,1.716+o[1]+.012*np.cos(a),-.012+o[2]+np.cos(a)*.1215],1),.0052,one('Head',40),True,8); ball(p.G('Crown','gem:a'),[0,1.732+o[1],.112+o[2]],(.012,.016,.007),one('Head'),14,8)
     for s in (1,-1):
         p.wing(s,np.array([s*.104,1.708,.022])+o,'Crown','silver:trim')
@@ -74,7 +74,7 @@ elif cls=='Ranger':
     for y in (1.36,1.31,1.26,1.21,1.16): # lacing
         for s in (1,-1): q=[]; [q.append([x,y+s*x*.6,(b.full.ray_cast((x,y+s*x*.6,.5),(0,0,-1))[0] or [0,0,.1])[2]+.0275]) for x in np.linspace(-.021,.021,6)]; tube(p.G('Vest','sack:cord'),np.array(q),.0024,b.weights(np.array(q),('Chest','UpperChest','Spine')),False,5)
     p.skirt('Skirt','cloth:main',y=1.0,L=.32,slit=(0,.22),hem='cloth:trim',wave=.9); [p.bracer(S,studs='brass:trim',t0=.26,t1=.88,off=.015) for S,s in SIDES]; p.belt(h=.045,y=1.015,off=.030); p.pouch([.165,.985,.075],yaw=1.0); p.pouch([.10,.985,.145],(.034,.042,.024),yaw=.45); p.strap([[-.15,1.46,.06],[-.05,1.33,.16],[.07,1.18,.15],[.16,1.04,.09]],studs='brass:trim')
-    p.hood(mat='cloth:hood'); p.cape(mat='cloth:hood',trim='cloth:trim',L=.70,w0=.17,w1=.12,at=(0,1.45,-.135))
+    p.hood(mat='cloth:hood'); p.cape(mat='cloth:hood',trim='cloth:trim',L=.70,w0=.17,w1=.12,clear=.032,belt=.185,at=(0,1.45,-.135))
     A=np.array([.12,1.10,-.215]);B=np.array([-.135,1.50,-.225]); d=unit(B-A); u=unit(np.cross(d,FW)); v=np.cross(d,u); w=one({'UpperChest':.8,'Chest':.2}); a=2*np.pi*np.arange(20)/20; O=np.stack([A+(B-A)*t+(u*np.cos(a)[:,None]*1.0+v*np.sin(a)[:,None]*.8)*r for t,r in ((0,.034),(.02,.045),(.5,.050),(.97,.056),(1,.057))]); plate(p.G('Quiver','leather:vest'),O,np.repeat(w,100,0),True,.004,uvs=4,trim=p.G('Quiver','brass:trim'),tr=.004)
     for t in (.12,.55,.86): q=A+(B-A)*t; tube(p.G('Quiver','leather_dark:belt'),q+(u*np.cos(a)[:,None]+v*np.sin(a)[:,None]*.8)*(.0485+.008*t),.005,np.repeat(w,20,0),True,6)
     for i in range(9): # arrows
@@ -91,7 +91,7 @@ elif cls=='Mage':
     p.skirt('Skirt','cloth:main',y=1.02,L=.86,slit=(0,.26),hem='cloth:trim',flare=.13,wave=1.25,n=24,leg=.72); p.skirt('Skirt','cloth:light',y=1.0,L=.80,flare=.085,wave=.8,n=20,leg=.74,shoulder=.010); p.panel('Skirt','cloth:light',y=1.02,L=.66,w0=.055,w1=.080,hem='cloth:trim',z=.050)
     p.belt(mat='cloth:sash',h=.085,y=1.005,off=.027,size=1.2); p.cowl('Mantle','cloth:mantle','cloth:trim',r1=.235,y1=1.345,neck=.086); p.cowl('Mantle','cloth:trim','brass:trim',r1=.135,y1=1.455,neck=.080,yt=p.neck[1]+.057,wave=0.)
     c=np.array([0,1.405,0]); z=(b.full.ray_cast((0,1.405,.5),(0,0,-1))[0])[2]+.040; ball(p.G('Mantle','brass:trim'),[0,1.405,z],(.026,.030,.009),one('UpperChest'),18,8); ball(p.G('Mantle','gem:a'),[0,1.405,z+.006],(.016,.020,.010),one('UpperChest'),14,8)
-    p.cape(mat='cloth:mantle',trim='cloth:trim',L=1.08,w0=.17,w1=.20,at=(0,1.45,-.140))
+    p.cape(mat='cloth:mantle',trim='cloth:trim',L=1.08,w0=.17,w1=.20,clear=.032,belt=.185,at=(0,1.45,-.140))
     w=one({'Hips':.7,'LeftUpperLeg':.3}); B=np.array([.215,.90,.02])  # the book at the belt
     for q,mt,e in (((.022,.075,.055),'leather:book',0),((.018,.070,.057),'paper:page',.003)): 
         X=np.array([[x,y,z] for x in(-1,1) for y in(-1,1) for z in(-1,1)],float)*q+B+[0,0,e]; f=np.array([(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)]); V=X[f].reshape(-1,3); N=np.repeat(unit(np.cross(X[f[:,1]]-X[f[:,0]],X[f[:,2]]-X[f[:,0]])),3,0); N*=np.sign((N*(V-B)).sum(1))[:,None]; p.G('Belt',mt).add(V,fixf(np.arange(36).reshape(-1,3),V,N),V[:,1:]*4,np.repeat(w,36,0),N)

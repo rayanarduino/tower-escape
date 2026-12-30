@@ -24,9 +24,9 @@ const EYES := {"knight": "blue", "vanguard": "brown", "reaver": "amber", "sentin
 ## The bare arms against the face, which carries its own colour.
 const SKIN := {"vanguard": Color(.94, .91, .86), "sentinel": Color(.70, .63, .56), "reaver": Color(1, .99, 1.0)}
 
-## `over`: hung cloth is drawn a hair nearer than it is, so a knee in a deep lunge stays under it.
+## `over`: hung cloth is drawn two centimetres nearer than it is, so a knee in a deep lunge stays under it. The number acts on depth, not on distance: .99995 is already plenty.
 static func mat(n: String, tint := Color(1, 1, 1), eye := "eye_brown", over := 1.0) -> StandardMaterial3D:
-	var q := n.get_slice(":", 0); var key := "%s|%s|%s" % [q if q != "eye" else eye, "%.3f,%.3f,%.3f" % [tint.r, tint.g, tint.b], q + ("+%.3f" % over if over < 1.0 else "")]
+	var q := n.get_slice(":", 0); var key := "%s|%s|%s" % [q if q != "eye" else eye, "%.3f,%.3f,%.3f" % [tint.r, tint.g, tint.b], q + ("+%.5f" % over if over < 1.0 else "")]
 	if _mats.has(key): return _mats[key]
 	var m := StandardMaterial3D.new(); m.resource_name = n; m.use_z_clip_scale = over < 1.0; m.z_clip_scale = over; m.vertex_color_use_as_albedo = true; m.albedo_color = tint
 	match q:
@@ -107,7 +107,7 @@ static func dress(r: Rig, who: String, look := {}) -> void:
 				"trim": tint = pal.get("trim", tint) if set_ in ["cloth", "brass_cloth"] else tint
 				"lash": pass
 				_: tint = pal.get(slot, tint)
-			var q := mat(k, tint, "eye_" + look.get("eye", "brown"), {"Skirt": .991, "Apron": .990, "Quiver": .968}.get(n, 1.0))
+			var q := mat(k, tint, "eye_" + look.get("eye", "brown"), {"Skirt": .99995, "Apron": .99992}.get(n, 1.0))
 			if set_ == "eye" and look.get("glow", 0.0) > 0: q = _glow(q, look.glow)
 			if q.emission_enabled and set_ != "gem":
 				q = q.duplicate(); r._mats.append(q)          # its own copy, so one blow lights one body
@@ -143,6 +143,16 @@ const HOLDS := {"hob_raider": {"weapon": "w_sword"}, "hob_soldier": {"weapon": "
 ## The same post is held by something worse the higher you climb: role -> [last floor, creature], in order.
 const RANGE := {
 	"weak": [[10, "runt"]], "goblin": [[3, "raider"], [6, "hob_raider"], [10, "orc_raider"]], "warrior": [[2, "shield"], [6, "hob_soldier"], [10, "orc_guard"]], "archer": [[4, "archer"], [10, "hob_archer"]], "shaman": [[5, "shaman"], [10, "orc_shaman"]], "stalker": [[6, "gloom"], [10, "bugbear"]], "brute": [[4, "butcher"], [7, "troll"], [10, "ogre"]], "cooper": [[10, "cooper"]], "bomber": [[10, "bomber"]], "horn": [[10, "horn"]], "thief": [[10, "thief"]], "golden": [[10, "golden"]], "duelist": [[10, "knight"]], "jailer": [[10, "jailer"]]}
+## The names of what has held a post, from the ground up to the floor given.
+static func names(role: String, floor_: int) -> Array:
+	var o: Array = []; var from := 1
+	for q: Array in RANGE.get(role, []):
+		if from <= maxi(floor_, 1): o.append(CREATURES[q[1]][2])
+		from = q[0] + 1
+	return o
+## What the notebook calls a foe; an ordinary post has one name for each creature that has held it so far.
+static func called(id: String) -> Array:
+	return names(id, int(Game.profile.highest)) if RANGE.has(id) and id not in ["duelist", "golden"] else [Data.enemy(id).name]
 static func creature(role: String, floor_: int) -> String:
 	for q: Array in RANGE.get(role, []): if floor_ <= q[0]: return q[1]
 	return RANGE[role][-1][1] if RANGE.has(role) else role

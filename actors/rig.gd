@@ -458,11 +458,14 @@ func _regard(dt: float) -> void:
 
 var _sway := 0.0
 var _hang_t := 0.0
+var _cape_out := 0.0
 ## Capes and tabards hang straight down whatever the back is doing, and lift with speed.
 func _hang(dt: float) -> void:
 	_hang_t += dt; var sp := _loco.length(); _sway = lerpf(_sway, clampf(sp, 0, 1.6) + (absf(air_v) * .12 if airborne else 0.0), 1.0 - exp(-6.0 * dt)); var y := global_basis.orthonormalized()
 	for d in drapes:
 		var n: Node3D = d[0]; var lift: float = (.05 + _sway * .42 + sin(_hang_t * (2.0 + _sway * 6.0)) * (.02 + .05 * _sway)) if not d[1] else -(.31 + _sway * .22 + sin(_hang_t * 7.0) * .06 * _sway)
+		if not d[1] and has_meta("people"): # a cape leans back as far as the hips and the rear leg, with the skirt it pushes, stand out behind the shoulders
+			var h := skel.find_bone("Hips"); var at: Vector3 = skel.global_transform.affine_inverse() * n.global_position; var hip := skel.get_bone_global_pose(h).origin; var out := (at.z - hip.z) - (-.128 - skel.get_bone_global_rest(h).origin.z); out += .06 + .9 * maxf(0, hip.z - minf(skel.get_bone_global_pose(skel.find_bone("LeftLowerLeg")).origin.z, skel.get_bone_global_pose(skel.find_bone("RightLowerLeg")).origin.z)); _cape_out = lerpf(_cape_out, maxf(out, 0), 1.0 - exp(-9.0 * dt)); lift = maxf(lift, .05 + atan2(_cape_out, maxf(at.y - hip.y, .2)))
 		var s := n.global_basis.get_scale(); n.global_basis = (y * Basis(Vector3.RIGHT, lift)).scaled_local(s) 
 	if orbit: orbit.global_position = global_position + y * Vector3(-.42 + sin(_hang_t * .9) * .05, 1.62 + sin(_hang_t * 1.7) * .05, -.10); orbit.global_basis = Basis(Vector3.UP, _hang_t * 1.4)
 

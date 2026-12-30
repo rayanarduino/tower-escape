@@ -86,7 +86,7 @@ const LIST := {
 	"hundred": {"g": 2, "name": "A Hundred Fewer", "how": "Defeat 100 enemies.", "tally": ["kills", 100], "title": "goblin_bane"},
 	"thousand": {"g": 2, "name": "They Tell Stories", "how": "Defeat 1,000 enemies.", "tally": ["kills", 1000], "title": "story_they_tell"},
 	"trades": {"g": 2, "name": "Five Trades", "how": "Defeat a Warden with five different weapons.", "title": "many_hands"},
-	"student": {"g": 2, "name": "Good Student", "how": "Know every move of the Watchman, the Goblin and the Warrior.", "title": "student"},
+	"student": {"g": 2, "name": "Good Student", "how": "Know every move of the Goblin Runt, the Goblin Raider and the Shield Goblin.", "title": "student"},
 	# ---- the town
 	"wall": {"g": 3, "name": "The Long Way Round", "how": "Walk the whole of the city wall.", "title": "wallwalker"},
 	"tour": {"g": 3, "name": "Settled In", "how": "Step inside every shop on the avenue, and the castle hall."},

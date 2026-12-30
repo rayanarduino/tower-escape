@@ -247,12 +247,12 @@ class Person:
             Wg=W.reshape(n,m,-1); up=np.array([0,0,sg*.0022])
             for part,ww in ((O[-2:],Wg[-2:]),(O[:,:2],Wg[:,:2]),(O[:,-2:],Wg[:,-2:])): plate(s.G(node,hem),part+up,ww.reshape(-1,len(names)),False,.001,uvs=uvs)
         return O
-    def cape(s,node='Cape',mat='cloth:cape',trim='cloth:trim',L=1.02,w0=.205,w1=.165,at=(0,1.478,-.128),ragged=0.,wave=1.,clear=0.):
+    def cape(s,node='Cape',mat='cloth:cape',trim='cloth:trim',L=1.02,w0=.205,w1=.165,at=(0,1.478,-.128),ragged=0.,wave=1.,clear=0.,belt=0.):
         n,m=26,33; O=np.zeros((n,m,3)); q=np.linspace(-1,1,m); r=np.random.default_rng(3); rag=ragged*(np.abs(np.sin(q*21))*.6+r.random(m)*.4)
         for i in range(n): v=i/(n-1); W=w0+w1*v**.8; f=(np.sin(q*8.5+.4)*.55+np.sin(q*14+1.1)*.35+np.sin(q*4)*.3)*(.004+.030*v**.9)*wave; O[i]=np.stack([q*W*(1-.03*np.abs(f)),-(L-rag)*v-.010*np.abs(q)*v+.012*np.sin(q*6)*v,-(.022+.175*v**.72)+f+np.abs(q)**2.2*(.105*(1-v)**1.2+.018)],1)
         O=O+np.array(at)
         if clear and hasattr(s,'sk'): # hangs clear of the skirts behind
-            K=s.sk[s.sk[:,2]<0]; d=np.hypot(O[...,None,0]-K[:,0],O[...,None,1]-K[:,1]); z=np.where(d<.07,K[:,2],9.).min(-1); z=np.where(z>8,O[...,2],np.minimum(O[...,2],z-clear)); z=np.minimum.accumulate(z,0); O[...,2]=g1(g1(z,1.6,axis=0,mode='nearest'),1.6,axis=1,mode='nearest')
+            K=s.sk[s.sk[:,2]<0]; K=np.concatenate([K,[[x,y_,-belt] for x in np.linspace(-.17,.17,9) for y_ in (.94,1.0,1.06)]]) if belt else K; d=np.hypot(O[...,None,0]-K[:,0],O[...,None,1]-K[:,1]); z=np.where(d<.07,K[:,2],9.).min(-1); z=np.where(z>8,O[...,2],np.minimum(O[...,2],z-clear)); z=np.minimum.accumulate(z,0); O[...,2]=g1(g1(z,1.6,axis=0,mode='nearest'),1.6,axis=1,mode='nearest')
         W=one('UpperChest',n*m); plate(s.G(node,mat),O,W,False,.0,uvs=8.33); g=s.G(node,mat)
         if trim:
             for part in (O[-2:],O[:,:2],O[:,-2:]): plate(s.G(node,trim),part+[0,0,-.0014],W[:part.shape[0]*part.shape[1]],False,.0015,uvs=8.33)
