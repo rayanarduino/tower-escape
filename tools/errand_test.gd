@@ -15,11 +15,15 @@ func go() -> void:
 		var want := Vector3(q.day[0], 0, q.day[1]); var d := p.global_position.distance_to(want); ok(d < 2.5, "%s stands %.1f m from the right place" % [q.n, d]); ok(p.visible, q.n + " is out by day")
 		var id: int = w.crowd.map.star.get_closest_point(want); ok(w.crowd.map.star.get_point_position(id).distance_to(want) < 9.0, q.n + " is near a street")
 	for id: String in Jobs.LIST:
+		if Jobs.LIST[id].has("town"): continue # tools/cities_test does those, where they live
 		var guard := 0; for need in String(Jobs.LIST[id].get("need", "")).split(" ", false): if "=" in need: Jobs.book()[need.get_slice("=", 0)] = "=" + need.get_slice("=", 1)
 		while not Jobs.over(id) and guard < 9:
 			guard += 1; var s := Jobs.step(id); var pn: Panels
 			if s.has("at"):
 				var p := w.errands.person(s.at); ok(p != null, "%s: %s is in the city" % [id, s.at]); if p == null: break
+				for k in 5400: # somebody who strolls may have gone indoors for a while
+					if p.visible: break
+					await get_tree().physics_frame
 				if Jobs.state(id) != "": ok(w.errands.goal() != null, id + " points somewhere"); ok(Jobs.with(s.at) == id or Jobs.with(s.at) != "", id + ": they have something to say")
 				if p._use and p.visible: asked.clear(); p._talked(); ok("talk_" + s.at in asked, "%s opens the talk" % s.at)
 				else: ok(s.at in Panels.KEEPERS.values(), s.at + " is spoken to over a counter or is out")

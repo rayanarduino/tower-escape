@@ -24,11 +24,12 @@ const AIR := {
 	"snow": {"cover": .92, "sun": .48, "haze": 12.0, "fall": 1.0, "wet": 0.0, "snow": 1.0}}
 const LAMPS := 6
 
-var town: Town
+var town: CityParts
 var h := 10.0
 var day := 0
 var weather := "clear"
 var indoors := false                   ## you are in your own room, under a roof the rain does not know about
+var dim := 1.0                         ## how much of the sky's light reaches where you stand: less, deep underground
 var hold := false                      ## time stands still: pictures, tests
 var air := {}                          ## the weather as it is this moment, on its way to what `weather` asks for
 var _t := 0.0; var _lamp_t := 0.0; var _bell := -1; var _fall: MultiMeshInstance3D; var _fm: ShaderMaterial; var _sky: ShaderMaterial; var _lights: Array[OmniLight3D] = []; var _posts: PackedVector3Array = []; var _cob: Array = []; var _snd: AudioStreamPlayer; var _night_snd: AudioStreamPlayer; var _dry := {}
@@ -51,8 +52,8 @@ func dark() -> float: return maxf(dark_at(h), .34 * float(air.cover) if weather 
 static func words(hour: float) -> String:
 	var q := int(hour * 2.0); return "%d:%s" % [(q / 2 + 11) % 12 + 1, "30" if q % 2 else "00"] + (" in the morning" if hour < 12 else (" in the afternoon" if hour < 17 else (" in the evening" if hour < 21 else " at night")))
 
-func setup(t: Town) -> void:
-	town = t; var s: Dictionary = Game.profile.get("story", {}) if Game.has_profile() else {}; fresh(s); h = fposmod(float(s.hour), 24.0); day = int(s.day); weather = forecast(day, h); air = AIR[weather].duplicate(); _bell = int(h)
+func setup(t: CityParts) -> void:
+	town = t; var s: Dictionary = Game.profile.get("story", {}) if Game.has_profile() else {}; fresh(s); h = fposmod(float(s.hour), 24.0); day = int(s.day); weather = town.climate(day, h); air = AIR[weather].duplicate(); _bell = int(h)
 	_sky = t.env.environment.sky.sky_material; t.env.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	for l in LAMPS: var o := OmniLight3D.new(); o.light_color = Color(1, .74, .42); o.omni_range = 11.0; o.omni_attenuation = 1.2; o.light_energy = 0; o.visible = false; o.light_specular = 0; add_child(o); _lights.append(o)
 	for n in ["plaza", "street", "court"]: var m := Kit.variant("floor", n, func(_m: StandardMaterial3D) -> void: pass); _cob.append([m, m.albedo_color])
@@ -63,20 +64,22 @@ func setup(t: Town) -> void:
 ## Where the roofs are, for rain and snow to respect.
 func _rooms() -> void:
 	var a: Array = []; var b: Array = []
-	for id in town.doors: var d: Dictionary = town.doors[id]; a.append(Vector4(d.c.x, d.c.z, d.w / 2 - .1, d.d / 2 - .1)); b.append(Vector4(sin(d.yaw), cos(d.yaw), 3.9, 0))
-	a.append(Vector4(0, -126, 16.4, 13.8)); b.append(Vector4(0, 1, 15.0, 0)); var n := mini(a.size(), 12)
+	for id in town.doors: var d: Dictionary = town.doors[id]; a.append(Vector4(d.c.x, d.c.z, d.w / 2 - .1, d.d / 2 - .1)); b.append(Vector4(sin(d.yaw), cos(d.yaw), d.c.y + 3.9, 0))
+	for q in town.more_roofs(): a.append(q[0]); b.append(q[1])
+	var n := mini(a.size(), 12)
 	while a.size() < 12: a.append(Vector4.ZERO); b.append(Vector4(0, 1, 0, 0))
 	for m: ShaderMaterial in [_fm, TownMesh.mat()]: m.set_shader_parameter("room", PackedVector4Array(a.slice(0, 12))); m.set_shader_parameter("turn", PackedVector4Array(b.slice(0, 12))); m.set_shader_parameter("rooms", n)
 func posts(ps: Array) -> void: for p: Vector3 in ps: _posts.append(p + Vector3(0, 3.3, 0))
 
 ## Jump to an hour: sleeping, coming back from the Tower, pictures.
-func pass_time(hours: float) -> void: h += hours; _roll(); weather = forecast(day, h); air = AIR[weather].duplicate(); _bell = int(h); keep(); show_now()
+func pass_time(hours: float) -> void: h += hours; _roll(); weather = town.climate(day, h); air = AIR[weather].duplicate(); _bell = int(h); keep(); show_now()
 func set_to(hour: float, w := "") -> void: h = hour; weather = w if w != "" else weather; air = AIR[weather].duplicate(); _bell = int(h); show_now()
 func _roll() -> void:
 	while h >= 24.0: h -= 24.0; day += 1
 func keep() -> void: if Game.has_profile(): Game.profile.story["hour"] = h; Game.profile.story["day"] = day
 func _exit_tree() -> void:
 	keep(); var m := TownMesh.mat(); for k in ["dark", "late", "wet", "snow"]: m.set_shader_parameter(k, 0.0)
+	m.set_shader_parameter("under", -1000.0)
 	for c in _cob: c[0].albedo_color = c[1]
 func _process(dt: float) -> void:
 	if town == null: return
@@ -85,7 +88,7 @@ func _process(dt: float) -> void:
 	if _lamp_t <= 0: _lamp_t = .4; _near_lamps()
 	for i in LAMPS: var l := _lights[i]; var want: float = 1.9 * smoothstep(.25, .6, dark()) if l.get_meta("on", false) else 0.0; l.light_energy = move_toward(l.light_energy, want, dt * 2.5); l.visible = l.light_energy > .01
 	if _t > 0: return
-	_t = .2; if not hold: weather = forecast(day, h)
+	_t = .2; if not hold: weather = town.climate(day, h)
 	var to: Dictionary = AIR[weather]; for k in air: air[k] = move_toward(air[k], to[k], absf(to[k] - air[k]) * .02 + .0015 * maxf(1.0, to[k]))
 	if int(h) != _bell: _bell = int(h); keep(); if _bell in [6, 12, 18, 21]: Sfx.ui("bell_far", -10)
 	show_now()
@@ -104,7 +107,7 @@ func show_now() -> void:
 	var s := _at(h); var e: Environment = town.env.environment; var gm := float(Settings.v.gamma); var cover: float = air.cover; var d := dark(); var up: bool = h >= 5.6 and h < 19.2
 	var grey: Color = Color(.62, .67, .74).lerp(Color(.05, .065, .11), dark_at(h)); var k := cover * .82
 	var sun := town._sun; var g := _angle(h); sun.rotation_degrees = Vector3(g.x, g.y, 0); sun.light_color = (s[0] as Color).lerp(Color(.86, .90, 1.0), cover * .6); sun.light_energy = float(s[1]) * float(air.sun); sun.shadow_enabled = sun.light_energy > .05
-	e.ambient_light_color = (s[2] as Color).lerp(Color(.74, .80, .92) if up else (s[2] as Color), k); e.ambient_light_energy = float(s[3]) * gm * (1.0 + cover * (.42 if up else .05))
+	e.ambient_light_color = (s[2] as Color).lerp(Color(.74, .80, .92) if up else (s[2] as Color), k); e.ambient_light_energy = float(s[3]) * gm * (1.0 + cover * (.42 if up else .05)) * dim
 	e.fog_light_color = (s[7] as Color).lerp(grey, k); e.fog_density = .00042 * float(air.haze); e.fog_sky_affect = clampf((float(air.haze) - 1.0) / 26.0, 0.0, .85)
 	for q in [["top", s[4], .92], ["mid", s[5], .96], ["rim", s[6], 1.0]]: _sky.set_shader_parameter(q[0], (q[1] as Color).lerp(grey * float(q[2]), k))
 	_sky.set_shader_parameter("cloud_lo", (s[8] as Color).lerp(grey * .86, k)); _sky.set_shader_parameter("cloud_hi", (s[9] as Color).lerp(grey * 1.12, k)); _sky.set_shader_parameter("cover", cover); _sky.set_shader_parameter("stars", smoothstep(.72, 1.0, dark_at(h)) * (1.0 - cover))

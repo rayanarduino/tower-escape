@@ -137,7 +137,9 @@ func errand(p: Person) -> Dictionary:
 		elif r < .74 and not old:
 			var s: Dictionary = town.doors.inn; var i: int = randi() % s.seats.size(); var key := "in%d" % i
 			if _claim(key): var out: Vector3 = Basis(Vector3.UP, s.seats[i][1]) * Vector3(0, 0, -.55); return {"kind": "sit", "shop": "inn", "at": s.seats[i][0], "rise": s.seats[i][0] + out, "face": s.seats[i][1], "time": randf_range(25, 50), "slot": key, "pose": "sit"}
-		elif r < .82: var k := randi() % 6; var key := "pr%d" % k; if _claim(key): return {"kind": "pray", "at": Vector3(-90.0 + (k % 2) * 2.0, 0, -3.6 + int(k / 2.0) * 3.4), "face": -PI / 2, "time": randf_range(12, 24), "pose": "pray", "slot": key}
+		elif r < .82:
+			var k := randi() % 6; var key := "pr%d" % k
+			if _claim(key): return {"kind": "pray", "at": Vector3(-90.0 + (k % 2) * 2.0, 0, -3.6 + int(k / 2.0) * 3.4), "face": -PI / 2, "time": randf_range(12, 24), "pose": "pray", "slot": key}
 		elif r < .92: var a := TAU * randf(); return {"kind": "gaze", "at": CityParts.at(randf_range(25.5, 29.5), a) if absf(wrapf(a - 5.42, -PI, PI)) > .5 else Vector3(3, 0, 28), "face": a + PI, "time": randf_range(7, 14), "pose": "gaze"}
 		else: var h: Array = town.homes[randi() % town.homes.size()] if randf() < .3 else [p.home, p.home_yaw]; return {"kind": "home", "at": h[0], "face": h[1] + PI, "time": randf_range(10, 24)}
 	return {"kind": "gaze", "at": Vector3(4, 0, 28), "face": PI, "time": 8.0, "pose": "gaze"}
@@ -270,15 +272,19 @@ const CHATS := [
 	["I dreamt about the top again.", "What was there?", "A door. Just another door."], ["Pell burned the first batch.", "He burns the first batch every day.", "I like the burnt ones."], ["My girl wants to climb.", "What did you say?", "I said after supper."],
 	["The rings look faster to you?", "They always look faster to you.", "One day I will be right."], ["Guard at the east gate smiled at me.", "He was squinting.", "Let me have this."], ["What would you wish for?", "A longer lunch.", "Be serious.", "I was."]]
 func converse(a: Person, b: Person) -> void:
+	if a.role == "elder" and b.role == "elder" and a.female != b.female and randf() < .8: _talk.append([a, b, StreetTalk.COUPLE[randi() % StreetTalk.COUPLE.size()], 0, .6]); return
 	var sky := StreetTalk.key(town.hours.part(), town.hours.weather); var from: Array = StreetTalk.CHATS[sky] if StreetTalk.CHATS.has(sky) and randf() < .6 else CHATS
 	_talk.append([a, b, from[randi() % from.size()], 0, .6])
-## Children do not stop to talk. They argue while they run, when you are near enough to hear it.
+## Children do not stop to talk: they argue while they run. Guards at night do not stop either, since they are not going anywhere. Only when you are near enough to hear it.
 var _game := []; var _game_t := 6.0
 func _playing(dt: float) -> void:
 	_game_t -= dt; if _game_t > 0: return
 	if _game.is_empty():
 		_game_t = 2.0; var near := folk.filter(func(p: Person) -> bool: return p.child and p.visible and p.mode in [Person.M.WALK, Person.M.DO] and p.act.get("kind", "") == "play" and p.global_position.distance_to(town.player.global_position) < 16.0)
 		for a: Person in near: for b: Person in near: if a != b and _game.is_empty() and a.global_position.distance_to(b.global_position) < 9.0 and randf() < .6: _game = [a, b, StreetTalk.PLAY[randi() % StreetTalk.PLAY.size()], 0]
+		if _game.is_empty() and town.hours.part() == "night":
+			near = folk.filter(func(p: Person) -> bool: return p.role == "guard" and p.visible and p.mode == Person.M.DO and p.global_position.distance_to(town.player.global_position) < 16.0)
+			for a: Person in near: for b: Person in near: if a != b and _game.is_empty() and a.global_position.distance_to(b.global_position) < 10.0 and randf() < .6: _game = [a, b, StreetTalk.WATCH[randi() % StreetTalk.WATCH.size()], 0]
 		if _game.is_empty(): return
 	var ls: Array = _game[2]; var s: Person = _game[_game[3] % 2]
 	if _game[3] >= ls.size() or not is_instance_valid(s) or not s.visible or s.busy(): _game = []; _game_t = randf_range(12.0, 26.0); return

@@ -2,7 +2,12 @@ class_name SaveStore
 extends RefCounted
 ## Versioned, checksummed JSON slots with a temp write, a verified backup and recovery.
 
-static var dir := "user://tower_escape_v1/"
+const HOME := "user://tower_escape_v1/"
+static var dir := home(OS.get_cmdline_args())
+## The player's own saves, unless a test or a tool was started: those get a throwaway folder of their own, whether or not they remember to ask for one.
+static func home(args: PackedStringArray) -> String:
+	for a in args: var b := a.replace("\\", "/").trim_prefix("res://"); if a in ["-s", "--script"] or b.begins_with("tests/") or b.begins_with("tools/"): return "user://scratch_%d/" % OS.get_process_id()
+	return HOME
 
 static func path(slot: int) -> String: return dir + "slot_%d.json" % slot
 

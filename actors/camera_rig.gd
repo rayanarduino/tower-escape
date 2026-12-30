@@ -18,7 +18,7 @@ var _ov := 0.0
 
 func _ready() -> void:
 	top_level = true; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	cam = Camera3D.new(); cam.near = .08; cam.far = 1900.0 if get_parent() is Town else 160.0; add_child(cam); cam.current = true
+	cam = Camera3D.new(); cam.near = .08; cam.far = 1900.0 if get_parent() is CityParts else 160.0; add_child(cam); cam.current = true
 
 func look(d: Vector2) -> void:
 	yaw = wrapf(yaw - d.x, -PI, PI); pitch = clampf(pitch - d.y, -1.15, .95)

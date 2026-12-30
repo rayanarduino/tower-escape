@@ -17,7 +17,7 @@ func person(who: String) -> Person:
 ## Call after any change to the jobs.
 func refresh() -> void:
 	_t = 0; var want := ""
-	for id in Jobs.current(): if Jobs.step(id).has("find"): want = id; if id == Jobs.tracked(): break
+	for id in Jobs.current(): if Jobs.step(id).has("find") and not Jobs.LIST[id].has("town"): want = id; if id == Jobs.tracked(): break
 	if want != _thing_for:
 		_thing_for = want; if _thing: _thing.queue_free(); _thing = null
 		if want != "": _place(want)
@@ -97,8 +97,9 @@ func _hang(c: Color) -> void:
 ## Where the followed job wants you to go, or nothing. People who are asleep are wherever their door is.
 func goal() -> Variant:
 	var id := Jobs.tracked(); if id == "": return null
-	var s := Jobs.step(id); if s.has("find"): return _thing.global_position + Vector3(0, 1.2, 0) if _thing and _thing_for == id else null
-	var p: Person = person(s.at); return p.global_position + Vector3(0, 1.6, 0) if p else null
+	var s := Jobs.step(id); if s.has("find") and Jobs.LIST[id].has("town"): return town.road_to(Jobs.LIST[id].town)
+	if s.has("find"): return _thing.global_position + Vector3(0, 1.2, 0) if _thing and _thing_for == id else null
+	var p: Person = person(s.at); return p.global_position + Vector3(0, 1.6, 0) if p else (town.road_to(Jobs.LIST[id].town) if Jobs.LIST[id].has("town") else null)
 func words() -> String:
 	var id := Jobs.tracked(); if id == "": return ""
 	var s := Jobs.step(id); var p: Person = person(s.at) if s.has("at") else null; return s.goal + ("  (asleep until morning)" if p and p.mode == Person.M.INSIDE and town.hours.part() == "night" else "")
@@ -107,7 +108,7 @@ func _process(dt: float) -> void:
 	if _thing: _thing.get_node("Gem").rotation.y = spin
 	for who in _marks: _marks[who].rotation.y = spin
 	if _t > 0 or not town.crowd.ready_: return
-	_t = 1.0; if Jobs.tracked() != _thing_for and Jobs.tracked() != "" and Jobs.step(Jobs.tracked()).has("find"): refresh()
+	_t = 1.0; if Jobs.tracked() != _thing_for and Jobs.tracked() != "" and Jobs.step(Jobs.tracked()).has("find") and not Jobs.LIST[Jobs.tracked()].has("town"): refresh()
 	for p in town.crowd.folk:
 		var on: bool = p.mode != Person.M.INSIDE and Jobs.with(p.who) != ""
 		if on and not _marks.has(p.who): var g := MeshInstance3D.new(); g.mesh = gem(); g.position.y = 2.15 if not p.child else 1.55; g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g.visibility_range_end = 45; p.add_child(g); _marks[p.who] = g

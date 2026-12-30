@@ -38,7 +38,7 @@ var using_pad := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if Array(OS.get_cmdline_args()).any(func(a: String) -> bool: return a.trim_prefix("res://").begins_with("tests/") or a.trim_prefix("res://").begins_with("tools/")): file = "user://tower_escape_v1/settings_test_%d.json" % OS.get_process_id()
+	if SaveStore.home(OS.get_cmdline_args()) != SaveStore.HOME: file = "user://tower_escape_v1/settings_test_%d.json" % OS.get_process_id()
 	defaults = v.duplicate(true); merge(_load()); build_map(); apply()
 	Input.joy_connection_changed.connect(func(id: int, on: bool) -> void:
 		if on: return

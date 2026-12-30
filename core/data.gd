@@ -65,6 +65,14 @@ const ITEMS := {
 	"thread": {"name": "Mending Thread", "slot": "acc", "price": 0, "rule": "thread", "desc": "Each enemy you defeat closes 4 HP of your wounds."},
 	"belt": {"name": "Belt of the Highest", "slot": "acc", "price": 0, "rule": "belt", "desc": "Below half health, +12% attack speed."},
 	"spare_key": {"name": "The Spare Key", "slot": "acc", "price": 0, "rule": "key", "desc": "Chests hold half as much gold again."},
+	"cushion": {"name": "The Sitter's Cushion", "slot": "acc", "price": 0, "rule": "cushion", "desc": "Stand still out of a fight, and your wounds close by themselves, up to half your health."},
+	"apron": {"name": "The Carver's Apron", "slot": "chest", "price": 0, "armor": 5, "rule": "apron", "desc": "+5 armor. Fire hurts you half as much."},
+	"clapper": {"name": "The Bell's Tongue", "slot": "acc", "price": 0, "rule": "clapper", "desc": "For two seconds after you block a blow, yours do 25% more."},
+	"blindfold": {"name": "The Marksman's Blindfold", "slot": "acc", "price": 0, "rule": "blindfold", "desc": "For a second and a half after a roll, your blows do 15% more."},
+	"last_wick": {"name": "The Last Wick", "slot": "acc", "price": 0, "rule": "wick", "desc": "Potions restore a quarter more."},
+	"epaulette": {"name": "The Captain's Shoulder", "slot": "acc", "price": 0, "rule": "epaulette", "desc": "With two or more enemies close to you, you take 12% less."},
+	"slippers": {"name": "Ward Slippers", "slot": "boots", "price": 0, "armor": 2, "rule": "slippers", "desc": "+2 armor. You make half the noise."},
+	"signet": {"name": "The Castellan's Signet", "slot": "acc", "price": 0, "rule": "signet", "desc": "Everything you learn in the Tower is worth a tenth more XP."},
 	"tamsin_knot": {"name": "Tamsin's Knot", "slot": "acc", "price": 0, "rule": "knot", "hp": 8, "desc": "+8 maximum HP. Once per climb, a killing blow leaves you at 1 HP. It stains the climb."},
 }
 const POTIONS := {
@@ -78,6 +86,12 @@ const MEALS := {
 	"stew": {"name": "Lamplighter's Stew", "price": 45, "hp": 16, "desc": "+16 maximum HP on your next climb.", "at": "inn"},
 	"pie": {"name": "Mason's Pie", "price": 45, "armor": 8, "desc": "+8 armor on your next climb.", "at": "inn"},
 	"tea": {"name": "Starflower Tea", "price": 35, "mp": 14, "desc": "+14 maximum MP on your next climb.", "at": "inn"},
+	"chowder": {"name": "Grandmother's Chowder", "price": 65, "hp": 20, "desc": "+20 maximum HP on your next climb. It is the same soup.", "at": "tw_inn"},
+	"eelpie": {"name": "Eel Pie", "price": 60, "armor": 10, "desc": "+10 armor on your next climb.", "at": "tw_inn"},
+	"kelp": {"name": "Kelp Broth", "price": 55, "mp": 18, "desc": "+18 maximum MP on your next climb.", "at": "tw_inn"},
+	"hotpot": {"name": "Miner's Hotpot", "price": 85, "hp": 24, "desc": "+24 maximum HP on your next climb. Hot, and brown.", "at": "hc_inn"},
+	"oatcake": {"name": "Slate Oatcake", "price": 75, "armor": 12, "desc": "+12 armor on your next climb. It is not really slate.", "at": "hc_inn"},
+	"spruce": {"name": "Spruce Tea", "price": 60, "move": .04, "desc": "+4% movement on your next climb.", "at": "hc_inn"},
 }
 const STORES := {
 	"mara": {"name": "Mara's Stores", "sub": "A little of everything. Prices are fixed, and she writes every sale into the book.", "w": true, "a": true, "p": true},
@@ -86,6 +100,12 @@ const STORES := {
 	"potion": {"name": "The Green Bottle", "sub": "Odile's potions. She asks that you bring the bottles back. Nobody has yet.", "p": true},
 	"bakery": {"name": "Pell's Bakery", "sub": "A good breakfast lasts one whole climb.", "m": true},
 	"inn": {"name": "The Last Lantern", "sub": "Hot food for the road up. One meal holds you for one climb.", "m": true},
+	"tw_potion": {"name": "The Low Water Bottle", "sub": "Merrin Vane's potions. She does not ask for the bottles back. She has plenty.", "p": true},
+	"tw_smith": {"name": "Hook and Hammer", "sub": "Jorun Keel, hooksmith. Everything on the wall has been wiped.", "w": true, "a": true},
+	"tw_inn": {"name": "The Standing Herring", "sub": "Bess Crane's kitchen. One meal holds you for one climb.", "m": true},
+	"hc_smith": {"name": "The Long Fire", "sub": "Brida Stannic's forge. It has not gone out in a hundred and sixty years.", "w": true},
+	"hc_armor": {"name": "Pyne's Coats", "sub": "Garrick Pyne sells coats. Some of them are made of iron.", "a": true, "p": true},
+	"hc_inn": {"name": "The Eighty-Six", "sub": "Elsbeth Marl's soup kitchen. She has already counted you.", "m": true},
 }
 ## Spoken by the Tower when a mode is chosen at the gate. Hell says nothing, because nobody was meant to ask.
 const WATCH_LINE := {"Easy": "The Drowsy Watch. They sleep on duty, and they scare easily.", "Normal": "The Morning Watch. Shields, blades, and one that wants your purse.", "Hard": "The Hunting Party. Arrows from above, fire from behind.", "Nightmare": "The Choir. A horn, a hymn, and wounds that close. Stop the singing first."}
@@ -223,14 +243,23 @@ const BOSS := {
 		"late": {"wail": {"dmg": 12, "su": 1.15, "ac": .05, "re": 1.0, "wave": 9.5, "clip": "HeavyRelease", "parry": false, "max": 26.0, "min": 0.0, "every": 9.0}}},
 	"warden_keys": {"base": "warrior", "name": "The Keeper of Keys", "hp": 190.0, "h": 1.90, "r": .48, "intro": "Every lock in the Tower is on its belt. None of them are for you.", "teach": ["cleave", "thrust", "bash"], "turnline": "It drops the keys. Somewhere, two doors open.",
 		"late": {"whirl": {"dmg": 18, "reach": 2.4, "su": .75, "ac": .34, "re": 1.10, "shape": "arc", "a0": 180, "a1": -180, "clip": "HeavySpin", "parry": false, "step": 1.6}}},
+	"warden_sitter": {"base": "brute", "name": "The Sitter", "hp": 200.0, "h": 2.10, "r": .54, "intro": "They said that it would only be a moment.", "teach": ["swat", "crush", "slam"], "turnline": "He remembers that he is allowed to stand up straight.",
+		"late": {"stamp": {"dmg": 16, "su": 1.20, "ac": .05, "re": 1.3, "wave": 9.0, "clip": "HeavyRelease", "parry": false, "max": 26.0, "min": 0.0, "every": 8.0}}},
 	"warden_sister": {"base": "stalker", "name": "The Long Sister", "hp": 185.0, "h": 1.86, "r": .42, "intro": "She used to count the steps for him.", "teach": ["jab", "lunge", "sweep", "twin"]},
-	"warden_cook": {"base": "brute", "name": "The Carver", "hp": 230.0, "h": 2.12, "r": .54, "intro": "Supper was at eight. It has been eight for a long time.", "teach": ["swat", "crush", "slam"]},
-	"warden_bell": {"base": "brute", "name": "The Bell Ringer", "hp": 245.0, "h": 2.08, "r": .52, "intro": "It cannot hear you beg.", "teach": ["crush", "charge", "slam"]},
-	"warden_blind": {"base": "archer", "name": "The Blind Marksman", "hp": 215.0, "h": 1.80, "r": .42, "intro": "It put them out itself. It says the aim improved.", "teach": ["aimed", "double", "precision"]},
-	"warden_candle": {"base": "shaman", "name": "The Candle Eater", "hp": 235.0, "h": 1.80, "r": .42, "intro": "Its mouth is full of wax and light.", "teach": ["bolt", "pool", "burst"]},
-	"warden_captain": {"base": "warrior", "name": "The Broken Captain", "hp": 270.0, "h": 1.98, "r": .50, "intro": "It is still waiting for the order to stop.", "teach": ["bash", "cleave", "chop", "thrust"]},
-	"warden_quiet": {"base": "stalker", "name": "The Quiet One", "hp": 255.0, "h": 1.84, "r": .42, "intro": "You will not hear it either.", "teach": ["twin", "lunge", "sweep"]},
-	"warden_castellan": {"base": "castellan", "name": "The Castellan", "hp": 340.0, "h": 2.10, "r": .52, "intro": "He stands when you enter. He was raised properly.", "teach": ["sweep", "judge", "advance", "sentence"]},
+	"warden_cook": {"base": "brute", "name": "The Carver", "hp": 230.0, "h": 2.12, "r": .54, "intro": "Supper was at eight. It has been eight for a long time.", "teach": ["swat", "crush", "slam"], "turnline": "The Carver has remembered pudding.",
+		"late": {"flambe": {"dmg": 18, "su": 1.15, "ac": .05, "re": 1.2, "wave": 9.0, "clip": "HeavyRelease", "parry": false, "max": 26.0, "min": 0.0, "every": 8.0}, "carve": {"dmg": 19, "reach": 2.5, "su": .70, "ac": .32, "re": 1.05, "shape": "arc", "a0": 180, "a1": -180, "clip": "HeavySpin", "parry": false, "step": 1.4}}},
+	"warden_bell": {"base": "brute", "name": "The Bell Ringer", "hp": 245.0, "h": 2.08, "r": .52, "intro": "It cannot hear you beg.", "teach": ["crush", "charge", "slam"], "turnline": "He rings with his whole weight now.",
+		"late": {"peal": {"dmg": 18, "su": 1.10, "ac": .05, "re": 1.2, "wave": 11.0, "clip": "HeavyRelease", "parry": false, "max": 26.0, "min": 0.0, "every": 6.0}}},
+	"warden_blind": {"base": "archer", "name": "The Blind Marksman", "hp": 215.0, "h": 1.80, "r": .42, "intro": "It put them out itself. It says the aim improved.", "teach": ["aimed", "double", "precision"], "turnline": "He stops aiming at you, and aims at where you will be.",
+		"late": {"rain": {"dmg": 14, "su": 1.0, "ac": .05, "re": 1.1, "rain": 6, "clip": "BowAiming", "parry": false, "min": 2.0, "max": 26.0, "every": 8.0}}},
+	"warden_candle": {"base": "shaman", "name": "The Candle Eater", "hp": 235.0, "h": 1.80, "r": .42, "intro": "Its mouth is full of wax and light.", "teach": ["bolt", "pool", "burst"], "turnline": "It swallows, and its ribs light up.",
+		"late": {"flare": {"dmg": 17, "su": 1.10, "ac": .05, "re": 1.2, "wave": 9.0, "clip": "HeavyRelease", "parry": false, "max": 26.0, "min": 0.0, "every": 8.0}, "spit": {"dmg": 11, "su": .42, "ac": .05, "re": .35, "arrow": 17.0, "bolt": true, "clip": "ThrowR"}}},
+	"warden_captain": {"base": "warrior", "name": "The Broken Captain", "hp": 270.0, "h": 1.98, "r": .50, "intro": "It is still waiting for the order to stop.", "teach": ["bash", "cleave", "chop", "thrust"], "turnline": "It has forgotten the rest of the company.",
+		"late": {"charge": {"dmg": 20, "reach": 2.2, "su": .72, "ac": .26, "re": 1.0, "shape": "thrust", "clip": "ShieldBash", "parry": false, "step": 3.8, "min": 2.8, "max": 6.0}, "whirl": {"dmg": 19, "reach": 2.4, "su": .72, "ac": .34, "re": 1.0, "shape": "arc", "a0": 180, "a1": -180, "clip": "HeavySpin", "parry": false, "step": 1.6}}},
+	"warden_quiet": {"base": "stalker", "name": "The Quiet One", "hp": 255.0, "h": 1.84, "r": .42, "intro": "You will not hear it either.", "teach": ["twin", "lunge", "sweep"], "turnline": "The ward goes dark at one end, and then at the other.",
+		"late": {"rounds": {"dmg": 16, "reach": 3.0, "su": .48, "ac": .18, "re": .70, "shape": "thrust", "clip": "Stab1", "step": 3.4, "min": 2.6, "max": 6.4}, "last": {"dmg": 15, "reach": 2.3, "su": .55, "ac": .30, "re": .8, "shape": "arc", "a0": 180, "a1": -180, "clip": "HeavySpin", "parry": false}}},
+	"warden_castellan": {"base": "castellan", "name": "The Castellan", "hp": 340.0, "h": 2.10, "r": .52, "intro": "He stands when you enter. He was raised properly.", "teach": ["sweep", "judge", "advance", "sentence"], "turnline": "The Castellan puts down his gloves, and reads what is written there.",
+		"late": {"verdict": {"dmg": 24, "su": 1.10, "ac": .05, "re": 1.2, "wave": 11.0, "clip": "HeavyRelease", "parry": false, "max": 26.0, "min": 1.5, "every": 7.0}, "gavel": {"dmg": 22, "reach": 2.6, "su": .68, "ac": .34, "re": .95, "shape": "arc", "a0": 180, "a1": -180, "clip": "HeavySpin", "parry": false, "step": 1.8}}},
 	"champion": {"base": "champion", "name": "The Goblin Champion", "hp": 300.0, "h": 2.05, "r": .5, "intro": "It climbed higher than any of them.", "teach": ["heavy", "quick", "lunge", "breaker"], "turnline": "The Champion forgets its caution.",
 		"late": {"quake": {"dmg": 22, "su": 1.10, "ac": .05, "re": 1.3, "wave": 11.0, "clip": "HeavyRelease", "parry": false, "max": 26.0, "min": 2.0, "every": 8.0}}},
 }
@@ -322,6 +351,8 @@ const TITLES := {
 	"known": {"name": "Known to the Watch", "desc": "+3% status resistance.", "res": .03, "src": "Give the guards a reason five times."},
 	"cellar_rat": {"name": "Cellar Rat", "desc": "Traps wound you 5% less, +3% damage.", "trap": .05, "dmg": .03, "src": "Clear Floor 2."},
 	"soft_shoes": {"name": "Soft Shoes", "desc": "+2% movement, +3% weak-point damage.", "move": .02, "weak": .03, "src": "Let the Cold Store sleep."},
+	"well_behaved": {"name": "Well Behaved", "desc": "+3% movement, +2% weak-point damage.", "move": .03, "weak": .02, "src": "Be quiet enough for the Quiet One."},
+	"of_the_tenth": {"name": "Of the Tenth", "desc": "+4% gold, +3% weak-point damage.", "gold": .04, "weak": .03, "src": "Clear Floor 10."},
 }
 
 ## Marks: what the Tower writes on you while it hurts you. Earned by living through things, kept through death.

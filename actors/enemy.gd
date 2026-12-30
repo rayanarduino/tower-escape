@@ -75,6 +75,7 @@ var calm := false                   ## wants no part of it: sees nobody, answers
 var asleep := false                 ## wakes for noise or a blow, not for a careful shadow
 var elite := false
 var stolen := 0                     ## gold a Cutpurse is running with
+var sheltered := 0.0                ## share of every blow a standing standard takes for it
 var _roused := 0.0                  ## how long a horn's courage lasts
 var _feint := 0.0                   ## moment a false start is dropped, 0 for an honest swing
 var _beg_t := 0.0
@@ -256,9 +257,27 @@ func _nav(to: Vector3, dt: float) -> Vector3:
 	else: _stuck = maxf(0, _stuck - dt * 2)
 	_last_p = global_position
 	while _path_i < _path.size() and Vector2(_path[_path_i].x - global_position.x, _path[_path_i].z - global_position.z).length() < .35: _path_i += 1
-	if _path_i >= _path.size(): return Vector3.ZERO
+	_wedge = _wedge + dt if _stuck > 0 and _round_t <= 0 else maxf(0, _wedge - dt * .5)
+	if _round_t > 0: _round_t -= dt; _path_t = 0; return _round * _speed
+	if _path_i >= _path.size(): return _step_out(to)
+	if _wedge > .7: # pushing against something the route thinks is passable: back off and come at it from the side
+		_wedge = 0; _tries += 1; var b := _path[_path_i] - global_position; b.y = 0; var w := _way_round(b.normalized(), [1.3, -1.3, 2.0, -2.0, 2.8] if _tries % 2 else [-1.3, 1.3, -2.0, 2.0, 2.8]); if w != Vector3.ZERO:
+			_round_t = .6; global_position += Vector3(0, .06, 0) + w.normalized() * .12 # feet pinned between the floor and the edge of a slope cannot slide in any direction: pick them up. The way there was just tested, from this height
+			return w
 	var d := _path[_path_i] - global_position; d.y = 0
 	return (d.normalized() * _speed + _separate()).limit_length(_speed)
+
+## The clearest way towards a goal that no route leads to: a prop has cut this corner off the map, but a body can still walk out of it. Against a wall, stand still as before.
+func _step_out(to: Vector3) -> Vector3:
+	var d := to - global_position; if absf(d.y) > .8: return Vector3.ZERO
+	d.y = 0; if d.length() < 1.5: return Vector3.ZERO
+	return _way_round(d.normalized(), [0.0, .5, -.5, 1.0, -1.0, 1.5, -1.5])
+## Picks the first of these turns with half a stride of free ground, and keeps to it for a moment, so that nobody dithers on the spot.
+func _way_round(d: Vector3, turns: Array) -> Vector3:
+	for a: float in turns:
+		var v := d.rotated(Vector3.UP, a); if not test_move(global_transform.translated(Vector3(0, .06, 0)), v * .5): _round = v; _round_t = .45; return v * _speed
+	return Vector3.ZERO
+var _round := Vector3.ZERO; var _round_t := 0.0; var _wedge := 0.0; var _tries := 0
 
 func _separate() -> Vector3:
 	var s := Vector3.ZERO
@@ -598,6 +617,7 @@ func take(dmg: float, a: Dictionary, loc: float, pt: Vector3) -> bool:
 	if ai == A.SCRIPT and encounter == "duel":   # he lets nobody win before the bow
 		Sfx.at("parry", pt, 0, .8); world.fx(pt, "parry"); if world.has_method("start_duel"): world.call("start_duel", self)
 		return false
+	if sheltered > 0 and not a.get("status", false): dmg *= 1.0 - sheltered
 	hp -= dmg
 	if immortal and hp <= 0: hp = max_hp
 	if ai == A.ATTACK and _atk.get("horn", false) and not a.get("status", false) and _t < _atk.su: _horn_done = true; rig.posture = ""; _mode(A.COMBAT); _cool = 1.2; Sfx.at("gob_hurt", eye(), 2, 1.3); world.player.event.emit("good", "Horn silenced"); Game.feat("horn")

@@ -79,10 +79,18 @@ func _check(d: float) -> void:
 		var ids := {}; for it in c.inv: if ids.has(it.uid): fail("two items share a number")
 		for it in c.inv: ids[it.uid] = 1
 	var open_: bool = m.panel != null and is_instance_valid(m.panel)
-	if not m._busy and get_tree().paused and not open_: still += d; if still > 1.5: fail("paused with no menu open")
-	elif not m._busy and not get_tree().paused and open_ and not m.panel.is_queued_for_deletion(): still += d; if still > 1.5: fail("menu open but the game runs on: " + m.panel.kind)
+	if not m._busy and get_tree().paused and not open_:
+		still += d
+		if still > 1.5: fail("paused with no menu open")
+	elif not m._busy and not get_tree().paused and open_ and not m.panel.is_queued_for_deletion():
+		still += d
+		if still > 1.5: fail("menu open but the game runs on: " + m.panel.kind)
 	else: still = 0
-	if m._busy: panel_t += d; if panel_t > 12: fail("stuck loading")
+	if m._busy:
+		panel_t += d
+		if panel_t > 12: fail("stuck loading")
 	else: panel_t = 0
-	if p.dead and not open_ and not m._busy: set_meta("dead", float(get_meta("dead", 0.0)) + d); if float(get_meta("dead")) > 6: fail("dead with no way on")
+	if p.dead and not open_ and not m._busy:
+		set_meta("dead", float(get_meta("dead", 0.0)) + d)
+		if float(get_meta("dead")) > 6: fail("dead with no way on")
 	else: set_meta("dead", 0.0)

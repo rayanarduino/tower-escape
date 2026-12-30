@@ -37,6 +37,42 @@ const LIST := {
 	"keys_left": {"g": 1, "name": "Within Reach", "how": "Leave the Keeper's keys where they can be found."},
 	"lullaby": {"g": 1, "name": "Let Them Sleep", "how": "Leave the Cold Store without waking anyone.", "title": "soft_shoes"},
 	"casks": {"g": 1, "name": "Last Orders", "how": "Cross the Cask Run without being hit."},
+	# ---- Floor 3
+	"f3_in": {"g": 1, "name": "Up, Then", "how": "Set foot on Floor 3."},
+	"f3_clear": {"g": 1, "name": "Every Third Step", "how": "Clear Floor 3 on any difficulty."},
+	"balanced": {"g": 1, "name": "Five", "how": "Open a gate on the Long Stair by weight alone."},
+	"skittles": {"g": 1, "name": "Skittles", "how": "Knock down two at once with one stone."},
+	"let_sitter": {"g": 1, "name": "Only a Moment", "how": "Let somebody else hold it."},
+	# ---- Floors 4 to 10
+	"f4_in": {"g": 1, "name": "Mind the Ovens", "how": "Set foot on Floor 4."},
+	"f4_clear": {"g": 1, "name": "Compliments to Nobody", "how": "Clear Floor 4 on any difficulty."},
+	"well_done": {"g": 1, "name": "Well Done", "how": "Let an oven finish a fight for you."},
+	"supper": {"g": 1, "name": "Supper Is Served", "how": "Give the Scullery what it is waiting for."},
+	"let_carver": {"g": 1, "name": "Past Eight", "how": "Let the Carver finish its shift."},
+	"f5_in": {"g": 1, "name": "Ears", "how": "Set foot on Floor 5."},
+	"f5_clear": {"g": 1, "name": "Halfway to the Castellan", "how": "Clear Floor 5 on any difficulty."},
+	"braced": {"g": 1, "name": "Still Standing", "how": "Keep your feet through five tolls on one climb."},
+	"enough": {"g": 1, "name": "Enough Is Enough", "how": "Ring until nobody wants to fight."},
+	"let_ringer": {"g": 1, "name": "The Kindest Thing", "how": "Give the Bell Ringer some quiet."},
+	"f6_in": {"g": 1, "name": "Hands Out in Front", "how": "Set foot on Floor 6."},
+	"f6_clear": {"g": 1, "name": "Seen Through", "how": "Clear Floor 6 on any difficulty."},
+	"morning": {"g": 1, "name": "Good Morning", "how": "Leave a room in the Gallery with no dark in it."},
+	"let_marksman": {"g": 1, "name": "Warm", "how": "Show the Blind Marksman something he can feel."},
+	"f7_in": {"g": 1, "name": "Please Be Seated", "how": "Set foot on Floor 7."},
+	"f7_clear": {"g": 1, "name": "Nine Hundred Candles", "how": "Clear Floor 7 on any difficulty."},
+	"amen": {"g": 1, "name": "Amen", "how": "End a service properly."},
+	"let_eater": {"g": 1, "name": "Lights Out", "how": "Leave the Candle Eater nothing to eat."},
+	"f8_in": {"g": 1, "name": "Reporting", "how": "Set foot on Floor 8."},
+	"f8_clear": {"g": 1, "name": "The Line Breaks", "how": "Clear Floor 8 on any difficulty."},
+	"as_you_were": {"g": 1, "name": "As You Were", "how": "Tell the soldiers what nobody told them."},
+	"let_captain": {"g": 1, "name": "You May Stop Now", "how": "Deliver an order that is very late."},
+	"f9_in": {"g": 1, "name": "Slippers", "how": "Set foot on Floor 9."},
+	"f9_clear": {"g": 1, "name": "Discharged", "how": "Clear Floor 9 on any difficulty."},
+	"let_nurse": {"g": 1, "name": "That Is Better", "how": "Be quiet enough for the Quiet One.", "title": "well_behaved"},
+	"f10_in": {"g": 1, "name": "State Your Business", "how": "Set foot on Floor 10."},
+	"f10_clear": {"g": 1, "name": "The Castle Below", "how": "Clear Floor 10 on any difficulty.", "title": "of_the_tenth"},
+	"next": {"g": 1, "name": "Forty-Four", "how": "Wait your turn."},
+	"let_castellan": {"g": 1, "name": "Not Guilty", "how": "Have somebody to speak for you, or something to read."},
 	# ---- the fight
 	"first_fall": {"g": 2, "name": "Everyone's First", "how": "Fall in the Tower.", "tally": ["falls", 1]},
 	"ten_falls": {"g": 2, "name": "Regular Customer", "how": "Fall ten times, and go back.", "tally": ["falls", 10], "title": "frequent_faller"},
@@ -56,6 +92,14 @@ const LIST := {
 	"tour": {"g": 3, "name": "Settled In", "how": "Step inside every shop on the avenue, and the castle hall."},
 	"vandal": {"g": 3, "name": "Property Damage", "how": "Break 25 things that were not yours.", "tally": ["broken", 25], "title": "barrels_enemy"},
 	"meals": {"g": 3, "name": "Usual Table", "how": "Eat five meals in town.", "tally": ["meals", 5]},
+	"road_tidewick": {"g": 3, "name": "Downhill All the Way", "how": "Walk the south road to Tidewick."},
+	"road_highcairn": {"g": 3, "name": "You Did Not Bring a Coat", "how": "Walk the west road to Highcairn."},
+	"low_tide": {"g": 3, "name": "Under the Floorboards", "how": "Reach the lighthouse on foot, across the bottom of the sea."},
+	"shells": {"g": 3, "name": "Good Business", "how": "Sell thirty shells to Pim Cockle."},
+	"argue": {"g": 3, "name": "Your Turn", "how": "Watch the lighthouse answer the Tower, from the gallery."},
+	"ore": {"g": 3, "name": "Something You Would Kick", "how": "Bring Nella Voss a piece of star iron."},
+	"stone": {"g": 3, "name": "One More Stone", "how": "Add seven stones to the cairn, on seven different days."},
+	"deep": {"g": 3, "name": "The Other Direction", "how": "Ride the lift to the bottom of Highcairn, and climb back out by the stairs."},
 	"talk": {"g": 3, "name": "Good Neighbour", "how": "Speak with 20 different people.", "title": "neighbour"},
 	"watched": {"g": 3, "name": "Known to the Watch", "how": "Give the guards a reason five times.", "tally": ["warned", 5], "title": "known"},
 }
@@ -91,7 +135,8 @@ const CALLED := {
 }
 
 ## Items that only a Warden drops, once each. The rule is what makes them worth wearing.
-const RELIC := {"warden_easy": "coat", "warden_iron": "bulwark", "warden_ash": "cinder_ring", "warden_shaman": "thread", "champion": "belt", "warden_keys": "spare_key"}
+const RELIC := {"warden_easy": "coat", "warden_iron": "bulwark", "warden_ash": "cinder_ring", "warden_shaman": "thread", "champion": "belt", "warden_keys": "spare_key",
+	"warden_sitter": "cushion", "warden_cook": "apron", "warden_bell": "clapper", "warden_blind": "blindfold", "warden_candle": "last_wick", "warden_captain": "epaulette", "warden_quiet": "slippers", "warden_castellan": "signet"}
 
 ## Tidy counts for the page. Secrets are left out of both numbers until earned.
 static func counts(have: Dictionary) -> Array:

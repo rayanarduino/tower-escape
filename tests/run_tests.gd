@@ -71,7 +71,7 @@ func trials(G: Node) -> void:
 	G.set_floor(1); G.begin_trial(3); h = G.bank(); ok(h.omen and "Hell" in G.modes(), "a flawless Nightmare clear reveals Hell"); G.set_difficulty("Hell"); ok(G.profile.difficulty == "Hell", "Hell can be chosen once found"); G.begin_trial(3); h = G.bank(); ok(not h.omen, "the omen comes once")
 	G.profile = keep.duplicate(true); G.profile.clears = {"2:Nightmare": {"n": 1, "flawless": true, "best": 1.0}, "1:Hard": {"n": 1, "flawless": true, "best": 1.0}}; ok("Hell" not in G.modes(), "no other flawless clear reveals Hell")
 	# floors open one at a time
-	ok(Floors.count() == 2, "two floors are released"); Floors.released = 99
+	ok(Floors.count() == 10, "ten floors are released"); Floors.released = 99
 	G.profile = keep.duplicate(true); G.set_floor(5); ok(G.profile.floor == 1, "cannot skip ahead"); G.begin_trial(3); h = G.bank(); ok(h.floor == 1 and G.profile.floor == 2 and G.top_floor() == 2, "a clear opens the next floor"); G.begin_trial(3); ok(G.trial_floor() == 2, "trial remembers its floor"); h = G.bank(); ok(h.floor == 2 and h.titles.is_empty() and G.profile.clears.has("2:" + h.mode), "Floor 2 banks as Floor 2"); G.profile = keep; G.save(); Floors.released = 1
 	for i in range(2, Floors.drafted() + 1):
 		var q := Floors.get_floor(i); ok(Data.BOSS.has(q.boss) and Looks.PRESETS.has(q.boss), "Floor %d has a Warden" % i); ok(q.secret <= q.rooms.size() and q.rooms[q.secret - 1][0] not in ["thorns", "seals"], "Floor %d hides its secret in a fair room" % i)
@@ -158,12 +158,13 @@ func deeds(G: Node) -> void:
 	G.tally("kills", 99); ok(not G.profile.feats.has("hundred"), "ninety-nine is not a hundred"); G.tally("kills"); ok(G.profile.feats.has("hundred") and "goblin_bane" in G.profile.titles, "the hundredth counts"); G.profile.trial.lives = 1; G.die()
 	ok(G.profile.feats.has("hundred") and "goblin_bane" in G.profile.titles and G.tallied("kills") == 100, "a lost climb keeps its deeds"); ok(G.open(3) and G.profile.feats.has("freed") and G.tallied("kills") == 100, "deeds are saved")
 	var secret: Array = Deeds.LIST.keys().filter(func(k: String) -> bool: return Deeds.LIST[k].get("secret", false)); ok("f1_hell" in secret and Deeds.counts({})[1] == Deeds.LIST.size() - secret.size(), "secrets are not even counted")
-	for k in Deeds.LIST: var d: Dictionary = Deeds.LIST[k]; ok(not d.has("title") or Data.TITLES.has(d.title), "deed %s names a real title" % k); ok(d.get("secret", false) or not String(d.how + d.name).to_lower().contains("hell"), "deed %s gives nothing away" % k)
+	for k in Deeds.LIST: var d: Dictionary = Deeds.LIST[k]; ok(not d.has("title") or Data.TITLES.has(d.title), "deed %s names a real title" % k); ok(d.get("secret", false) or not String(d.how + " " + d.name).to_lower().replace("shell", "").contains("hell"), "deed %s gives nothing away" % k)
 	for m in Data.WATCH_LINE: ok(m != "Hell", "the gate says nothing about it")
 	# rewards: three offers, one hand
 	G.begin_trial(11); G.set_flag("tamsin_free"); var r: Dictionary = G.bank(1); ok(r.offers.size() == 3 and G.profile.offer.size() == 3, "three things are offered"); ok(G.profile.story.get("tamsin", "") == "freed", "she got out"); ok(G.open(3) and G.profile.offer.size() == 3, "the offer waits if the game closes")
 	var p0: int = G.profile.points; ok(G.take_offer(1) != "" and G.profile.points > p0 and G.profile.offer.is_empty(), "one is taken"); ok(G.take_offer(0) == "", "and only one")
 	var th: Dictionary = G.add_item(G.profile, "coat"); G.equip(th.uid); ok(G.rule("coat") and G.stats().armor > 0, "a relic is worn"); ok(G.sell(th.uid) != "", "a relic cannot be sold")
+	for q in ["cushion", "apron", "clapper", "slippers"]: var ri: Dictionary = G.add_item(G.profile, q); G.equip(ri.uid); ok(G.rule(Data.ITEMS[q].rule), "%s works when it is worn" % q)
 	for m in Data.MODES: for sd in 6: ok(Watch.hall(m, sd).size() >= 2 and Watch.gauntlet(m, sd).size() >= 2 and Watch.event(m, sd) == Watch.event(m, sd), "a watch for %s" % m)
 	# a save from before any of this existed, closed in the middle of a climb
 	G.create(3, "Old", false, "Ranger", "Normal"); G.begin_trial(2)

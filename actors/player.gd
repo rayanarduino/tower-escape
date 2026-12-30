@@ -220,6 +220,7 @@ func _physics_process(dt: float) -> void:
 		if buffs[k] <= 0: buffs.erase(k)
 	_tick_status(dt)
 	if dead: return
+	_sit_still(dt)
 	hist.push_back(global_position)
 	if hist.size() > 31: hist.pop_front()
 	var bow := wid() == "bow"
@@ -362,7 +363,13 @@ func _land(drop: float) -> void:
 	rig.land(clampf(drop / 2.2, .12, 1.0) * (1.0 if Vector2(velocity.x, velocity.z).length() < 1.5 else .6))
 	Sfx.at("step", global_position, 0); world.make_noise(global_position, 5.0 * _quiet(), "step")
 
-func _quiet() -> float: return (.7 if Game.cur().cls == "Ranger" else 1.0) * (1.0 - Game.mark_val("hush"))
+func _quiet() -> float: return (.7 if Game.cur().cls == "Ranger" else 1.0) * (1.0 - Game.mark_val("hush")) * (.5 if Game.rule("slippers") else 1.0)
+## What a relic adds to a blow, right now.
+var _guarded := NEVER
+func _favor() -> float: return (1.25 if now() - _guarded < 2.0 and Game.rule("clapper") else 1.0) * (1.15 if roll_start > 0 and now() - roll_start < ROLL_TIME + 1.5 and Game.rule("blindfold") else 1.0)
+## The Sitter's way of mending: do nothing, for as long as it takes.
+func _sit_still(dt: float) -> void:
+	if hp > 0 and hp < st.max_hp * .5 and velocity.length_squared() < .01 and now() - _last_hit_t > 6.0 and state == S.FREE and Game.rule("cushion") and not world.enemies.any(func(e: Variant) -> bool: return is_instance_valid(e) and not e.dead and e.engaged()): hp = minf(st.max_hp * .5, hp + 1.5 * dt); hp_changed.emit()
 
 func _steps(dt: float) -> void:
 	var s := Vector2(velocity.x, velocity.z).length()
@@ -459,7 +466,7 @@ func receive(from: Node3D, atk: Dictionary, point: Vector3, dir := Vector3.ZERO)
 	if not r.block and _fresh_room and Game.rule("coat"): dmg *= .5
 	if dmg > 0 and not r.block: _fresh_room = false
 	if r.block:
-		_block_used = true
+		_block_used = true; _guarded = now()
 		Game.count(wid(), "blocks")
 		if r.perfect_block:
 			Game.count("*", "perfect_block_all"); _reward_mp(); Sfx.at("perfect_block", point, 1); event.emit("good", "Perfect Block"); last_guard = now()
@@ -492,6 +499,8 @@ var last_mid := ""
 func hurt(dmg: float, cause: String, point := Vector3.ZERO, to := Vector3.ZERO) -> void:
 	if dead or dmg <= 0: return
 	if world.safe: event.emit("bad", "Struck. In the tower that costs %d HP." % roundi(dmg)); Sfx.at("hit_blunt", chest()); _kick(-to, .3); return
+	if cause in ["The Ovens", "Burn"] and Game.rule("apron"): dmg *= .5
+	if Game.rule("epaulette") and world.enemies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not e.dead and e.engaged() and e.global_position.distance_to(global_position) < 5.0).size() >= 2: dmg *= .88
 	if cause in ["The Path of Thorns", "The Arrow Walk", "The Cask Run"]: dmg *= (1.0 - Game.mark_val("thorn")) * (1.0 - Rules.title_sum(Game.cur().eq_titles, "trap")); Game.suffer("thorn", dmg)
 	elif cause in ["Poison", "Burn"]: Game.suffer("blood", dmg)
 	else: dmg *= 1.0 - Game.mark_val("hide"); if dmg < hp: Game.suffer("hide", dmg)
@@ -551,7 +560,7 @@ func _strike(a: Dictionary) -> void:
 	var sp: float = st.aspd * (1.25 if buffs.has("blood_rush") else 1.0) * (1.12 if hp < st.max_hp * .5 and Game.rule("belt") else 1.0)
 	a.su /= sp; a.ac /= sp; a.re = a.re / sp * (.85 if Game.passive("rapid_recovery") else 1.0)
 	if buffs.has("long_reach"): a.reach *= 1.3
-	a["mult"] = st.dmg_mult; a["weapon"] = wid(); a["snap_weapon"] = st.weapon
+	a["mult"] = st.dmg_mult * _favor(); a["weapon"] = wid(); a["snap_weapon"] = st.weapon
 	_atk = a; _hit = {}; _swing_done = false; _dash = Vector3.ZERO; _go(S.ATTACK); blocking = false
 	_step_to = Vector3.ZERO; _mark_foe = null
 	if not a.has("dash") and a.shape != "ring": _reach_for(a)
@@ -700,7 +709,7 @@ func aim_point() -> Vector3:
 func muzzle() -> Vector3: return global_position + Vector3(0, 1.45, 0) + fwd() * .35 - fwd().cross(Vector3.UP) * .12
 
 func _loose() -> void:
-	var w := weapon(); var a := {"dmg": w.dmg * (Data.HEAVY.dmg if _draw_heavy else 1.0), "mult": st.dmg_mult, "weapon": "bow", "arrow": true, "re": w.re * (Data.HEAVY.re if _draw_heavy else 1.0) / st.aspd, "range": w.reach}
+	var w := weapon(); var a := {"dmg": w.dmg * (Data.HEAVY.dmg if _draw_heavy else 1.0), "mult": st.dmg_mult * _favor(), "weapon": "bow", "arrow": true, "re": w.re * (Data.HEAVY.re if _draw_heavy else 1.0) / st.aspd, "range": w.reach}
 	var v := 38.0 if _draw_heavy else 34.0
 	if not _cast.is_empty(): a.merge(_cast, true); a["mult"] = st.dmg_mult; a["weapon"] = "bow"; v = a.get("vel", v)
 	if a.has("spell"): a["bolt"] = true; a["weapon"] = wid(); if not a.has("col"): a["col"] = Color(1, .45, .12)
@@ -808,7 +817,7 @@ func _begin_heal() -> void:
 func _heal() -> void:
 	if _t < 1.1: return
 	var p: Dictionary = Data.POTIONS[_drink]; Game.cur().potions[_drink] -= 1
-	hp = minf(st.max_hp, hp + p.get("hp", 0.0)); mp = minf(st.max_mp, mp + p.get("mp", 0.0))
+	var more := 1.25 if Game.rule("wick") else 1.0; hp = minf(st.max_hp, hp + p.get("hp", 0.0) * more); mp = minf(st.max_mp, mp + p.get("mp", 0.0) * more)
 	Game.run("potion", 1); Sfx.at("heal", chest(), -3); world.fx(chest(), "heal"); hp_changed.emit(); _go(S.FREE)
 
 func _begin_swap() -> void:

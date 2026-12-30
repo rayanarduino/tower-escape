@@ -23,7 +23,7 @@ func scripts() -> void:
 		for sub in da.get_directories(): if not sub.begins_with("."): todo.append(d.path_join(sub))
 		for f in da.get_files():
 			if not f.ends_with(".gd"): continue
-			var s: Script = load(d.path_join(f)); n += 1; ok(s != null and s.can_instantiate(), "script loads: " + d.path_join(f))
+			var s: Script = load(d.path_join(f)); n += 1; ok(s != null and s.can_instantiate(), "script loads: " + d.path_join(f)); ok(_else_trap(FileAccess.get_file_as_string(d.path_join(f))) == "", "an else that belongs to the wrong if: %s %s" % [f, _else_trap(FileAccess.get_file_as_string(d.path_join(f)))])
 	ok(n > 60, "found the scripts (%d)" % n)
 
 ## The realistic street stands on the town's own plots, and its kit keeps every outline.
@@ -64,6 +64,8 @@ func swings() -> void:
 			var o := Swings.at(p, t); ok(o.size() == 6 and (o[1] as Vector3).is_normalized() and (o[0] as Vector3).is_finite(), "%s sampled at %.2f s" % [id, t])
 
 func saves() -> void:
+	for a: Array in [["-s", "C:/x/y.gd"], ["--script", "tools/overhead.gd"], ["res://tests/fast.tscn"], ["res://tools/town_test.tscn"], ["tools\\cities_test.tscn"]]: ok(SaveStore.home(PackedStringArray(a)) != SaveStore.HOME, "%s keeps away from the player's saves" % str(a))
+	ok(SaveStore.home(PackedStringArray([])) == SaveStore.HOME and SaveStore.home(PackedStringArray(["--path", ".", "--resolution", "960x540"])) == SaveStore.HOME, "playing uses the player's saves"); ok(SaveStore.dir != SaveStore.HOME, "this test does too")
 	var keep := SaveStore.dir; SaveStore.dir = "user://fast_%d/" % OS.get_process_id()
 	var d := SaveStore.blank("Ada", false, "Knight"); d.gold = 777
 	ok(SaveStore.write(0, d), "a slot writes"); ok(int(SaveStore.read(0).get("gold", 0)) == 777, "and reads back")
@@ -86,13 +88,19 @@ func city() -> void:
 	ok(Hours.forecast(0, 12) == "clear", "the first day is clear"); var kinds := {}; for d in 64: for h in [1.0, 7.0, 13.0, 19.0]: kinds[Hours.forecast(d, h)] = 1; ok(Hours.forecast(d, h) == Hours.forecast(d, h), "weather repeats")
 	ok(kinds.size() == 4, "all four kinds of weather happen: %s" % [kinds.keys()])
 	ok(Hours.words(0.0) == "12:00 in the morning" and Hours.words(13.6) == "1:30 in the afternoon" and Hours.words(23.9) == "11:30 at night", "the hour in words"); var s := {}; Hours.fresh(s); ok(s.hour == 10.0 and s.day == 0, "an old save starts at ten in the morning")
-	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])
+	for f in range(2, 11): var wd: String = Floors.get_floor(f).boss; ok(Deeds.RELIC.has(wd), "the Warden of Floor %d leaves something" % f)
+	var rules := {}
+	for k: String in Deeds.RELIC.values(): var it: Dictionary = Data.ITEMS.get(k, {}); ok(it.has("rule") and not rules.has(it.get("rule", "")), "%s changes a rule of its own" % k); rules[it.get("rule", "")] = 1
+	ok(Floors.mode_mult(2, "Nightmare") == 1.0 and Floors.mode_mult(3, "Normal") == 1.0 and Floors.mode_mult(3, "Nightmare") > Floors.mode_mult(3, "Hard"), "harder watches stand longer, from Floor 3")
+	for f in range(3, 11): ok(Floors.hp_mult(f) > Floors.hp_mult(f - 1) and Floors.dmg_mult(f) > Floors.dmg_mult(f - 1) and Floors.warden_mult(f) > Floors.warden_mult(f - 1), "Floor %d is harder than the one below" % f)
+	for sc: GDScript in [LongStair, Kitchens, BellLoft, Unlit, CandleChapel, Barracks, QuietWard, CastellansHall]: var cm := sc.get_script_constant_map(); ok(cm.MUTTER.all(func(x: Variant) -> bool: return x is String) and not "MUTTER +" in FileAccess.get_file_as_string(sc.resource_path), "%s: a Warden mutters words" % sc.resource_path.get_file())
+	var known := Folk.PEOPLE.map(func(p: Dictionary) -> String: return p.n); known.append_array(FarFolk.TALK.keys()); known.append_array(["Mara", "Odile", "Pell", "Tam Orrel", "Wren Hale", "Registrar Voss", "Brannoch Vey", "Steward Alwin", "Fenn, lamplighter", "Sister Aveline", "Old Corvin", "Pim", "Wick", "Lady Iselle, Castellan of Aldermere"])
 	ok(Folk.PEOPLE.size() == 30, "thirty people with a name"); for p in Folk.PEOPLE: ok(Folk.TALK.get(p.n, []).size() >= 3, p.n + " has something to say")
 	ok(Folk.here(0).size() == 30 and Folk.here(1).size() == 31 and Folk.here(2).size() == 32, "newcomers arrive with the floors"); for who in Folk.LATER: ok(not Folk.find(who).is_empty() and Folk.LATER[who].size() >= 2, who + " has a story that goes on")
 	for f in 7: for p in Folk.here(f): ok(not Folk.lines(p.n, f).is_empty() and Folk.lines(p.n, f).all(func(l: String) -> bool: return l != ""), "%s speaks after %d floors" % [p.n, f])
 	for who in Folk.LATER: ok(Folk.LATER[who].size() == 5 and Folk.lines(who, 9)[0] == Folk.LATER[who][4], who + " has five steps, and keeps the last")
 	for k: String in StreetTalk.HELLO: ok(StreetTalk.CHATS.has(k) or k == "mist", "people chat as well as greet: " + k); for c in StreetTalk.CHATS[k] if StreetTalk.CHATS.has(k) else []: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 70), "a chat that fits: " + str(c[0]))
-	for c in StreetTalk.PLAY: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 60), "a game that fits: " + str(c[0]))
+	for c in StreetTalk.PLAY + StreetTalk.WATCH + StreetTalk.COUPLE + Gossip.TALK: ok(c.size() >= 3 and c.all(func(l: String) -> bool: return l.length() > 3 and l.length() < 60), "an argument that fits: " + str(c[0]))
 	for f in [1, 2]:
 		var got := {}; for sd in 200: got[Pages.left(f, sd)[1]] = 1
 		ok(got.size() == Pages.LEFT[f].size() and Pages.left(f, 7) == Pages.left(f, 7), "every page of floor %d turns up, and stays put in a climb" % f)
@@ -152,3 +160,12 @@ func settings() -> void:
 	var was: Dictionary = S.v.duplicate(true); S.merge({"fov": 500, "deadzone": -3, "fps_cap": 60, "sens": "fast", "nonsense": 1}); ok(S.v.fov == 95 and is_equal_approx(S.v.deadzone, .05) and int(S.v.fps_cap) == 60, "numbers from an edited settings file are brought into range"); ok(S.v.sens == was.sens and not S.v.has("nonsense"), "and words where numbers belong are ignored"); S.v = was
 	for k in S.RANGE: ok(S.defaults.has(k) and is_equal_approx(float(S.in_range(k, S.defaults[k])), float(S.defaults[k])), "the default for %s is inside its range" % k)
 	var q = S.v.quality; S.v.quality = 7; S.apply(); ok(get_viewport().msaa_3d == Viewport.MSAA_4X, "an out-of-range quality from an edited settings file is read as High"); S.v.quality = q; S.apply()
+
+## `if a: x; if b: y` with an `else:` on the next line: the else belongs to b, never to a. It hid three real bugs.
+static func _else_trap(src: String) -> String:
+	var L := src.split("\n")
+	for i in L.size() - 1:
+		var t := L[i].strip_edges(); var x := L[i + 1]; var y := x.strip_edges()
+		if (y.begins_with("else") or y.begins_with("elif ")) and x.length() - x.lstrip("\t").length() == L[i].length() - L[i].lstrip("\t").length() and (t.begins_with("if ") or t.begins_with("elif ")):
+			var j := t.rfind("; if "); if j > 0 and t.find(": ", j) > 0 and t.count("\"", 0, j) % 2 == 0: return "line %d" % (i + 1)
+	return ""

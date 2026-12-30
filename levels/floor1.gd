@@ -41,7 +41,7 @@ func _ready() -> void:
 	if not hub_mode: var hr: Array = HOUR[mode]; kit.sky = hr[2]; kit.sun = hr[3]; kit.sun_e = hr[4]; env.environment.background_color = (hr[2][1] as Color).lerp(hr[2][0], .3)
 	_build(); bake_nav(kit)
 	cam = CameraRig.new(); add_child(cam)
-	var fill := OmniLight3D.new(); fill.light_color = Color(.78, .82, 1.0); fill.light_energy = .55 if self is Town else .18; fill.omni_range = 5.0; fill.shadow_enabled = false; fill.light_specular = .2; fill.position = Vector3(.8, 1.2, -.6); fill.light_cull_mask = Rig.LAYER; cam.cam.add_child(fill)
+	var fill := OmniLight3D.new(); fill.light_color = Color(.78, .82, 1.0); fill.light_energy = .55 if self is CityParts else .18; fill.omni_range = 5.0; fill.shadow_enabled = false; fill.light_specular = .2; fill.position = Vector3(.8, 1.2, -.6); fill.light_cull_mask = Rig.LAYER; cam.cam.add_child(fill)
 	var rim := OmniLight3D.new(); rim.light_color = Color(.66, .80, 1.0); rim.light_energy = 1.2; rim.omni_range = 8.5; rim.omni_attenuation = .8; rim.shadow_enabled = false; rim.light_specular = .25; rim.position = Vector3(-1.5, 1.7, -8.0); rim.light_cull_mask = Rig.LAYER; cam.cam.add_child(rim)
 	player = Player.new(); player.world = self; player.cam = cam; cam.player = player
 	var r: int = Game.profile.trial.room if Game.in_trial() else 0
@@ -531,7 +531,9 @@ func _tick_tamsin(dt: float) -> void:
 	_tam_t += dt; if _tam_t < 2.6: return
 	_tam.posture = ""; var way := [Vector3(-13.8, 0, -33.6), Vector3(-12.0, 0, -34.6), Vector3(-9.0, 0, -34.6), Vector3(-7.6, 0, -36.6)]; var d: Vector3 = way[mini(_tam_i, way.size() - 1)] - _tam.position; d.y = 0
 	if d.length() < .25:
-		if _tam_i >= way.size() - 1: _tam.motion(Vector2.ZERO); _tam.posture = "salute"; if room_i > 1: _tam.queue_free(); _tam = null
+		if _tam_i >= way.size() - 1:
+			_tam.motion(Vector2.ZERO); _tam.posture = "salute"
+			if room_i > 1: _tam.queue_free(); _tam = null
 		else: _tam_i += 1
 		return
 	_tam.position += d.normalized() * 1.9 * dt; _tam.rotation.y = lerp_angle(_tam.rotation.y, atan2(d.x, d.z), .15); _tam.motion(Vector2(0, 1.9))
@@ -602,6 +604,8 @@ func _physics_process(dt: float) -> void:
 	super(dt)
 	if player == null or player.dead: return
 	_progress(); _nearest(); _oddities(dt); _boss_flow(dt); _tick_tamsin(dt); _music(dt)
+	if Game.in_trial() and not hub_mode: _gossip.tick(self, dt)
+var _gossip := Gossip.new()
 
 func _progress() -> void:
 	var r := room_at(player.global_position)
@@ -640,7 +644,7 @@ func _nearest() -> void:
 		if absf(d.y) > 1.3: continue
 		d.y = 0; var L := d.length()
 		if L > i.reach: continue
-		var s := L + (20.0 if i.get_parent() is Person else 0.0) - (.5 if d.normalized().dot(player.fwd()) > .3 else 0.0)
+		var s := L + (20.0 if i.get_parent() is Person or i.get_parent() is Villager else 0.0) - (.5 if d.normalized().dot(player.fwd()) > .3 else 0.0)
 		if s < bs: bs = s; best = i
 	inter = best
 	if inter and not player.frozen and player.state == Player.S.FREE and player._press("interact"):

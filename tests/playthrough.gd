@@ -84,20 +84,26 @@ func use() -> void:
 	P["interact"] = 1; for i in 4: await tick()
 
 func walk(to: Vector3, tol := .7, fight_ := true) -> bool:
-	var route := func() -> PackedVector3Array: return PackedVector3Array([p.global_position, to]) if w is Town else w.path(p.global_position, to)
-	var path: PackedVector3Array = route.call(); var i := 1; var n := 0; var stuck := 0; var last := p.global_position; var rp := 0
+	var route := func() -> PackedVector3Array:
+		var straight := PackedVector3Array([p.global_position, to]); if w is Town: return straight
+		var a: PackedVector3Array = w.path(p.global_position, to) # a corner cut off by a prop has no route out, though a body walks out of it: head straight for the goal
+		return straight if a.is_empty() or a[a.size() - 1].distance_to(p.global_position) < .5 and p.global_position.distance_to(to) > 1.5 else a
+	var path: PackedVector3Array = route.call(); var i := 1; var n := 0; var stuck := 0; var last := p.global_position; var rp := 0; var side := 0
 	while p.global_position.distance_to(to) > tol:
 		if p.dead or not is_instance_valid(p): return false
 		if fight_ and not foes().is_empty(): await fight(); path = route.call(); i = 1; continue
 		if i >= path.size() or n % 60 == 59: path = route.call(); i = mini(1, path.size() - 1)
 		var q: Vector3 = path[i] if path.size() > 0 else to; var d := q - p.global_position; d.y = 0
-		if d.length() < .4: i += 1; n += 1; await tick(); if n > 2400: return false
+		if n > 600 and n % 300 == 0: out("slow walk, tick %d: at %s to %s, point %d of %s, state %d, vel %s, gates %s" % [n, p.global_position, to, i, path.slice(0, 5), p.state, p.velocity, w.gates.keys().filter(func(g: String) -> bool: return not w.gates[g].open)])
+		if d.length() < .4: i += 1; n += 1; await tick(); if n > 2400: out("gave up on %s from %s" % [to, p.global_position]); return false
 		if d.length() < .4: continue
-		face(d, .3); mv = Vector2(d.x, d.z).rotated(p.cam.yaw).normalized(); await tick(); n += 1
+		face(d, .3); mv = Vector2(d.x, d.z).rotated(p.cam.yaw).normalized(); side = maxi(side - 1, 0)
+		if side > 0: mv = mv.rotated(1.35 if rp % 2 else -1.35) # pressed against a corner: step round it, as anybody would
+		await tick(); n += 1
 		if p.global_position.distance_to(last) < .02: stuck += 1
 		else: stuck = 0
 		last = p.global_position
-		if stuck > 90: rp += 1; stuck = 0; P["jump"] = 1
+		if stuck > 90: rp += 1; stuck = 0; side = 40; P["jump"] = 1
 		if n > 2400 or rp > 3: mv = Vector2.ZERO; out("cannot reach %s from %s, path %s state %d vel %s frozen %s" % [to, p.global_position, path.slice(0, 4), p.state, p.velocity, p.frozen]); return false
 	mv = Vector2.ZERO; return true
 
@@ -111,12 +117,20 @@ func nearest() -> Enemy:
 
 func free0() -> bool: return p.state == Player.S.FREE
 func reach_of() -> float: return p.weapon().reach + .2
+## The robot cannot read a room. This stands in for a player who has seen what the floor is about: every few seconds of a fight, one candle out or one blow on the standard.
+func idea() -> void:
+	if not w is HighFloor: return
+	var h := w as HighFloor; var lit: Array = h._wicks.filter(func(W: Dictionary) -> bool: return W.room == h.room_i and W.lit); lit.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.h > b.h)
+	if lit.size() > (1 if h.fighting_warden() else 0): h.snuff(lit[0]); return
+	for d in h._dummies.duplicate():
+		if d is HighFloor.Standard and d.global_position.distance_to(p.global_position) < 14.0: d.struck({"dmg": 22.0}, d.global_position + Vector3(0, 1, 0)); return
 func fight() -> void:
 	var n := 0; var circ := 1.0
 	while not foes().is_empty() or w._boss_state in [1, 2, 3]:
 		if p.dead: return
 		n += 1
-		if n > 60 * 240: out("fight ran too long"); return
+		if n % 240 == 0: idea()
+		if n > 60 * 240: out("fight ran too long: room %d, me %s state %d, boss state %d, foes %s" % [w.room_i, p.global_position, p.state, w._boss_state, foes().map(func(e: Enemy) -> String: return "%s hp%.0f ai%d %s" % [e.id, e.hp, e.ai, e.global_position])]); return
 		if w._boss_state in [1, 2]: mv = Vector2.ZERO; await tick(); continue
 		var tgt: Node3D = nearest()
 		if tgt == null: for d in w._dummies: if d is Totem: tgt = d
@@ -246,6 +260,8 @@ var fl := 1
 func grow() -> void:
 	var g: Dictionary = G.profile; g.highest = fl - 1; g.floor = fl; g.level = 3 + int(1.3 * (fl - 1)); var pts: int = (g.level - 1) * int(Data.DIFF[mode].points); var ks := ["int" if weapon == "staff" else ("dex" if weapon == "bow" else "str"), "vit", "def"]
 	for i in pts: g.attr[ks[i % 3]] += 1
+	if fl > 2: # what two or more banked floors have left in a climber's hands: a Warden's gift each time, and the chests
+		var worn := OS.get_environment("GEAR"); var rar := mini(int(Data.DIFF[mode if worn == "" else worn].rarity) + int(fl >= 7), 4); for id in [weapon, "head", "chest", "legs", "boots", "ring_keen", "ring_hale"].slice(0, 2 + fl): var it: Dictionary = G.add_item(g, id, rar); g.equip[{"ring_keen": "acc1", "ring_hale": "acc2"}.get(id, G.slot_of(id))] = it.uid
 	g.potions.health = 5; g.skills.append("ember_lance"); G.save()
 
 func run_tower() -> String:

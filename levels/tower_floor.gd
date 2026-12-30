@@ -16,7 +16,8 @@ var _filled := {}
 var _chain_n := {}
 
 ## Floors with rooms of their own have a class of their own.
-static func make(n: int) -> TowerFloor: return load("res://levels/cellars.gd").new() if n == 2 else TowerFloor.new()
+const OWN := {2: "cellars", 3: "long_stair", 4: "kitchens", 5: "bell_loft", 6: "unlit", 7: "candle_chapel", 8: "barracks", 9: "quiet_ward", 10: "castellan"}
+static func make(n: int) -> TowerFloor: return load("res://levels/%s.gd" % OWN[n]).new() if OWN.has(n) else TowerFloor.new()
 
 func _build() -> void:
 	fl = Game.trial_floor(); recipe = Floors.get_floor(fl); boss_room = recipe.rooms.size() + 1
@@ -125,7 +126,7 @@ func _k_lane(_i: int, q: Dictionary, L: float) -> void:
 func _k_dais(_i: int, q: Dictionary, L: float) -> void:
 	kit.box("wall", at(q, 0, 11.5, .6), Vector3(7.0, 1.2, 5.0)); kit.ramp(q.cx - 3.5, q.cx + 3.5, q.z0 - 6.0, 0, q.z0 - 9.0, 1.2); kit.ramp(q.cx - 3.5, q.cx + 3.5, q.z0 - 17.0, 0, q.z0 - 14.0, 1.2)
 	for x in [-2.9, 2.9]: kit.prop("candles", at(q, x, 13.4, 1.2)); kit.prop("pillar_tall", at(q, x * 2.5, 11.5), 0, Vector3(1, 1.05, 1), Vector3(1.25, 8, 1.25))
-	kit.light(at(q, 0, 11.5, 4.4), kit.flame, 2.2, 10); kit.brazier(at(q, -8.4, 3.2), true); kit.brazier(at(q, 8.4, 3.2)); _wall_torch(q, 17.0); _wall_torch(q, 16.0, false); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 0, 170); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 190, 350); _clutter(q, [[8.6, L - 2.2], [-8.6, L - 2.2]]); _banners(q)
+	kit.light(at(q, 0, 11.5, 4.4), kit.flame, 2.2, 10); kit.brazier(at(q, -8.4, 3.2), true); kit.brazier(at(q, 8.4, 3.2)); _wall_torch(q, 17.0); _wall_torch(q, 16.0, false); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 0, 170); kit.arc_band(at(q, 0, 11.5, 1.212), 1.7, 1.85, 190, 350); _clutter(q, [[9.3, L - 1.5], [-9.3, L - 1.5]]); _banners(q)
 func _k_crypt(i: int, q: Dictionary, _L: float) -> void:
 	for z in [4.4, 13.4]: for x in [-4.6, 4.6]:
 		if recipe.secret == i and x < 0 and absf(z - 9.0) < 2.5: continue
@@ -240,9 +241,9 @@ func _fill(i: int) -> void:
 
 func spawn(eid: String, pos: Vector3, yaw := 0.0, enc := "") -> Enemy:
 	var e := super(eid, pos, yaw, enc); var hm := Floors.hp_mult(fl); var dm := Floors.dmg_mult(fl); e.def = e.def.duplicate(true)
-	if e.boss: hm = {"Easy": .75, "Normal": 1.0, "Hard": 1.15, "Nightmare": 1.3, "Hell": 1.5}[mode]
+	if e.boss: hm = {"Easy": .75, "Normal": 1.0, "Hard": 1.15, "Nightmare": 1.3, "Hell": 1.5}[mode] * Floors.warden_mult(fl)
 	else: e.def.xp = int(e.def.xp * (1 + .1 * (fl - 1))); e.def.gold = int(e.def.gold * (1 + .1 * (fl - 1)))
-	e.max_hp = roundf(e.max_hp * hm); e.hp = e.max_hp
+	e.max_hp = roundf(e.max_hp * hm * Floors.mode_mult(fl, mode)); e.hp = e.max_hp
 	for m in e.def.moves.values(): m.dmg = minf(40.0, roundf(m.dmg * dm))
 	return e
 

@@ -11,6 +11,18 @@
 
 **Floor 2.** The Cold Store is asleep: walk, do not run or swing, and you can pass. A musical box on a stool there can be wound; while it plays, nobody hears you. In the Cooperage you can fight, or pull the cord behind the first pillar on the right and wait. On the Cask Run one lane is always clear and the order repeats. In the Winch Room, clear the room and pull both chains.
 
+**Floor 3, The Long Stair.** Slabs hang on chains and sink under weight. Stand where you want to be, and let them stand where you do not. Every third step gives way.
+**Floor 4, The Kitchens.** The ovens draw in before they breathe out. Stand still for the first and be gone for the second, with somebody else in your place.
+**Floor 5, The Bell Loft.** When the great bell tolls, whoever is not braced staggers. Block on the toll, then strike.
+**Floor 6, The Unlit Gallery.** What lives here will not come into lamplight. Light the lamps and choose your ground.
+**Floor 7, The Candle Chapel.** Candles mend the choir. Put them out first.
+**Floor 8, The Broken Barracks.** While the standard stands, the line holds. Bring it down.
+**Floor 9, The Quiet Ward.** Walk. Running wakes the beds.
+**Floor 10, The Castellan's Hall.** He has heard how you came up.
+
+**Tidewick.** The tide goes out four times a day, and the board in Herring Square tells the time of it. At low water take any stairs down and walk: to the lighthouse, the wreck, and the shells that Pim buys. When the water comes back somebody will fish you out.
+**Highcairn.** Buy a coat, if only to please Garrick. The lift or the stairs go down to the bottom of the works. A vein brightens and fades: strike when it is brightest, three times. Nella Voss buys what comes out.
+
 A broken blade over an enemy means that attack cannot be parried. Block it or leave.
 
 ## Spoilers
@@ -25,3 +37,11 @@ A broken blade over an enemy means that attack cannot be parried. Block it or le
 - Some climbs have a swordsman standing in the Three Seals room. He will not start it.
 - Finishing without taking any damage earns a second title.
 - Floor 2: take the musical box, and the Keeper of Keys stops to listen to it for three seconds at half health. Taking it wakes one sleeper. After the Keeper falls, you can leave its keys by the cages. The cages are then empty on later climbs, and nobody comes to help it.
+- Floor 3: the Sitter is only there to hold the beam down. Put enough stones where he sits.
+- Floor 4: ring for supper in the first room. The Carver works until the clock says nine. Push the hand on.
+- Floor 5: the Bell Ringer hears nothing, but he feels every toll. Hold the bell still.
+- Floor 6: light every lamp in a room and nobody there wants to fight. The same is true of the Marksman.
+- Floor 7: shortest, middle, tallest. The Candle Eater relights them, so be quick.
+- Floor 8: two long notes on the horn mean stand down. The Captain is waiting to have an order read to him.
+- Floor 9: walk, and do not swing. The Quiet One listens to you not making a sound, and in the end it goes on with its rounds.
+- Floor 10: he counts who you let go on the way up. If there are enough, speak to him.
