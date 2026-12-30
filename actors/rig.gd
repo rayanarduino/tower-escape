@@ -162,7 +162,7 @@ func set_armor(chest: bool, helm: bool, tint := Color(0, 0, 0, 0)) -> void:
 	if has_meta("people"): People.tidy(self); People.helm(self, helm)
 	elif has_meta("real"): RealLook.tidy(self)
 
-func drop_mantle() -> void: for n in ["Mantle", "RealMantle", "RealShadeMantle"]: if skel.has_node(n): skel.get_node(n).visible = false
+func drop_mantle() -> void: for n in ["Mantle", "RealMantle", "RealShadeMantle"]: if skel.has_node(n): skel.get_node(n).visible = false; if has_meta("near"): get_meta("near").erase(skel.get_node(n))
 func set_weapon(prop: String, shield := false) -> void:
 	if weapon_node: weapon_node.queue_free(); weapon_node = null
 	if shield_node: shield_node.queue_free(); shield_node = null

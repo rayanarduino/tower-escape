@@ -24,10 +24,11 @@ const EYES := {"knight": "blue", "vanguard": "brown", "reaver": "amber", "sentin
 ## The bare arms against the face, which carries its own colour.
 const SKIN := {"vanguard": Color(.94, .91, .86), "sentinel": Color(.70, .63, .56), "reaver": Color(1, .99, 1.0)}
 
-static func mat(n: String, tint := Color(1, 1, 1), eye := "eye_brown") -> StandardMaterial3D:
-	var q := n.get_slice(":", 0); var key := "%s|%s|%s" % [q if q != "eye" else eye, "%.3f,%.3f,%.3f" % [tint.r, tint.g, tint.b], q]
+## `over`: hung cloth is drawn a hair nearer than it is, so a knee in a deep lunge stays under it.
+static func mat(n: String, tint := Color(1, 1, 1), eye := "eye_brown", over := 1.0) -> StandardMaterial3D:
+	var q := n.get_slice(":", 0); var key := "%s|%s|%s" % [q if q != "eye" else eye, "%.3f,%.3f,%.3f" % [tint.r, tint.g, tint.b], q + ("+%.3f" % over if over < 1.0 else "")]
 	if _mats.has(key): return _mats[key]
-	var m := StandardMaterial3D.new(); m.resource_name = n; m.vertex_color_use_as_albedo = true; m.albedo_color = tint
+	var m := StandardMaterial3D.new(); m.resource_name = n; m.use_z_clip_scale = over < 1.0; m.z_clip_scale = over; m.vertex_color_use_as_albedo = true; m.albedo_color = tint
 	match q:
 		"hair": m.albedo_texture = load(DIR + "textures/hair_diff.png"); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = .34; m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = .48; m.metallic_specular = .42; m.anisotropy_enabled = true; m.anisotropy = .6; m.albedo_color = tint
 		"scalp": m.roughness = .75; m.albedo_color = tint * .8
@@ -83,11 +84,12 @@ static func dress(r: Rig, who: String, look := {}) -> void:
 	r.worn.clear(); r.drapes.clear(); r._mats.clear()
 	for n: String in parts:
 		if look.has("only") and n not in look.only: continue
+		if n == "Hair" and look.has("gob") and not who.begins_with("gob_bug") and (parts.has("Hood") or parts.has("Cap")): continue      # hair does not grow through a helmet
 		var m := MeshInstance3D.new(); m.name = "Real" + n; m.mesh = parts[n][0]
 		if n == "Cape": # hangs from its own point, like every cape in the game
 			var at := Vector3(0, 1.478, -.128); var pv := Node3D.new(); r.attach("UpperChest", pv); pv.transform = r.skel.get_bone_global_rest(r.skel.find_bone("UpperChest")).affine_inverse() * Transform3D(Basis(), at); m.position = -at; pv.add_child(m); r.drapes.append([pv, false, 1.02]); r.set_meta("cape", m)
 		else:
-			m.skin = parts[n][1]; m.lod_bias = 4.0 if n == "Head" else (1.6 if n in ["Hair", "Beard"] else 1.0); r.skel.add_child(m); m.skeleton = NodePath("..")
+			m.skin = parts[n][1]; m.lod_bias = (1.8 if look.has("gob") else 4.0) if n == "Head" else (1.6 if n in ["Hair", "Beard"] else 1.0); r.skel.add_child(m); m.skeleton = NodePath("..")
 			if not look.has("far") and n not in ["Beard", "Belt", "Straps", "Crown", "Gloves"]: # a light copy casts the shadow
 				var sh := MeshInstance3D.new(); sh.name = "RealShade" + n; sh.mesh = m.mesh; sh.skin = m.skin; sh.lod_bias = .12; sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; r.skel.add_child(sh); sh.skeleton = NodePath("..")
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -95,7 +97,7 @@ static func dress(r: Rig, who: String, look := {}) -> void:
 			var k: String = m.mesh.surface_get_material(i).resource_name; var slot := k.get_slice(":", 1); var set_ := k.get_slice(":", 0); var tint := Color(1, 1, 1)
 			if n == "Cape" and set_ in ["cloth", "hide", "sack"]: m.set_surface_override_material(i, _cape(pal.get(slot, Color(.5, .5, .5)))); continue
 			if look.has("gob") and slot not in ["gob", "tooth", "claw", "iris"] and (set_.begins_with("leather") or set_ in ["sack", "hide"]) and pal.has(slot): var c: Color = pal[slot]; tint = Color(1, 1, 1).lerp(c * (1.15 / maxf(c.r, maxf(c.g, c.b))), .45) * (1.0 if slot != "hood" else .8); slot = "done"
-			if look.has("far") and slot == "vest" and set_ == "leather": var c: Color = pal.vest; tint = Color(1, 1, 1).lerp(c * (1.0 / maxf(c.r, maxf(c.g, c.b))), .55) * 1.7; slot = "done"
+			if look.has("far") and pal.has("vest") and slot == "vest" and set_ == "leather": var c: Color = pal.vest; tint = Color(1, 1, 1).lerp(c * (1.0 / maxf(c.r, maxf(c.g, c.b))), .55) * 1.7; slot = "done"
 			match slot:
 				"done": pass
 				"iris": tint = look.get("iris", tint)
@@ -105,7 +107,7 @@ static func dress(r: Rig, who: String, look := {}) -> void:
 				"trim": tint = pal.get("trim", tint) if set_ in ["cloth", "brass_cloth"] else tint
 				"lash": pass
 				_: tint = pal.get(slot, tint)
-			var q := mat(k, tint, "eye_" + look.get("eye", "brown"))
+			var q := mat(k, tint, "eye_" + look.get("eye", "brown"), {"Skirt": .991, "Apron": .990, "Quiver": .968}.get(n, 1.0))
 			if set_ == "eye" and look.get("glow", 0.0) > 0: q = _glow(q, look.glow)
 			if q.emission_enabled and set_ != "gem":
 				q = q.duplicate(); r._mats.append(q)          # its own copy, so one blow lights one body
@@ -160,9 +162,8 @@ static func goblin(r: Rig, c: String, d: Dictionary) -> bool:
 	if not has("gob_" + k): return false
 	var g: Color = HIDES[body]; if c == "golden": g = Color(.86, .62, .20)
 	elif c == "warden_cook": g = Color(.54, .20, .16)
-	var skin := Color(g.r / .40, g.g / .40, g.b / .26); var pal := {"main": d.tunic, "hood": d.get("hood_col", d.tunic), "horn": Color(.66, .55, .39), "tooth": Color(.78, .67, .46), "claw": Color(.26, .21, .15), "wax": Color(.95, .85, .66)}; pal.merge(GOB_PAL.get(k, {}), true); var e: Color = pal.get("eye", d.eye)
-	dress(r, "gob_%s+gob_%s" % [body, k], {"gob": true, "pal": pal, "skin": skin, "eye": "goblin", "iris": Color(.4, .4, .4).lerp(e * 1.15, .85), "glow": float(d.eye_glow) * .55, "hair": pal.get("mane", {"troll": Color(.30, .33, .16), "bug": Color(.36, .23, .14), "old": Color(.62, .60, .54)}.get(body, Color(.12, .10, .09)))})
-	if body != "bug": for n in ["RealHood", "RealCap"]: if r.skel.has_node(n) and r.skel.has_node("RealHair"): r.skel.get_node("RealHair").visible = false; r.skel.get_node("RealShadeHair").visible = false
+	var skin := Color(g.r / .40, g.g / .40, g.b / .26); var pal := {"main": d.tunic, "hood": d.get("hood_col", d.tunic), "horn": Color(.66, .55, .39), "tooth": Color(.78, .67, .46), "claw": Color(.26, .21, .15), "wax": Color(.95, .85, .66)}; pal.merge(GOB_PAL.get(k, {}), true); var e: Color = pal.get("eye", d.eye); r.set_meta("tone", c)
+	dress(r, "gob_%s+gob_%s" % [body, k], {"gob": true, "far": true, "pal": pal, "skin": skin, "eye": "goblin", "iris": Color(.4, .4, .4).lerp(e * 1.15, .85), "glow": float(d.eye_glow) * .55, "hair": pal.get("mane", {"troll": Color(.30, .33, .16), "bug": Color(.36, .23, .14), "old": Color(.62, .60, .54)}.get(body, Color(.12, .10, .09)))})
 	if r.shield_node: for m: MeshInstance3D in r.shield_node.find_children("*", "MeshInstance3D", true, false): for i in m.mesh.get_surface_count(): if String(m.mesh.surface_get_material(i).resource_name).ends_with(":shield"): m.set_surface_override_material(i, mat("cloth:shield", (pal.main as Color) * .9))
 	return true
 static func hero(r: Rig, cls: String, female: bool) -> bool:
@@ -238,6 +239,7 @@ static func _coarse(mesh: Mesh, s: int) -> Array:
 		out[i] = to[j]
 	_lite[key] = [v, n_, b, w, out]; return _lite[key]
 static func _far(r: Rig) -> void:
+	var known: String = String(r.get_meta("people")) + String(r.get_meta("tone", "")); if _simple.has(known): _add_far(r, _simple[known][0], _simple[known][1], r.skel.get_children().filter(func(m: Node) -> bool: return m is MeshInstance3D and String(m.name).begins_with("Real") and m.visible and m.skin != null)); return
 	var near: Array = []; var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray(); var b := PackedInt32Array(); var w := PackedFloat32Array(); var idx := PackedInt32Array(); var skin: Skin
 	for m in r.skel.get_children():
 		if not m is MeshInstance3D or not String(m.name).begins_with("Real") or not m.visible or m.skin == null: continue
@@ -249,7 +251,11 @@ static func _far(r: Rig) -> void:
 	if v.is_empty(): return
 	if _far_mat == null: _far_mat = StandardMaterial3D.new(); _far_mat.vertex_color_use_as_albedo = true; _far_mat.vertex_color_is_srgb = true; _far_mat.roughness = .8; _far_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = v; A[Mesh.ARRAY_NORMAL] = n; A[Mesh.ARRAY_COLOR] = c; A[Mesh.ARRAY_BONES] = b; A[Mesh.ARRAY_WEIGHTS] = w; A[Mesh.ARRAY_INDEX] = idx
-	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); var f := MeshInstance3D.new(); f.name = "RealFar"; f.mesh = am; f.skin = skin; f.material_override = _far_mat; r.skel.add_child(f); f.skeleton = NodePath(".."); f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; r.set_meta("far", f); r.set_meta("near", near)
+	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); _add_far(r, am, skin, near)
+	if r.get_meta("real") == "goblin": _simple[known] = [am, skin]      # creatures of a kind are all alike, so the shape is made once
+static var _simple := {}
+static func _add_far(r: Rig, mesh: Mesh, skin: Skin, near: Array) -> void:
+	var f := MeshInstance3D.new(); f.name = "RealFar"; f.mesh = mesh; f.skin = skin; f.material_override = _far_mat; r.skel.add_child(f); f.skeleton = NodePath(".."); f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; r.set_meta("far", f); r.set_meta("near", near)
 ## 0 close by, 1 further off, 2 across the square.
 static func detail(r: Rig, n: int) -> void:
 	var f: MeshInstance3D = r.get_meta("far"); for m: MeshInstance3D in r.get_meta("near"): m.visible = n < 2

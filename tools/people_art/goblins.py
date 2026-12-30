@@ -10,7 +10,7 @@ front=lambda x,y,dz=0.:np.array([x,y,((b.full.ray_cast((x,y,.6),(0,0,-1))[0] or 
 back_=lambda x,y,dz=0.:np.array([x,y,((b.full.ray_cast((x,y,-.6),(0,0,1))[0] or [0,0,-.1])[2])-dz])
 if sys.argv[1]=='body':
     hw=b.W[:,IDX['Head']]+b.W[:,IDX['Neck']]; uc=b.r['vt'][b.FT].mean(1); vh=((uc[:,0]>.635)&(uc[:,1]>.145)&(uc[:,1]<.83))|((uc[:,0]<.16)&(uc[:,1]>.53)&(uc[:,1]<.65))|((uc[:,0]>.755)&(uc[:,1]<.145))
-    hl=1 if kind in ('hob','orc','ogre') else 0; head=submesh(b,vh,headuv,hl); body=submesh(b,~vh,lambda t,F:t*1.,0); p.put('Head','goblin_head:gob',head); p.put('Body','goblin_body:gob',body)
+    hl=0; head=submesh(b,vh,headuv,hl); body=submesh(b,~vh,lambda t,F:t*1.,0); p.put('Head','goblin_head:gob',head); p.put('Body','goblin_body:gob',body)
     for c,rr in p.eyes: eye(p.G('Head','eye:iris'),p.G('Head','wet:'),c,rr,one('Head'),14,8)
     p.teeth()
     for S,s in SIDES:
