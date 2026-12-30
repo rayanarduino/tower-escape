@@ -20,13 +20,16 @@ const PETAL := [Color("ec5f7d"), Color("ffc94d"), Color("fff6ec"), Color("e2483f
 const EDGE := 6.35                     ## where the road stops and the pavement starts, from the middle of the avenue
 const BODY := ["plaster", "timber", "plank", "stone", "slab", "roof"]     ## what throws a building's shadow; the rest is too thin to be missed
 const WEAR := 4                        ## render layer the wear decals reach, so moss never lands on a passer-by
-const LIFT := .1                       ## height of the pavement
+const LIFT_HIGH := .1                  ## height of the pavement
+var LIFT := LIFT_HIGH
 
 var rng := RandomNumberGenerator.new()
 var _root: Node3D
 var _mats := {}
 var _m: KitMesh
 var _near := true
+var live := false                      ## in the real town: shops stand open, with a room inside; the street lies flat, as the town's does; what the town places itself is left to it
+var furnish := Callable()              ## called while the street's small things are being set out
 var _again := false                    ## making the same building a second time, for the view from down the street
 var _tubs: Array = []
 var solids: Array = []                  ## things to walk round: [middle, size, turn about the upright]
@@ -44,6 +47,7 @@ static func shape(q: Dictionary) -> Dictionary:
 	o["w"] = w; o["d"] = d; o["eave"] = f.eave * up; o["rise"] = f.rise * up; o["half"] = (w if f.along else d) / 2; o["length"] = d if f.along else w; return o
 
 func build(root: Node3D, plots: Array, avenue := 0, z0 := 66.0, z1 := 122.0) -> void:
+	if live: LIFT = .035
 	_root = root; rng.seed = 11; _materials(); var turn := Basis(Vector3.UP, TAU * avenue / 8)
 	for q in plots:
 		_building(q, turn)
@@ -51,11 +55,13 @@ func build(root: Node3D, plots: Array, avenue := 0, z0 := 66.0, z1 := 122.0) -> 
 	_street(turn, z0, z1); _things(turn, plots, z0, z1); _wear()
 
 # ================================================================ materials
+func mats() -> Array: return _mats.values()
 func _materials() -> void:
 	var fn := FastNoiseLite.new(); fn.frequency = .02; fn.fractal_octaves = 4; var nt := ImageTexture.create_from_image(_rgb(fn.get_seamless_image(256, 256)))
 	for k in KitMesh.SIZE:
 		if k == "shade": continue
 		var m := ShaderMaterial.new(); _mats[k] = m
+		if k == "clear": var g := StandardMaterial3D.new(); g.albedo_color = Color(.80, .88, .90, .10); g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; g.roughness = .04; g.metallic_specular = .8; _mats[k] = g; continue
 		if k in ["leaf", "cloth"]: m.shader = load("res://assets/slice/leaf.gdshader"); m.set_shader_parameter("sway", .012 if k == "leaf" else .035); continue
 		m.set_shader_parameter("noise_tex", nt)
 		if k == "glass": m.shader = load("res://assets/slice/window.gdshader"); continue
@@ -104,11 +110,12 @@ func _building(q: Dictionary, turn: Basis) -> void:
 		p.add_to_group("slice_far" if _again else "slice_near")
 		if not _again: p.gi_mode = GeometryInstance3D.GI_MODE_DISABLED      # the plain version stands for the house in bounced light
 	if _again: return
+	if live and q.base > 0: _inside(q, home)
 	if q.name != "": _sign_board(q, home)
 
 ## One side of one floor.
 func _side(q: Dictionary, f: Dictionary, s: Dictionary, k: int, wide: float, z: float, ground: bool, stone: bool, trim: Color, home: Transform3D) -> void:
-	var h: float = s.h; var hw := wide / 2; var up: float = q.tall; var holes := []; var wins := []; var col: Color = STONE if stone else q.wall; var mat := "stone" if stone else "plaster"; var deep := .2; var front := k == 0; var door := 0.0; var has_door := false
+	var h: float = s.h; var hw := wide / 2; var up: float = q.tall; var holes := []; var wins := []; var col: Color = STONE if stone else q.wall; var mat := "stone" if stone else "plaster"; var deep := .34 if live and s.shop and k == 0 else .2; var front := k == 0; var door := 0.0; var has_door := false
 	if s.shop:
 		if front:
 			door = StreetPlan.door_x(q.w); has_door = true; holes.append(Rect2(door - .85, 0, 1.7, StreetPlan.DOOR.y))
@@ -186,7 +193,7 @@ func _jetty(s: Dictionary, below: Dictionary) -> void:
 ## Frame, bars, glass set back in the wall, a stone sill, shutters and flowers for a house.
 func _window(r: Rect2, kind: String, z: float, trim: Color, f: Dictionary, front: bool) -> void:
 	var a := r.position; var b := r.end; var c := r.get_center(); var g := z - .15; var fr := trim if kind == "shop" else TRIM; var t := .075; var w := r.size.x; var h := r.size.y
-	_m.quad("glass", Vector3(a.x, a.y, g - .02), Vector3(b.x, a.y, g - .02), Vector3(b.x, b.y, g - .02), Vector3(a.x, b.y, g - .02), Vector3.BACK, Color(.55 + rng.randf() * .4 if kind == "shop" else rng.randf() * .6, 0.0 if kind == "shop" else rng.randf_range(.2, .55), rng.randf()), [0.0 if kind == "shop" else 1.0, 0.0 if kind == "shop" else 1.0, 0.0 if kind == "shop" else 1.0, 0.0 if kind == "shop" else 1.0], Vector3.ZERO, [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)], Vector2(w, h))
+	_m.quad("clear" if live and kind == "shop" and not _again else "glass", Vector3(a.x, a.y, g - .02), Vector3(b.x, a.y, g - .02), Vector3(b.x, b.y, g - .02), Vector3(a.x, b.y, g - .02), Vector3.BACK, Color(.55 + rng.randf() * .4 if kind == "shop" else rng.randf() * .6, 0.0 if kind == "shop" else rng.randf_range(.2, .55), rng.randf()), [0.0 if kind == "shop" else 1.0, 0.0 if kind == "shop" else 1.0, 0.0 if kind == "shop" else 1.0, 0.0 if kind == "shop" else 1.0], Vector3.ZERO, [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)], Vector2(w, h))
 	var bev := .012 if _near else 0.0
 	for x in [a.x + t / 2, b.x - t / 2]: _m.block("plank", Vector3(x, c.y, g + .01), Vector3(t, h, .09), fr, bev, .9)
 	for y in [a.y + t / 2, b.y - t / 2]: _m.block("plank", Vector3(c.x, y, g + .012), Vector3(w, t, .09), fr, bev, .85)
@@ -239,20 +246,31 @@ func _ivy(hw: float, z: float) -> void:
 ## A planked door on iron straps, set back in a frame, with a worn step.
 func _door(x: float, z: float, w: float, h: float, col: Color, shop: bool) -> void:
 	var g := z - .15; var n := roundi(w / .19)
+	if live and shop and not _again: # it stands open, against the wall inside
+		var was := _m.xf; _m.xf = was * Transform3D(Basis(Vector3.UP, PI / 2 + .10), Vector3(x - w / 2 - .02, 0, z - .34))
+		for i in n: _m.block("plank", Vector3((i + .5) * w / n, h / 2 + .03, 0), Vector3(w / n - .006, h - .06, .05), _vary(col, .06), .008, .8)
+		for y in [.32, h * .5, h - .4]: _m.block("metal", Vector3(w * .42, y, -.032), Vector3(w * .8, .055, .012), IRON, .004, .8)
+		_m.xf = was; _door_frame(x, z, w, h, shop); return
 	for i in n: _m.block("plank", Vector3(x - w / 2 + (i + .5) * w / n, h / 2 + .03, g), Vector3(w / n - .006, h - .06, .05), _vary(col, .06), .008, .8 if i % 3 else .7)
 	for y in [.32, h * .5, h - .4]: _m.block("metal", Vector3(x - w * .08, y, g + .032), Vector3(w * .8, .055, .012), IRON, .004, .8); for i in 4: _m.block("metal", Vector3(x - w * .42 + i * w * .22, y, g + .042), Vector3(.024, .024, .012), IRON.lightened(.1), .005)
 	_m.tube("metal", Vector3(x + w * .36, h * .43, g + .035), Vector3(x + w * .36, h * .43, g + .06), .035, Color("8a6a32"), Vector3.RIGHT, 0, TAU, 10); _m.tube("metal", Vector3(x + w * .36, h * .43 - .07, g + .07), Vector3(x + w * .36, h * .43 + .07, g + .07), .012, Color("a8833f"))
 	if shop and _near: _m.quad("glass", Vector3(x - w * .28, h * .62, g + .03), Vector3(x + w * .28, h * .62, g + .03), Vector3(x + w * .28, h * .86, g + .03), Vector3(x - w * .28, h * .86, g + .03), Vector3.BACK, Color(.7, 0, .4), [0.0, 0.0, 0.0, 0.0], Vector3.ZERO, [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)], Vector2(w * .56, h * .24))
 	if shop and _near: for q in [-.3, 0.0, .3]: _m.block("plank", Vector3(x + w * q, h * .74, g + .035), Vector3(.045, h * .27, .03), col.darkened(.1), .006)
 	if shop and _near: for y in [h * .61, h * .87]: _m.block("plank", Vector3(x, y, g + .035), Vector3(w * .64, .05, .03), col.darkened(.1), .006)
+	_door_frame(x, z, w, h, shop)
+func _door_frame(x: float, z: float, w: float, h: float, shop: bool) -> void:
 	for q in [-1.0, 1.0]: _m.block("timber" if shop else "slab", Vector3(x + q * (w / 2 + .09), h / 2, z), Vector3(.2, h, .16), WOOD if shop else STONE, .02, .7)
-	_m.block("timber" if shop else "slab", Vector3(x, h + .11, z), Vector3(w + .44, .24, .2), WOOD if shop else STONE, .025, .8); if _near: _block_off(_home * _m.xf * Transform3D(Basis(), Vector3(x, 0, z + .3)), Vector3(w + .4, .18, .95)); _block_off(_home * _m.xf * Transform3D(Basis(), Vector3(x, 0, z + .95)), Vector3(w + .7, .1 + LIFT / 2, .45))
+	_m.block("timber" if shop else "slab", Vector3(x, h + .11, z), Vector3(w + .44, .24, .2), WOOD if shop else STONE, .025, .8)
+	if live: _m.block("slab", Vector3(x, .02, z + .18), Vector3(w + .4, .06, 1.1), STONE.darkened(.06), .02, .7); return
+	if _near: _block_off(_home * _m.xf * Transform3D(Basis(), Vector3(x, 0, z + .3)), Vector3(w + .4, .18, .95)); _block_off(_home * _m.xf * Transform3D(Basis(), Vector3(x, 0, z + .95)), Vector3(w + .7, .1 + LIFT / 2, .45))
 	_m.block("slab", Vector3(x, .09, z + .3), Vector3(w + .4, .18, .95), STONE.darkened(.06), .035, .7); _m.block("slab", Vector3(x, .05, z + .95), Vector3(w + .7, .1 + LIFT, .45), STONE.darkened(.1), .035, .65)
 
+## Fired clay under a high sun: the town's colours, a little less loud.
+func calm(c: Color) -> Color: return Color.from_hsv(c.h, c.s * .78, c.v * .92) if live else c
 # ================================================================ roofs
 ## Rows of tiles laid one over the next, ridge tiles, boards, rafter ends, gutters and pipes, chimney, dormer.
 func _roof(q: Dictionary, f: Dictionary, home: Transform3D) -> void:
-	var hw: float = f.half; var hl: float = f.length / 2; var rh: float = f.rise; var o: float = f.over; var y: float = f.eave; var turn := Basis() if f.along else Basis(Vector3.UP, PI / 2); _m.xf = Transform3D(turn, Vector3(0, y, 0)); var col: Color = q.roof; var drop := o * rh / hw
+	var hw: float = f.half; var hl: float = f.length / 2; var rh: float = f.rise; var o: float = f.over; var y: float = f.eave; var turn := Basis() if f.along else Basis(Vector3.UP, PI / 2); _m.xf = Transform3D(turn, Vector3(0, y, 0)); var col: Color = calm(q.roof); var drop := o * rh / hw
 	for s in [-1.0, 1.0]:
 		var low := Vector3(s * (hw + o), -drop + .2, 0); var top := Vector3(0, rh + .2, 0); _slope(low, top, hl + o, s, col)
 		_m.quad("plank", Vector3(s * (hw + o), -drop, -hl - o), Vector3(s * (hw + o), -drop, hl + o), Vector3(0, rh, hl + o), Vector3(0, rh, -hl - o), Vector3(-s * .1, -1, 0), WOOD.darkened(.1), [.7, .7, .7, .7], Vector3.BACK)
@@ -309,10 +327,23 @@ func _gutter(s: float, x: float, y: float, L: float, f: Dictionary, eave: float,
 func _dormer(q: Dictionary, y: float, rh: float, hw: float) -> void:
 	_m.xf = Transform3D(Basis(), Vector3(0, y, 0)); var c := Vector3(0, rh * .34, hw * .72); _m.block("plaster", c, Vector3(1.6, 1.6, 1.8), q.wall, 0.0, .85); _window(Rect2(-.4, c.y - .5, .8, 1.0), "gable", c.z + .9 + .16, TRIM, {"timber": true}, false); _m.tri("plaster", c + Vector3(-.95, .7, .9), c + Vector3(.95, .7, .9), c + Vector3(0, 1.6, .9), Vector3.BACK, q.wall)
 	for s in [-1.0, 1.0]:
-		_m.xf = Transform3D(Basis(), Vector3(0, y, 0) + c + Vector3(0, .62, -.1)); _slope(Vector3(s * 1.1, 0, 0), Vector3(0, 1.12, 0), 1.2, s, q.roof); _m.beam("plank", Vector3(s * 1.1, -.08, 1.2), Vector3(0, 1.06, 1.2), .18, .04, TRIM, Vector3.BACK, .01, .85)
+		_m.xf = Transform3D(Basis(), Vector3(0, y, 0) + c + Vector3(0, .62, -.1)); _slope(Vector3(s * 1.1, 0, 0), Vector3(0, 1.12, 0), 1.2, s, calm(q.roof)); _m.beam("plank", Vector3(s * 1.1, -.08, 1.2), Vector3(0, 1.06, 1.2), .18, .04, TRIM, Vector3.BACK, .01, .85)
 		if _near: _m.xf = Transform3D(Basis(), Vector3(0, y, 0)); _m.block("timber", c + Vector3(s * .76, 0, .9), Vector3(.12, 1.6, .08), WOOD, .012, .85)
 
 # ================================================================ shop signs and awnings
+## The room behind a shop's front, when it can be walked into: plaster, boards and beams. Counters and shelves are the town's.
+func _inside(q: Dictionary, home: Transform3D) -> void:
+	_m = KitMesh.new(); _m.indoors = true; var th := .34; var hw: float = q.w / 2 - th; var hd: float = q.d / 2 - th; var h := StreetPlan.SHOP_H; var col := Color("ecd9b6"); var dx := StreetPlan.door_x(q.w)
+	var even := func(y: float) -> float: return clampf(1.0 - .35 * exp(-y / .3), 0, 1)
+	var holes := [Rect2(-dx - .85, 0, 1.7, StreetPlan.DOOR.y)]; for w in StreetPlan.shop_windows(q.w): holes.append(Rect2(-w[1], StreetPlan.SILL, w[1] - w[0], StreetPlan.HEAD - StreetPlan.SILL))
+	_m.xf = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO); _m.wall("plaster", -hw, hw, 0, h, -hd, col, holes, .01, even)
+	_m.xf = Transform3D(); _m.wall("plaster", -hw, hw, 0, h, -hd, col, [], .01, even)
+	for s in [-1.0, 1.0]: _m.xf = Transform3D(Basis(Vector3.UP, s * PI / 2), Vector3.ZERO); _m.wall("plaster", -hd, hd, 0, h, -hw, col, [], .01, even)
+	_m.xf = Transform3D(); var n := int(hd * 2 / .24); for i in n: _m.block("plank", Vector3(0, .012, lerpf(-hd, hd, (i + .5) / n)), Vector3(hw * 2, .03, hd * 2 / n - .006), _vary(Color("a87a4e"), .10), .003, .8)
+	_m.quad("plank", Vector3(-hw, h - .02, -hd), Vector3(hw, h - .02, -hd), Vector3(hw, h - .02, hd), Vector3(-hw, h - .02, hd), Vector3.DOWN, WOOD.lightened(.05), [.8, .8, .8, .8], Vector3.RIGHT)
+	n = int(hw * 2 / 1.5); for i in n: _m.block("timber", Vector3(lerpf(-hw, hw, (i + .5) / n), h - .14, 0), Vector3(.18, .22, hd * 2), _vary(WOOD, .08), .015, .8)
+	_m.block("plank", Vector3(0, .09, -hd + .015), Vector3(hw * 2, .16, .03), WOOD, .006, .7); for s in [-1.0, 1.0]: _m.block("plank", Vector3(s * (hw - .015), .09, 0), Vector3(.03, .16, hd * 2), WOOD, .006, .7)
+	_show(_m, home, false, true)
 func _sign_board(q: Dictionary, home: Transform3D) -> void:
 	_m = KitMesh.new(); var hd: float = q.d / 2; var title: String = q.name; var fl := minf(q.w - 3.6, title.length() * .30 + .8); _m.block("plank", Vector3(.95, 3.32, hd + .06), Vector3(fl, .6, .06), Color("5a3a28"), .015, .85)
 	for y in [3.03, 3.61]: _m.block("timber", Vector3(.95, y, hd + .08), Vector3(fl + .08, .06, .1), WOOD.lightened(.1), .012, .9)
@@ -329,6 +360,11 @@ func _sign_board(q: Dictionary, home: Transform3D) -> void:
 	# tubs of flowers under the window
 	for w in StreetPlan.shop_windows(q.w): var c: float = (w[0] + w[1]) / 2; for i in 2: _tub(Vector3(c - .5 + i, LIFT, hd + .5), home)
 	_show(_m, home, false, true); _shade(_m, home, ["plank", "timber", "cloth"])
+## Flowers for boxes and pots that stand somewhere else, all in one piece: [where, middle, size, leaves, flowers].
+func pots(qs: Array) -> MeshInstance3D:
+	var mid: Vector3 = qs[0][0].origin; _m = KitMesh.new()
+	for q in qs: _m.xf = Transform3D(Basis(), -mid) * q[0]; _plant(q[1], q[2], q[3], q[4])
+	return _show(_m, Transform3D(Basis(), mid), false, true)
 func _tub(c: Vector3, home: Transform3D) -> void: _tubs.append(home * Transform3D(Basis(Vector3.UP, rng.randf_range(-.04, .04)), c)); _block_off(home * Transform3D(Basis(), c), Vector3(.95, .5, .45)); _plant(c + Vector3(0, .46, 0), Vector3(.40, .22, .17), 150, 20)
 ## Striped canvas that sags between its ribs, with a cut edge.
 func _awning(q: Dictionary, hd: float) -> void:
@@ -343,7 +379,7 @@ func _awning(q: Dictionary, hd: float) -> void:
 func _street(turn: Basis, z0: float, z1: float) -> void:
 	rng.seed = 5; _near = true; _m = KitMesh.new(); var at := Transform3D(turn, Vector3.ZERO); _home = at; var stone := Color("9c9489"); var hw := EDGE - .4
 	# the road rises to its middle so rain runs to the sides; cart wheels have polished two tracks
-	var top := func(x: float) -> float: return .025 * (1.0 - pow(x / hw, 2.0)) - .02     # feet stand at 0, so the crown is slight
+	var top := func(x: float) -> float: return .025 * (1.0 - pow(x / hw, 2.0)) - (.008 if live else .02)     # feet stand at 0, so the crown is slight
 	var w := func(x: float) -> float: return 1.0 - .35 * exp(-pow((absf(x) - 1.5) / .35, 2.0)) - .45 * pow(absf(x) / hw, 8.0)
 	var xs := []; for i in 21: xs.append(lerpf(-hw, hw, i / 20.0))
 	var n := int(z1 - z0) + 1; for j in n:
@@ -389,12 +425,13 @@ const MODEL := {"barrel": [["wine_barrel_01"], .87], "crate": [["wooden_crate_01
 func _things(turn: Basis, _plots: Array, z0: float, z1: float) -> void:
 	rng.seed = 21; var by := {}
 	for q in StreetPlan.LOOSE: if q[1] > z0 and q[1] < z1 and absf(q[0]) < 9: by.get_or_add(q[2], []).append(Transform3D(turn * Basis(Vector3.UP, rng.randf() * TAU), turn * Vector3(q[0], LIFT, q[1])))
+	if live: by = {}      # the town has its own, that can be kicked over
 	for k in by: for t: Transform3D in by[k]: _block_off(t, {"barrel": Vector3(.7, .87, .7), "crate": Vector3(.95, .42, .5), "basket": Vector3(.4, .32, .4), "pot": Vector3(.4, .36, .4)}[k])
 	for k in by:
 		var ms: Array = MODEL[k][0]; for i in ms.size(): _model(ms[i], range(by[k].size()).filter(func(n: int) -> bool: return n % ms.size() == i).map(func(n: int) -> Transform3D: return by[k][n]), MODEL[k][1])
-	_model("planter_box_01", _tubs)
+	_model("planter_box_01", _tubs); if furnish.is_valid(): furnish.call()
 	var ls := StreetPlan.lamps(0).filter(func(p: Vector3) -> bool: return p.z > z0 and p.z < z1).map(func(p: Vector3) -> Transform3D: return Transform3D(turn, turn * (p + Vector3(0, LIFT, 0))))
-	for t: Transform3D in ls: _block_off(t, Vector3(.3, 3.4, .3))
+	if not live: for t: Transform3D in ls: _block_off(t, Vector3(.3, 3.4, .3))
 	if not _model(MODEL.lamp[0][0], ls, MODEL.lamp[1]):
 		for t in ls: _m = KitMesh.new(); _lamp(); _show(_m, t, true, true)
 	# bunting across the avenue, where the town hangs it

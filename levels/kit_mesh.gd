@@ -4,8 +4,9 @@ extends RefCounted
 ## Vertex colour carries the paint in rgb and how clean the spot is in a (1 clean, 0 filthy).
 
 ## How many metres one repeat of each scan covers. The roof is laid by hand: see StreetKit._slope.
-const SIZE := {"plaster": 2.0, "timber": .9, "stone": 1.5, "roof": 2.0, "cobble": 2.0, "slab": 1.5, "plank": .9, "cloth": .8, "metal": 1.0, "glass": 1.0, "leaf": 1.0, "shade": 1.0}
+const SIZE := {"plaster": 2.0, "timber": .9, "stone": 1.5, "roof": 2.0, "cobble": 2.0, "slab": 1.5, "plank": .9, "cloth": .8, "metal": 1.0, "glass": 1.0, "leaf": 1.0, "shade": 1.0, "clear": 1.0}
 var s := {}
+var indoors := false                   ## under a roof: no rain or snow on it
 var plain := false                     ## the version seen from down the street: same shapes and colours, square edges and rounder numbers
 var xf := Transform3D()                ## where the piece being made stands in the building
 
@@ -21,7 +22,7 @@ func quad(k: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector
 	var v := n.cross(u); var z: float = SIZE[k]; var p := [a, b, c, d]
 	var flip := (c - a).cross(b - a).dot(n) < 0
 	for i in ([0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]):
-		var q: Vector3 = p[i]; o[0].append(q); o[1].append(n); o[2].append_array([u.x, u.y, u.z, 1.0]); o[3].append(Color(col, w[i])); o[4].append(uv[i] if not uv.is_empty() else Vector2(q.dot(u), -q.dot(v)) / z); o[5].append(uv2)
+		var q: Vector3 = p[i]; o[0].append(q); o[1].append(n); o[2].append_array([u.x, u.y, u.z, 1.0]); o[3].append(Color(col, w[i])); o[4].append(uv[i] if not uv.is_empty() else Vector2(q.dot(u), -q.dot(v)) / z); o[5].append(uv2 if k in ["glass", "clear"] else Vector2(1.0 if indoors else 0.0, 0))
 func tri(k: String, a: Vector3, b: Vector3, c: Vector3, out: Vector3, col: Color, w := [1.0, 1.0, 1.0]) -> void: quad(k, a, b, c, c, out, col, [w[0], w[1], w[2], w[2]])
 
 ## A block with its edges taken off, as anything old has. The cut edge is paler where hands and carts have rubbed it.

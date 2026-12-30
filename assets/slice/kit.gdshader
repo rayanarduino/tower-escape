@@ -12,9 +12,12 @@ uniform bool has_scan = true;
 uniform float sway = 0.0;                      // cloth and leaves move a little in the wind
 uniform float wet : hint_range(0.0, 1.0) = 0.0;     // puddles and damp
 uniform float vary : hint_range(0.0, 1.0) = 0.0;
+uniform float rain : hint_range(0.0, 1.0) = 0.0;    // it is raining on everything that is out of doors
+uniform float snow : hint_range(0.0, 1.0) = 0.0;
 varying vec3 at;
+varying float open_sky;
 void vertex() {
-	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; open_sky = 1.0 - UV2.x;
 	if (sway > 0.0) { VERTEX += vec3(sin(TIME * 1.3 + at.z * 1.7 + at.y), 0.0, cos(TIME * 1.1 + at.x * 1.9)) * sway; }
 }
 void fragment() {
@@ -65,4 +68,9 @@ void fragment() {
 	ROUGHNESS = clamp(arm.g + rough_add + dirt * .1, .08, 1.0);
 	METALLIC = metallic; SPECULAR = specular;
 	if (has_scan) { NORMAL_MAP = nm; NORMAL_MAP_DEPTH = relief; }
+	if (rain > 0.0 || snow > 0.0) {
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y; float r = rain * open_sky; float n = texture(noise_tex, at.xz * .23).r;
+		ALBEDO *= mix(1.0, .62, r * (.45 + .55 * max(up, 0.0))); ROUGHNESS = mix(ROUGHNESS, .22, r * max(up, .25) * .8);
+		float s = snow * open_sky * smoothstep(.35, .75, up + (n - .5) * .5); ALBEDO = mix(ALBEDO, vec3(.86, .89, .95), s); ROUGHNESS = mix(ROUGHNESS, .85, s); METALLIC *= 1.0 - s; NORMAL_MAP_DEPTH *= 1.0 - s * .8;
+	}
 }

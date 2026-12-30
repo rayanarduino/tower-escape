@@ -11,7 +11,7 @@ var foes := true; var preset := 1; var scene: StreetScene; var _back := 0.0
 func _build() -> void:
 	mode = "Normal"; safe = false; rng.seed = 5; kit.begin("slice"); kit.col_box(Vector3(0, -2, 90), Vector3(120, 4, 140)); depth = -3.0
 	for x: float in [-1.0, 1.0]: # the pavement, with its curb eased so nobody trips; then the shop fronts
-		kit.col_box(Vector3(x * 7.9, StreetKit.LIFT - .5, 90), Vector3(2.8, 1.0, 60)); kit.col_box(Vector3(x * 6.44, -.045, 90), Vector3(.5, .1, 60), Vector3(0, 0, x * atan2(StreetKit.LIFT, .42)))
+		kit.col_box(Vector3(x * 7.9, StreetKit.LIFT_HIGH - .5, 90), Vector3(2.8, 1.0, 60)); kit.col_box(Vector3(x * 6.44, -.045, 90), Vector3(.5, .1, 60), Vector3(0, 0, x * atan2(StreetKit.LIFT_HIGH, .42)))
 		kit.col_box(Vector3(x * 9.12, 6, 90), Vector3(.9, 12, 60))
 	kit.col_box(Vector3(0, 6, Z0 - .5), Vector3(24, 12, 1)); kit.col_box(Vector3(0, 6, Z1 + .5), Vector3(24, 12, 1))
 	for q in scene.solids: _solid_thing(q[0], q[1], q[2])
