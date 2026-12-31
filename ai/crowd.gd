@@ -261,6 +261,7 @@ func reply(p: Person, i: int) -> String:
 		if not Game.profile.story.has("knot"): Game.profile.story["knot"] = 1; Game.add_item(Game.profile, "tamsin_knot"); Game.save(); Game.notice.emit("Tamsin's Knot", "gold"); return "I said I would think of something better than thank you. I could not. So here: my brother tied this for me. It holds once. Then it needs a day."
 		return ["His name was scratched off the wall. I found the place. You can still feel the T.", "I am going back up. Not today. Today I am having soup, sitting down.", "If you meet a goblin in a coat that is too big for it, that was a person's coat. I would like you to know that."][i % 3]
 	if TALK.has(p.who) and (Jobs.remember(p.who).is_empty() or i % 2 == 1): return TALK[p.who][i % TALK[p.who].size()]
+	var sky := Folk.sky(p.who, town.hours if "hours" in town else null); if not sky.is_empty() and i % 3 == 0: return sky[0]
 	var past := Jobs.remember(p.who)
 	if not past.is_empty() and i % 2 == 0: return past[(i / 2) % past.size()]
 	var ls := Folk.lines(p.who, int(Game.profile.highest)); if not ls.is_empty(): return ls[(i / 2 if not past.is_empty() else i) % ls.size()]

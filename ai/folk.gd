@@ -102,6 +102,18 @@ const LATER := {
 	"Brother Ansel, bell ringer": ["I rang it once for the first floor. The Sister says it was eleven times. I was happy.", "Two! I rang two. I counted on my fingers. There is a pigeon that will not forgive me.", "Three. The Sister stood beside me and held up her fingers. I think that she enjoyed it.", "It was four, was it not? I rang four, and then one for the pigeon. We have made peace.", "I felt them all through the rope this time. Five. I did not hear one of them, and I would not have missed it."],
 	"Mortimer Leek, gravedigger": ["I filled in the one I keep dug. I was going to dig it again after. Then I planted leeks in it.", "It is a very good leek, that one. I do not think I shall enter it for a prize. I go and look at it.", "Three rows now, where the hole was. I have had to buy string.", "I went a whole month without the spade. The one spade, I mean. The other spade is for leeks.", "Somebody asked what I do. I said, \"Leeks.\" It was out before I had thought. I walked home the long way."]}
 ## What somebody has to say today: the step their story has reached, then what they always say.
+## What the seven keepers of the south avenue say about the sky: rain, snow, night. From drafts by the Nemotron worker, rewritten here.
+const SKY := {
+	"Mara": ["Rope swells in the wet. So do climbers, but they complain more.", "Snow. That is the boots gone by noon, then. I had better find the other boots.", "I only light the one lamp. You can see the prices, or you can see me."],
+	"Odile": ["Leave the drips on the mat, please. Some of these bottles mind.", "My knees knew about the snow on Tuesday. Nobody asks my knees.", "The blue ones glow a little after dark. It saves on candles."],
+	"Pell": ["Wet people buy more bread. I do not know why. I do not argue with it.", "Come in and stand by the oven. You need not buy anything. You will, though.", "I start again at three. This is not staying up late. This is getting up very, very early."],
+	"Tam Orrel": ["Everybody discovers they like my stew when it rains.", "The road is white, so the lantern burns all day. That is a rule of the house.", "Lamp is lit, door is open. The two things I am good at."],
+	"Brannoch Vey": ["Dry your blade before you sleep. Then dry yourself.", "Best weather there is, for a man who stands next to a fire.", "At night you can see the true colour of the steel. That is why I do the hard ones now."],
+	"Wren Hale": ["Oil the straps when you get in. Wet leather sulks for a week.", "Wear wool under it, or the plate will find out where you are warm.", "Hold still. I measure by lamplight, and I have been wrong before."],
+	"Registrar Voss": ["Fewer go in when it rains. I have the figures. The Tower is perfectly dry inside.", "I have swept the step twice, so that nobody falls before they have signed.", "I read the day's names over once, before I close the book. It seems only polite."]}
+static func sky(who: String, h: Hours) -> Array:
+	if h == null or not SKY.has(who): return []
+	return [SKY[who][1]] if h.weather == "snow" else ([SKY[who][0]] if h.weather == "rain" else ([SKY[who][2]] if h.part() == "night" else []))
 static func lines(who: String, floors: int) -> Array:
 	var o := []; var l: Array = LATER.get(who, [])
 	for i in range(mini(floors, l.size()) - 1, -1, -1): if l[i] != "": o.append(l[i])
