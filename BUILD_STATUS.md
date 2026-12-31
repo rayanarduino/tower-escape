@@ -3,6 +3,14 @@
 Engine: Godot 4.6.2 stable. Build 0.9.0, 30 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## Smart upscaling (branch speed/upscale, 31 December 2026)
+
+- Options, "Smart upscaling", off by default: FSR 2 from 67% each way, in place of MSAA. "3D resolution" multiplies with it.
+- On the laptop, medium, 1920x1080, off to on: plaza 34.9 to 26.1 ms, avenue in the realistic look 47.7 to 37.2, Floor 9 in a fight 32.8 to 22.8.
+- Known: moving edges are a little grainy, and a thin blade seen edge-on can break into dots.
+- What people say and the damage numbers are drawn on the display while it is on (`ui/speech.gd`), so letters stay sharp.
+- Four more street talks: rumours about the monsters, from drafts by the Nemotron worker.
+
 ## Notes, shouts and weather (branch monster-voices, 31 December 2026)
 
 - Field notes describe each creature you have met, by the name it goes by on the floors you have reached (`actors/monster_words.gd`).

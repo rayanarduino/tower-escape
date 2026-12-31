@@ -512,6 +512,7 @@ func _settings() -> void:
 			_slider(l, "Brightness", "gamma", .7, 1.6, .05, "Raise it if dark corners are hard to read.", "%%"); _group(l, "Performance")
 			_choose(l, "Graphics quality", "quality", ["Low", "Medium", "High"], [0, 1, 2], "Low suits integrated graphics. High adds sharper shadows and smoother edges. Lighting changes when the next area loads.")
 			_toggle(l, "Realistic avenue", "real_street", "The south avenue in the new, lifelike look. Being tried out; it shows when the city next loads.")
+			_toggle(l, "Smart upscaling", "upscale", "Draws fewer points and rebuilds the rest from earlier frames. Usually much faster, and nearly as sharp.")
 			_slider(l, "3D resolution", "scale", .5, 1.0, .05, "Lower this first if the game stutters. Text and menus stay sharp.", "%%"); _toggle(l, "Show frame rate", "show_fps", "A small counter in the top right corner."); if w and w.hub_mode: _opt(l, "Speed test", "Flies through the city for half a minute, then says how the game runs on this computer. The result is also saved as speedtest.txt beside your saves.", UI.button("Run it", func() -> void: command.emit("bench", null); close(), 200))
 			_group(l, "Play log"); l.add_child(UI.label("Each climb ends with one line in a log on this computer: class, room, cause of death and frame rate. It is never sent anywhere.", 16, UI.DIM, "ui", true)); l.add_child(UI.button("Open the play log folder", func() -> void: OS.shell_open(ProjectSettings.globalize_path(SaveStore.dir)), 260))
 		1:
@@ -525,7 +526,7 @@ func _settings() -> void:
 		5: _binds(l, true)
 	v.add_child(UI.scroll(l)); v.add_child(UI.rule()); v.add_child(_why); var back := UI.button("Back", (func() -> void: kind = "pause"; _build()) if w else close, 130); var f := UI.hbox(); v.add_child(f)
 	f.add_child(UI.button("Restore defaults for this page", func() -> void: _defaults(), 280)); f.add_child(UI.grow(Control.new())); f.add_child(back)
-const PAGE_KEYS := [["fullscreen", "vsync", "fps_cap", "gamma", "quality", "scale", "show_fps"], ["master", "music", "sfx", "ambience", "ui", "captions"], ["fov", "shoulder", "shake", "sens", "aim_sens", "pad_sens", "invert_y"], ["hitstop", "sprint_toggle", "aim_toggle", "aim_assist", "walk", "marker", "minimap", "numbers", "ui_scale", "contrast", "flash", "vibration"], ["binds"], ["pad_binds", "pad_icons", "deadzone"]]
+const PAGE_KEYS := [["fullscreen", "vsync", "fps_cap", "gamma", "quality", "real_street", "upscale", "scale", "show_fps"], ["master", "music", "sfx", "ambience", "ui", "captions"], ["fov", "shoulder", "shake", "sens", "aim_sens", "pad_sens", "invert_y"], ["hitstop", "sprint_toggle", "aim_toggle", "aim_assist", "walk", "marker", "minimap", "numbers", "ui_scale", "contrast", "flash", "vibration"], ["binds"], ["pad_binds", "pad_icons", "deadzone"]]
 func _defaults() -> void:
 	for k in PAGE_KEYS[tab]: Settings.v[k] = Settings.defaults[k].duplicate(true) if Settings.defaults[k] is Dictionary else Settings.defaults[k]
 	Settings.build_map(); Settings.apply(); Settings.save(); _again(); Game.notice.emit("Defaults restored", "good")

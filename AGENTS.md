@@ -104,7 +104,8 @@ _Build 0.9.0, 30 December 2026. Keep this section under 12 lines; detail in `PRO
 - City (branch `city/alive`): hours and weather, 30 named people, 18 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Floor 2 (branch `floor2/cellars`): `docs/floors/02.md`, `tools/floor2_test.tscn`. Check the others with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
 - Work on a branch and open a pull request; `main` is where builds are cut.
 - Realistic test street (own scene, the game itself is unchanged): tag `street-look-1` is the look the owner approved; keep it. Pull request 14 makes it faster and smoother.
-- Realistic avenue in the real town: branch `city/real-avenue`, Options "Realistic avenue", off by default, `levels/slice/avenue.gd`. Next: the owner plays it; then the plaza.
+- Options "Smart upscaling" (off by default) takes 22 to 31% off a frame on the laptop.
+- Realistic avenue in the real town: Options "Realistic avenue", off by default, `levels/slice/avenue.gd`. Next: the owner plays it; then the plaza.
 - Also open: frame rate on the owner's ARM laptop (plaza is about 2M triangles; look there first); camera in tight rooms; balance review after step-in/cancels.
 - Difficulty of Floors 3 to 10 lives in `core/floors.gd` (packs, `hp_mult`, `dmg_mult`, `warden_mult`). Measure with `tests/playthrough` (FLOOR=n) before and after. Tag `before-floors-3-10` is the version before them.
 - 0.9: every person and monster is new (`actors/people.gd`, `tools/people_art`). Which creature holds which role on which floor: `People.RANGE`. Tag `before-characters-2` is the version before.

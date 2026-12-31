@@ -7,10 +7,11 @@ const FILE := "user://tower_escape_v1/settings.json"
 ## Tests and tools keep their options in a throwaway file, so a random player that rebinds keys never touches the real one.
 var file := FILE
 ## What each number may be. A settings file edited by hand, or left by another build, is brought back inside these.
+const UPSCALE := .67                 ## what smart upscaling starts from, each way
 const RANGE := {"master": [0, 1], "music": [0, 1], "sfx": [0, 1], "ambience": [0, 1], "ui": [0, 1], "fps_cap": [0, 1000], "quality": [0, 2], "scale": [.5, 1], "fov": [55, 95], "sens": [.2, 3], "aim_sens": [.2, 1.5], "pad_sens": [.2, 3], "deadzone": [.05, .4], "shake": [0, 1], "vibration": [0, 1], "ui_scale": [.8, 1.4], "gamma": [.7, 1.6], "shoulder": [-.7, .7]}
 static func in_range(k: String, x: Variant) -> Variant: return clampf(float(x), RANGE[k][0], RANGE[k][1]) if RANGE.has(k) else x
 var v := {"master": .9, "music": .6, "sfx": .9, "ambience": .8, "ui": .8, "fullscreen": false, "vsync": true, "fps_cap": 0, "quality": 1, "scale": 1.0, "fov": 72.0, "sens": 1.0, "aim_sens": .6, "pad_sens": 1.0, "invert_y": false, "deadzone": .16,
-	"shake": .7, "vibration": .7, "flash": true, "captions": true, "contrast": false, "ui_scale": 1.0, "sprint_toggle": false, "aim_toggle": false, "gamma": 1.0, "motion_blur": false, "shoulder": .62, "walk": true, "hitstop": true, "marker": true, "minimap": true, "real_street": false, "numbers": true, "show_fps": false, "aim_assist": true, "pad_icons": "auto", "pad_binds": {}, "binds": {}}
+	"shake": .7, "vibration": .7, "flash": true, "captions": true, "contrast": false, "ui_scale": 1.0, "sprint_toggle": false, "aim_toggle": false, "gamma": 1.0, "motion_blur": false, "shoulder": .62, "walk": true, "hitstop": true, "marker": true, "minimap": true, "real_street": false, "upscale": false, "numbers": true, "show_fps": false, "aim_assist": true, "pad_icons": "auto", "pad_binds": {}, "binds": {}}
 
 const ACTIONS := {
 	"forward": ["Move forward", KEY_W], "back": ["Move back", KEY_S], "left": ["Move left", KEY_A], "right": ["Move right", KEY_D],
@@ -154,9 +155,12 @@ func apply() -> void:
 	Engine.max_fps = int(v.fps_cap)
 	var vp := get_viewport(); var q := clampi(int(v.quality), 0, 2)
 	if vp:
-		vp.scaling_3d_scale = clampf(float(v.scale), .5, 1.0)
-		vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+		# FSR 2 draws 45% of the points and builds the rest from the frames before. It smooths edges by itself, so nothing else does it twice
+		var up := bool(v.upscale) and RenderingServer.get_current_rendering_method() == "forward_plus"
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if up else Viewport.SCALING_3D_MODE_BILINEAR; if up: vp.fsr_sharpness = .25
+		vp.scaling_3d_scale = clampf(float(v.scale) * (UPSCALE if up else 1.0), .33 if up else .5, 1.0)
+		vp.msaa_3d = Viewport.MSAA_DISABLED if up else [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 0 and not up else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.positional_shadow_atlas_size = [1024, 2048, 4096][q]
 		get_window().content_scale_factor = clampf(float(v.ui_scale), .8, 1.5)
 	applied.emit()

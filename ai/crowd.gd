@@ -271,7 +271,9 @@ func reply(p: Person, i: int) -> String:
 const CHATS := [
 	["Did you hear? Another one went in this morning.", "And came out?", "Not yet."], ["The price of candles!", "Do not start.", "I am only saying."], ["Your roof still leaking?", "Only when it rains.", "That will do it."],
 	["I dreamt about the top again.", "What was there?", "A door. Just another door."], ["Pell burned the first batch.", "He burns the first batch every day.", "I like the burnt ones."], ["My girl wants to climb.", "What did you say?", "I said after supper."],
-	["The rings look faster to you?", "They always look faster to you.", "One day I will be right."], ["Guard at the east gate smiled at me.", "He was squinting.", "Let me have this."], ["What would you wish for?", "A longer lunch.", "Be serious.", "I was."]]
+	["The rings look faster to you?", "They always look faster to you.", "One day I will be right."], ["Guard at the east gate smiled at me.", "He was squinting.", "Let me have this."], ["What would you wish for?", "A longer lunch.", "Be serious.", "I was."],
+	["They say the hobgoblins polish their boots every dawn.", "More than you do.", "I polish them. In spirit."], ["There are ogres in there. Red ones.", "What do they eat?", "I hid my supper under the bed."], ["A troll does nothing but carry a hammer and sigh.", "So does my husband.", "Is he grey, too?"],
+	["My cousin met an orc. Very proud, he said.", "Your cousin has never left the bakery.", "He met it in the queue."]]
 func converse(a: Person, b: Person) -> void:
 	if a.role == "elder" and b.role == "elder" and a.female != b.female and randf() < .8: _talk.append([a, b, StreetTalk.COUPLE[randi() % StreetTalk.COUPLE.size()], 0, .6]); return
 	var sky := StreetTalk.key(town.hours.part(), town.hours.weather); var from: Array = StreetTalk.CHATS[sky] if StreetTalk.CHATS.has(sky) and randf() < .6 else CHATS
