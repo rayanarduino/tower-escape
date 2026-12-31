@@ -88,6 +88,7 @@ var _stance_end := -9.0
 func setup(w: World, eid: String, pos: Vector3, yaw := 0.0) -> Enemy:
 	world = w; id = eid; def = Data.enemy(eid); boss = def.get("boss", false); elite = def.get("elite", false); display = def.name
 	hp = def.hp; max_hp = def.hp; height = def.h; radius = def.r
+	if not boss and People.RANGE.has(eid) and eid not in ["duelist", "golden"]: var c: Array = People.CREATURES[People.creature(eid, Game.trial_floor())]; display = c[2]; height = maxf(height, minf(c[3] * 1.74, 2.30))      # the name and the size of what really stands there
 	position = pos; home = pos; facing = yaw; home_yaw = yaw; last_seen = pos
 	return self
 
@@ -95,7 +96,7 @@ func _ready() -> void:
 	collision_layer = 4; collision_mask = 17 | 2 | 4 | 64; floor_snap_length = .4; floor_max_angle = deg_to_rad(50)
 	var s := CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = radius * .9; c.height = height; s.shape = c; s.position.y = height / 2; add_child(s)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
-	rig = Looks.make(def.look); add_child(rig); rotation.y = facing
+	rig = Looks.make(def.look, Game.trial_floor()); add_child(rig); rotation.y = facing
 	_icon = Sprite3D.new(); _icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED; _icon.no_depth_test = true; _icon.fixed_size = true; _icon.pixel_size = .00052; _icon.shaded = false; _icon.position.y = height + .42; _icon.visible = false; add_child(_icon)
 	if not boss: _bar = _make_bar(); add_child(_bar)
 	stagger_seed = randf() * .1; _sense = stagger_seed
@@ -184,7 +185,7 @@ func _physics_process(dt: float) -> void:
 	if world == null: return
 	if dead: velocity.x = move_toward(velocity.x, 0, dt * 12); velocity.z = move_toward(velocity.z, 0, dt * 12); velocity.y -= 18 * dt; move_and_slide(); return
 	_sense -= dt
-	if _sense <= 0: _sense = .1; _perceive(.1)
+	if _sense <= 0: _sense = .1; _perceive(.1); if rig.has_meta("far"): rig.detail(2 if global_position.distance_squared_to(world.player.global_position) > 676.0 else 0)
 	_cool = maxf(0, _cool - dt); _heal_cd = maxf(0, _heal_cd - dt); _guard_t = maxf(0, _guard_t - dt); _t += dt
 	if _slow > 0: _slow -= dt
 	if _roused > 0: _roused -= dt; if fmod(_roused, .5) < dt: world.fx(global_position + Vector3(0, height + .1, 0), "ember")

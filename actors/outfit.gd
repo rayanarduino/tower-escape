@@ -156,6 +156,9 @@ static func person(role: String, i: int, female: bool) -> Rig:
 		"alchemist": d.merge({"tunic_mat": "cloth_green", "tunic": Color(.24, .46, .34), "skirt": Color(.20, .36, .28), "hair": Color(.90, .88, .90)}, true)
 	if role == "elder": d["hair"] = [Color(.86, .85, .84), Color(.70, .69, .70), Color(.94, .92, .88)][i % 3]; d["bald"] = false
 	r.build(female, d); var k := .95 + (i * 37 % 11) * .011; var fat := .94 + (i * 53 % 13) * .016; r.scale = Vector3(k * fat, k, k * fat); var fx := "f" if female else "m"
+	if People.townsman(r, role, i, female, h): # the new bodies
+		if role in ["guard", "royal", "lady", "smith"]: r.scale = {"guard": Vector3(1.05, 1.03, 1.05), "royal": Vector3(1.08, 1.06, 1.08), "lady": Vector3(.97, 1.03, .97), "smith": Vector3(1.14, 1.03, 1.14)}[role]
+		return r
 	match role:
 		"guard":
 			r.scale = Vector3(1.05, 1.03, 1.05); _pauldrons(r, "gp", Color("aeb8c8"), GOLD, .112, 2); _cape(r, "gt", Vector3(0, .990, .172), .24, .28, .46, Color("2f55b8"), GOLD, "Hips", true)

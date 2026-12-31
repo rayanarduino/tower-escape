@@ -159,9 +159,10 @@ func set_armor(chest: bool, helm: bool, tint := Color(0, 0, 0, 0)) -> void:
 	if not look.get("goblin", false): skel.get_node("Mantle").visible = look.get("mantle", false) and not chest
 	skel.get_node("Hair").visible = not helm and not look.get("bald", false) and (human or not look.get("hood", false))
 	if look.get("hood", false): skel.get_node("Hood").visible = not helm
-	if has_meta("real"): RealLook.tidy(self)
+	if has_meta("people"): People.tidy(self); People.helm(self, helm)
+	elif has_meta("real"): RealLook.tidy(self)
 
-func drop_mantle() -> void: skel.get_node("Mantle").visible = false
+func drop_mantle() -> void: for n in ["Mantle", "RealMantle", "RealShadeMantle"]: if skel.has_node(n): skel.get_node(n).visible = false; if has_meta("near"): get_meta("near").erase(skel.get_node(n))
 func set_weapon(prop: String, shield := false) -> void:
 	if weapon_node: weapon_node.queue_free(); weapon_node = null
 	if shield_node: shield_node.queue_free(); shield_node = null
@@ -185,7 +186,7 @@ func set_weapon(prop: String, shield := false) -> void:
 		else: sock_l.add_child(n); n.position = Vector3(0, .0, -.075)
 		n.basis = Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1))
 		shield_node = n
-	if has_meta("real"): RealLook.arm(self)
+	if has_meta("real") and not has_meta("people"): RealLook.arm(self)
 	tag(self)
 
 func _build_tree(s: Node3D, ap: AnimationPlayer) -> void:
@@ -324,6 +325,7 @@ func advance(dt: float) -> void:
 	if swings: _off_hand(dt)
 	if human: _fists(dt)
 	if not drapes.is_empty() or orbit: _hang(dt)
+	if not human and weapon_node and look.get("heavy", false): _shoulder(dt)
 	if two_hand != "" and weapon_node: _two_hands(dt)
 	if is_bow and weapon_node: _hold_bow(dt)
 	if has_meta("real"): RealMotion.step(self, dt)
@@ -382,6 +384,7 @@ var _detail := -1
 func detail(n: int) -> void:
 	if n == _detail: return
 	var was := _detail; _detail = n
+	if has_meta("far"): People.detail(self, n); return
 	if n > 0 or was > 0: for m in _mats: m.next_pass = Kit.ink() if n == 0 else null
 	for c in ["Eyes", "Lashes", "Belt", "Bracers"]: (skel.get_node(c) as Node3D).visible = n < 2 and not look.get("hide", []).has(c)
 	if has_meta("real"): # a realistic body casts from its light copies alone
@@ -456,11 +459,14 @@ func _regard(dt: float) -> void:
 
 var _sway := 0.0
 var _hang_t := 0.0
+var _cape_out := 0.0
 ## Capes and tabards hang straight down whatever the back is doing, and lift with speed.
 func _hang(dt: float) -> void:
 	_hang_t += dt; var sp := _loco.length(); _sway = lerpf(_sway, clampf(sp, 0, 1.6) + (absf(air_v) * .12 if airborne else 0.0), 1.0 - exp(-6.0 * dt)); var y := global_basis.orthonormalized()
 	for d in drapes:
 		var n: Node3D = d[0]; var lift: float = (.05 + _sway * .42 + sin(_hang_t * (2.0 + _sway * 6.0)) * (.02 + .05 * _sway)) if not d[1] else -(.31 + _sway * .22 + sin(_hang_t * 7.0) * .06 * _sway)
+		if not d[1] and has_meta("people"): # a cape leans back as far as the hips and the rear leg, with the skirt it pushes, stand out behind the shoulders
+			var h := skel.find_bone("Hips"); var at: Vector3 = skel.global_transform.affine_inverse() * n.global_position; var hip := skel.get_bone_global_pose(h).origin; var out := (at.z - hip.z) - (-.128 - skel.get_bone_global_rest(h).origin.z); out += .06 + .9 * maxf(0, hip.z - minf(skel.get_bone_global_pose(skel.find_bone("LeftLowerLeg")).origin.z, skel.get_bone_global_pose(skel.find_bone("RightLowerLeg")).origin.z)); _cape_out = lerpf(_cape_out, maxf(out, 0), 1.0 - exp(-9.0 * dt)); lift = maxf(lift, .05 + atan2(_cape_out, maxf(at.y - hip.y, .2)))
 		var s := n.global_basis.get_scale(); n.global_basis = (y * Basis(Vector3.RIGHT, lift)).scaled_local(s) 
 	if orbit: orbit.global_position = global_position + y * Vector3(-.42 + sin(_hang_t * .9) * .05, 1.62 + sin(_hang_t * 1.7) * .05, -.10); orbit.global_basis = Basis(Vector3.UP, _hang_t * 1.4)
 
@@ -572,6 +578,14 @@ func _curl(side: String, amt := 1.0) -> void:
 			if i >= 0: skel.set_bone_pose_rotation(i, skel.get_bone_pose_rotation(i).slerp(skel.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(CURL_AXIS, p[1]), amt))
 const CURL_AXIS := Vector3(1, 0, 0)
 
+var _sh := 0.0
+## Between blows a big creature lays its weapon back over the shoulder, so its face is seen. The blows themselves are untouched.
+func _shoulder(dt: float) -> void:
+	var was := _sh; _sh = move_toward(_sh, 1.0 if _act == "" else 0.0, dt * (4.0 if _act == "" else 14.0))
+	if _sh < .01: if was >= .01: weapon_node.transform = _hold0
+	if _sh < .01: return
+	weapon_node.transform = _hold0; var f := global_basis.z.normalized(); var r := -global_basis.x.normalized(); var d := (-f * .62 + Vector3.UP * .70 + r * .36).normalized(); var side := Vector3.UP.cross(d).normalized(); var k := weapon_node.global_basis.get_scale()
+	weapon_node.global_basis = Basis(weapon_node.global_basis.orthonormalized().get_rotation_quaternion().slerp(Basis(side, d, side.cross(d)).get_rotation_quaternion(), smoothstep(0, 1, _sh))).scaled_local(k)
 func _two_hands(dt: float) -> void:
 	skel.force_update_all_bone_transforms()
 	var gx := skel.global_transform

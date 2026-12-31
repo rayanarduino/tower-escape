@@ -1,6 +1,6 @@
 # Build status
 
-Engine: Godot 4.6.2 stable. Build 0.8.0, 29 December 2026. Follows docs/GIANT_PROMPT.md.
+Engine: Godot 4.6.2 stable. Build 0.9.0, 30 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
 ## The realistic avenue in the real town (branch city/real-avenue, 30 December 2026)
@@ -11,6 +11,16 @@ Secret content is not named in this file; see the owner rules in AGENTS.md.
 - Tested with `REAL_STREET=1` in front of any test. Pictures: `tools/avenue_shots.gd`.
 - Cost in one view up the avenue: 2,957 draws and 3.5M triangles, against 2,554 and 2.3M with the old look. Not timed on a real graphics card yet.
 - Left as they were: market stalls, trees, benches, the plaza and the people.
+
+## New characters (branch art/characters, 30 December 2026)
+The version before this is the tag `before-characters-2`. Everything is made by the scripts in `tools/people_art` from MakeHuman's CC0 body; `actors/people.gd` dresses it.
+- **Heroes:** new bodies with real faces, eyes, hair and skin, sewn clothes and forged armour for every class, man and woman, with helmets that go on and off.
+- **Weapons:** all ten rebuilt to the size and grip of the old ones.
+- **Monsters:** ten different creatures instead of one goblin: runt, goblin, shaman kind, gloom goblin, chieftain, bugbear, hobgoblin, orc, troll, ogre. The same role is held by something worse the higher the floor (`People.RANGE`): goblins on Floors 1 to 3, hobgoblins to 6, orcs, trolls and ogres to 10. Combat numbers are unchanged; big creatures have a taller body to hit.
+- **Wardens:** each has a design of its own drawn from its story.
+- Large creatures rest their weapon on the shoulder. `tools/people_art/blades.gd` measures each weapon against the reach of its blow.
+- **Townsfolk:** ten people, two of them children, with a wardrobe that is mixed and dyed; guards, royal guards and Lady Iselle have their own. Beyond 32 m each is one plain shape.
+- Pictures of every creature by name: `godot -s tools/people_art/bestiary.gd -- OUTDIR`.
 
 ## Floors 3 to 10, Tidewick and Highcairn (branch tower/floors-3-10, 29 December 2026)
 The version before this is the tag `before-floors-3-10`. Plan: `docs/floors/PLAN_3_10.md`.
