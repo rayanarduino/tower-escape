@@ -257,7 +257,7 @@ func _houses() -> void:
 	for q in StreetPlan.houses():
 		var k: int = q.kind; var p: Vector3 = q.c; var yaw: float = q.yaw; var tall: float = q.tall; var key := [k, int((atan2(p.x, p.z) + PI) / TAU * 3.99)]
 		if not sets.has(key): sets[key] = []
-		var b := Basis(Vector3.UP, yaw); if not (real_front and RealAvenue.AREA.has_point(Vector2(p.x, p.z))): sets[key].append(Transform3D(b.scaled_local(Vector3(1, tall, 1)), p))
+		var b := Basis(Vector3.UP, yaw); if not (real_front and RealAvenue.house(p)): sets[key].append(Transform3D(b.scaled_local(Vector3(1, tall, 1)), p))
 		var eave: float = dims[k][2] * 3.0 * tall; _solid(p + Vector3(0, eave / 2, 0), Vector3(dims[k][0] + .1, eave, dims[k][1] + .1), yaw); _roofs.append([k, tall, Transform3D(b, p)]); map_boxes.append([p, dims[k][0], dims[k][1], [yaw, ROOFS[k % ROOFS.size()]]]); homes.append([p + b * Vector3(0, 0, dims[k][1] / 2 + .9), yaw])
 	var ms: Array = []; for k in NV: var d: Array = dims[k]; ms.append(TownMesh.house(d[0], d[1], d[2], ROOFS[k % ROOFS.size()], WALLS[k % WALLS.size()], int(Settings.v.quality) > 0, 100 + k))
 	for q in sets: if not sets[q].is_empty(): _multi(ms[q[0]], sets[q])
@@ -332,13 +332,13 @@ func _bench(p: Vector3, yaw: float) -> void:
 	benches.append([p, yaw]); kit.fine(_bm, Transform3D(Basis(Vector3.UP, yaw), p)); kit.plan(p + Vector3(0, .3, 0), Vector3(1.8, .6, .5), Vector3(0, yaw, 0))
 var _bm: Mesh
 func _tree(p: Vector3, i: int, s := 1.2) -> void:
-	map_trees.append(p); if real_front and Vector2(p.x, p.z).length() < RealPlaza.QUAY: real_props.append(["tree", [Transform3D(Basis(Vector3.UP, i * 2.0).scaled(Vector3.ONE * s), p)], i % 3]); _post(p, .19 * s, 2.4 * s); return
+	map_trees.append(p); if real_front and RealPlaza.inside(p, 2): real_props.append(["tree", [Transform3D(Basis(Vector3.UP, i * 2.0).scaled(Vector3.ONE * s), p)], i % 3]); _post(p, .19 * s, 2.4 * s); return
 	_mesh(TownMesh.tree([Color("6fae52"), Color("83bd5a"), Color("f0a9bd")][i % 3]), null, p, true, i * 2.0).scale = Vector3.ONE * s; _post(p, .19 * s, 2.4 * s)
 
 # ================================================================ squares
 func _market() -> void:
 	kit.begin("market"); var c := Vector3(100, 0, 0); _furn(TownMesh.fountain(), c + Vector3(0, 0, -11), 0, Vector3(6.4, 2, 6.4))
-	_mesh(ring_mesh(0, 22.5, .010, .010, 48), Kit.variant("floor", "plaza", func(_m: StandardMaterial3D) -> void: pass), c, false); _mesh(ring_mesh(21.6, 22.3, .02, .02, 48), _flat(Color(.93, .76, .40)), c, false)
+	if not real_front: _mesh(ring_mesh(0, 22.5, .010, .010, 48), Kit.variant("floor", "plaza", func(_m: StandardMaterial3D) -> void: pass), c, false); _mesh(ring_mesh(21.6, 22.3, .02, .02, 48), _flat(Color(.93, .76, .40)), c, false)
 	var cols := [Color("d9574a"), Color("4d86c6"), Color("e9b13f"), Color("6fae52"), Color("b05a8c"), Color("3f9a94")]
 	for i in 6:
 		for s in [-1.0, 1.0]:

@@ -7,7 +7,7 @@ const FORM := 1                        ## raise this when the kit draws somethin
 
 static func key(of: Array) -> String:
 	var src := ""; for f in ["street_kit", "kit_mesh", "street_plan", "town_mesh"]: src += FileAccess.get_md5("res://levels/%s.gd" % f)      # empty in the finished game, where the version answers for them
-	return "%s%x.res" % [DIR, hash(var_to_str(of) + src + str(FORM) + str(ProjectSettings.get_setting("application/config/version")) + Engine.get_version_info().string)]
+	return "%s%x_%x.res" % [DIR, hash(src + str(FORM) + str(ProjectSettings.get_setting("application/config/version")) + Engine.get_version_info().string), hash(var_to_str(of))]
 static func keep(path: String, kit: StreetKit, nodes: Array) -> void:
 	var box := Node3D.new(); var par: Node = nodes[0].get_parent() if not nodes.is_empty() else null; if par == null: box.free(); return
 	box.set_meta("kit", [kit.solids, kit._decals, kit._tubs]); var seen := {}
@@ -15,7 +15,7 @@ static func keep(path: String, kit: StreetKit, nodes: Array) -> void:
 		par.remove_child(n); box.add_child(n); n.owner = box; n.set_meta("sets", n.get_groups())
 		if n is MeshInstance3D and not seen.has(n.mesh): seen[n.mesh] = range(n.mesh.get_surface_count()).map(func(i: int) -> Material: return n.mesh.surface_get_material(i)); for i in n.mesh.get_surface_count(): n.mesh.surface_set_material(i, null)
 	var ps := PackedScene.new(); if ps.pack(box) == OK:
-		DirAccess.make_dir_recursive_absolute(DIR); for f in DirAccess.get_files_at(DIR): if not ".new" in f and DIR + f != path: DirAccess.remove_absolute(DIR + f)      # what an older version left
+		DirAccess.make_dir_recursive_absolute(DIR); for f in DirAccess.get_files_at(DIR): if not ".new" in f and f.get_slice("_", 0) != path.get_file().get_slice("_", 0): DirAccess.remove_absolute(DIR + f)      # what an older version left
 		var tmp := "%s.%d.new.res" % [path, OS.get_process_id()]; if ResourceSaver.save(ps, tmp, ResourceSaver.FLAG_COMPRESS) == OK: DirAccess.rename_absolute(tmp, path)
 	for m: ArrayMesh in seen: for i in seen[m].size(): m.surface_set_material(i, seen[m][i])
 	for n in nodes: n.owner = null; n.remove_meta("sets"); box.remove_child(n); par.add_child(n)
