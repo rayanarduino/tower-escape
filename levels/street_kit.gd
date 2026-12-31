@@ -49,9 +49,11 @@ static func shape(q: Dictionary) -> Dictionary:
 func build(root: Node3D, plots: Array, avenue := 0, z0 := 66.0, z1 := 122.0) -> void:
 	if live: LIFT = .035
 	_root = root; rng.seed = 11; _materials(); var turn := Basis(Vector3.UP, TAU * avenue / 8)
-	for q in plots:
-		_building(q, turn)
-		if _near: _again = true; _building(q, turn); _again = false
+	var kept := KitStore.key([plots, avenue, LIFT]) if live else ""; if not live or not KitStore.fetch(kept, self):
+		var from := root.get_child_count(); for q in plots:
+			_building(q, turn)
+			if _near: _again = true; _building(q, turn); _again = false
+		if live: KitStore.keep(kept, self, root.get_children().slice(from))
 	_street(turn, z0, z1); _things(turn, plots, z0, z1); _wear()
 
 # ================================================================ materials

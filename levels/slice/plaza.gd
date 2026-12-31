@@ -95,6 +95,7 @@ func _dress(src: Mesh, at: Transform3D, cut: bool) -> Array:
 ## One triangle, with its picture laid on from the side it faces, and dirt where rain splashes.
 func _tri(m: KitMesh, k: String, p: Array, n: Array, col: Color, org: Vector3) -> void:
 	var o := m._of(k); var f: Vector3 = (n[0] + n[1] + n[2]).normalized(); var u := (Vector3.UP.cross(f) if absf(f.y) < .8 else Vector3.RIGHT).normalized(); u = (u - f * u.dot(f)).normalized(); var v := f.cross(u); var z: float = KitMesh.SIZE[k]
+	var n0: int = o[0].size(); o[6].append_array([n0, n0 + 1, n0 + 2])
 	for i in 3:
 		var q: Vector3 = p[i]; var w := q + org; var clean := 1.0 if k == "leaf" or k == "cloth" else clampf(.72 + w.y * .35, .72, .97)
 		o[0].append(q); o[1].append(n[i]); o[2].append_array([u.x, u.y, u.z, 1.0]); o[3].append(Color(col, clean)); o[4].append(Vector2(w.dot(u), -w.dot(v)) / z); o[5].append(Vector2.ZERO)
