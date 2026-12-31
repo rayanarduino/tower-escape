@@ -255,7 +255,7 @@ func warm_up(boss_look := "") -> void:
 	for t in ["noparry", "alert", "stun"]: var s := Sprite3D.new(); s.texture = load("res://assets/textures/icon_%s.png" % t); s.billboard = BaseMaterial3D.BILLBOARD_ENABLED; s.no_depth_test = true; s.fixed_size = true; s.pixel_size = .0005; s.shaded = false; _warm.add_child(s)
 	var looks := ["weak", "goblin", "warrior", "archer", "shaman", "bomber", "horn", "thief"] + extra_looks() if boss_look != "" else ["weak"]
 	if boss_look != "": looks.append(boss_look)
-	for l in looks: var r := Looks.make(l); _warm.add_child(r); r.position = Vector3(randf_range(-1, 1), -1, -1); r.trail(0, .3); r.flash()
+	for l in looks: var r := Looks.make(l, Game.trial_floor()); _warm.add_child(r); r.position = Vector3(randf_range(-1, 1), -1, -1); r.trail(0, .3); r.flash()
 	for n in ["w_arrow", "potion", "spike"]: _warm.add_child(Kit.prop(n))
 	for col in [Color(.3, 1, .5), Color(1, .45, .12), Color(.5, .8, 1), Color(.35, .9, .2), Color(.4, .55, 1)]:
 		for al in [1.0, .35, .5, .9, .10]: var m := MeshInstance3D.new(); m.mesh = SphereMesh.new(); m.scale = Vector3.ONE * .1; m.material_override = Fx.glow(col, al); _warm.add_child(m)

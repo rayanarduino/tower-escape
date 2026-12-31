@@ -639,9 +639,10 @@ func _notes() -> void:
 	if known.is_empty(): v.move_child(h, -1); h.add_child(UI.label("Empty. Go and be hit by something.", 22, UI.DIM, "lore")); _foot(v); return
 	if _pick not in known: _pick = known[0]
 	var l := UI.vbox(4); l.custom_minimum_size.x = 260
-	for id in known: var b := UI.button(Data.enemy(id).name, func() -> void: _pick = id; _again(), 250); l.add_child(b); if id == _pick: b.add_theme_color_override("font_color", UI.EMBER)
+	for id in known: var b := UI.button(People.called(id)[0], func() -> void: _pick = id; _again(), 250); l.add_child(b); if id == _pick: b.add_theme_color_override("font_color", UI.EMBER)
 	var ls := UI.scroll(l); ls.size_flags_horizontal = SIZE_FILL; ls.custom_minimum_size.x = 270; h.add_child(ls)
-	var q: Dictionary = Game.profile.notes[_pick]; var d := Data.enemy(_pick); var r := UI.vbox(7); r.add_child(UI.label(d.name, 34, UI.BONE, "display")); r.add_child(UI.label("Defeated %d   ·   Felled you %d" % [q.kills, q.falls], 18, UI.STEEL))
+	var q: Dictionary = Game.profile.notes[_pick]; var d := Data.enemy(_pick); var r := UI.vbox(7); r.add_child(UI.label(People.called(_pick)[0], 34, UI.BONE, "display")); if People.called(_pick).size() > 1: r.add_child(UI.label("Higher up: " + ", ".join(People.called(_pick).slice(1)), 18, UI.EMBER))
+	r.add_child(UI.label("Defeated %d   ·   Felled you %d" % [q.kills, q.falls], 18, UI.STEEL))
 	r.add_child(UI.label("%.0f health.  %s" % [d.hp, d.tip if d.has("tip") else "Hold back until it lowers the shield, or get behind it." if d.has("shield") else ("Close the distance. It is weak up close." if d.get("ranged", false) else "Strike from behind, or for the head.")] if q.kills >= 3 or q.falls >= 2 else "Defeat it three times to learn its health and weakness.", 18, UI.BONE if q.kills >= 3 or q.falls >= 2 else UI.DIM, "ui", true)); r.add_child(UI.rule()); var hid := 0
 	for k in d.moves:
 		if not q.moves.has(k): hid += 1; continue

@@ -37,11 +37,18 @@ const PRESETS := {
 	"champion": {"scale": 1.18, "skin": Color(0.44, 0.47, 0.31), "hunch": .05, "tunic_mat": "cloth_red", "tunic": Color(0.54, 0.09, 0.07), "mantle": true, "hood_mat": "cloth_black", "hood_col": Color(0.24, 0.22, 0.24), "armor": true, "helm": true, "armor_mat": "steel", "armor_tint": Color(.7, .62, .5), "weapon": "w_greatsword", "weapon_scale": 1.0, "heavy": true},
 }
 
-static func make(id: String) -> Rig:
-	var d: Dictionary = GOB.duplicate(); d.merge(PRESETS[id], true)
+## `floor_` decides which creature holds the post: goblins low in the Tower, hobgoblins, orcs, trolls and ogres further up.
+static func make(id: String, floor_ := 1) -> Rig:
+	var c := People.creature(id, floor_); var d: Dictionary = GOB.duplicate(); d.merge(PRESETS[id], true)
+	if not RealLook.on and People.has("gob_lean"): d.scale = People.CREATURES[c][3]; d.hunch = People.CREATURES[c][4]; d.merge(People.HOLDS.get(c, {}), true)
 	var r := Rig.new(); r.build(false, d)
 	r.scale = Vector3.ONE * float(d.scale)
 	r.hunch = d.hunch
+	if not RealLook.on and People.has("gob_lean"): # the new bodies
+		if d.weapon != "": r.set_weapon(d.weapon, d.get("shield", false))
+		r.scale_bone("Head", Vector3.ONE * float(People.HEADS[People.CREATURES[c][0]])); for s in ["Left", "Right"]: r.scale_bone(s + "Hand", Vector3.ONE * 1.12)
+		if d.get("extra", "") == "horn": _extra(r, "horn")
+		if People.goblin(r, c, d): return r
 	var skin := Kit.variant("hide", "gob_" + id, func(m: StandardMaterial3D) -> void: m.albedo_color = d.skin; m.uv1_scale = Vector3.ONE * 3.0)
 	for p in ["gob_ears", "gob_face"]:
 		if p == "gob_ears" and (d.get("helm", false) or d.get("hood", false)): continue
@@ -77,4 +84,7 @@ static func _extra(r: Rig, k: String) -> void:
 
 static func player(p: Dictionary) -> Rig:
 	var r := Rig.new(); var cls: String = p.get("cls", "Knight"); var fem: bool = p.get("female", false)
-	r.build(fem, Outfit.look(cls, fem)); Outfit.dress(r, cls, fem); r.swings = true; RealLook.apply(r, cls if not fem else ""); return r
+	r.build(fem, Outfit.look(cls, fem)); Outfit.dress(r, cls, fem); r.swings = true
+	if RealLook.on and cls == "Knight" and not fem: RealLook.apply(r, cls)
+	elif People.hero(r, cls, fem): r.scale_bone("Head", Vector3.ONE * 1.06)      # a touch larger, so a face still reads from the camera behind
+	return r

@@ -11,7 +11,7 @@ func _ready() -> void: run.call_deferred()
 
 func run() -> void:
 	var t0 := Time.get_ticks_msec()
-	scripts(); classes(); swings(); saves(); settings(); map(); street(); city(); play(); climbs(); board(); plays()
+	scripts(); classes(); swings(); saves(); settings(); map(); creatures(); street(); city(); play(); climbs(); board(); plays()
 	print("fast: %d checks, %d failed, %d ms" % [total, fails, Time.get_ticks_msec() - t0]); get_tree().quit(mini(fails, 100))
 
 ## Every script in the project loads, including ai/ and tools/, which tools/check.gd does not visit.
@@ -37,6 +37,12 @@ func street() -> void:
 	for p in StreetPlan.LOOSE: ok(StreetKit.MODEL.has(p[2]), "the kit has a model for a " + p[2])
 
 ## The small map never hands the engine a shape it cannot draw.
+func creatures() -> void:
+	for role: String in People.RANGE:
+		ok(role == "golden" or Data.EN.has(role), "a post for the creatures of " + role); ok(People.RANGE[role][-1][0] == 10, role + " is held up to floor 10")
+		for f in range(1, 11): ok(People.CREATURES.has(People.creature(role, f)), "%s on floor %d" % [role, f])
+	for c: String in People.CREATURES: var q: Array = People.CREATURES[c]; ok(People.has("gob_" + q[0]) and People.has("gob_" + q[1]) and People.HIDES.has(q[0]) and People.HEADS.has(q[0]), "the body and clothes of " + c)
+	ok(People.names("goblin", 1) == ["Goblin Raider"] and People.names("goblin", 10).size() == 3, "the notebook learns names on the way up")
 func map() -> void:
 	var mm := MiniMap.new(); var bad := 0; var r := RandomNumberGenerator.new(); r.seed = 4
 	for i in 3000:

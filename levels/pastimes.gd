@@ -55,7 +55,7 @@ func _race_done() -> void:
 	for m in MEDALS: if t <= m[0]: prize("race_" + m[1], m[2], "A %s ribbon from the wall guards." % m[1])
 
 # ---------------------------------------------------------------- the captain's ladder
-const RUNGS := [["weak", "a watchman", 15], ["goblin", "a goblin", 25], ["horn", "a hornblower", 30], ["warrior", "a warrior", 45], ["brute", "a brute", 65], ["duelist", "an old blade", 90]]
+const RUNGS := [["weak", "a runt", 15], ["goblin", "a raider", 25], ["horn", "a hornblower", 30], ["warrior", "a shield goblin", 45], ["brute", "a brute", 65], ["duelist", "an old blade", 90]]
 const TOUCHES := 3
 var _bell: Interactable; var _foe: Enemy; var _hp := 0.0; var _struck := 0; var _rung := 0; var _hooked := false
 func _ladder_setup() -> void: _bell = town._use(Vector3(-20.0, 0, 25.6), "", _ladder_start, 2.0, self); _ladder_words()

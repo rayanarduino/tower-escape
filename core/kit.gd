@@ -99,6 +99,7 @@ static func _load_meshes() -> void:
 			mesh.surface_set_material(i, mat(sm.resource_name if sm else "stone"))
 		_meshes[String(mi.name)] = mesh
 	s.free()
+	People.arms(_meshes)
 
 static func mesh(n: String) -> Mesh:
 	if _meshes.is_empty(): _load_meshes()

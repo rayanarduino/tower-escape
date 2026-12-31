@@ -2,7 +2,7 @@
 import numpy as np,cv2,sys,os
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter as gf
-OUT='assets/slice/textures/'; os.makedirs(OUT,exist_ok=True)
+OUT=os.environ.get('TEXOUT','assets/slice/textures/'); os.makedirs(OUT,exist_ok=True)
 R=np.random.default_rng(3)
 def noise(n,beta=2.,lo=1,hi=1e9,ax=1.,ay=1.,seed=None):
     r=np.random.default_rng(seed) if seed is not None else R
