@@ -10,7 +10,7 @@ var file := FILE
 const RANGE := {"master": [0, 1], "music": [0, 1], "sfx": [0, 1], "ambience": [0, 1], "ui": [0, 1], "fps_cap": [0, 1000], "quality": [0, 2], "scale": [.5, 1], "fov": [55, 95], "sens": [.2, 3], "aim_sens": [.2, 1.5], "pad_sens": [.2, 3], "deadzone": [.05, .4], "shake": [0, 1], "vibration": [0, 1], "ui_scale": [.8, 1.4], "gamma": [.7, 1.6], "shoulder": [-.7, .7]}
 static func in_range(k: String, x: Variant) -> Variant: return clampf(float(x), RANGE[k][0], RANGE[k][1]) if RANGE.has(k) else x
 var v := {"master": .9, "music": .6, "sfx": .9, "ambience": .8, "ui": .8, "fullscreen": false, "vsync": true, "fps_cap": 0, "quality": 1, "scale": 1.0, "fov": 72.0, "sens": 1.0, "aim_sens": .6, "pad_sens": 1.0, "invert_y": false, "deadzone": .16,
-	"shake": .7, "vibration": .7, "flash": true, "captions": true, "contrast": false, "ui_scale": 1.0, "sprint_toggle": false, "aim_toggle": false, "gamma": 1.0, "motion_blur": false, "shoulder": .62, "walk": true, "hitstop": true, "marker": true, "minimap": true, "numbers": true, "show_fps": false, "aim_assist": true, "pad_icons": "auto", "pad_binds": {}, "binds": {}}
+	"shake": .7, "vibration": .7, "flash": true, "captions": true, "contrast": false, "ui_scale": 1.0, "sprint_toggle": false, "aim_toggle": false, "gamma": 1.0, "motion_blur": false, "shoulder": .62, "walk": true, "hitstop": true, "marker": true, "minimap": true, "real_street": false, "numbers": true, "show_fps": false, "aim_assist": true, "pad_icons": "auto", "pad_binds": {}, "binds": {}}
 
 const ACTIONS := {
 	"forward": ["Move forward", KEY_W], "back": ["Move back", KEY_S], "left": ["Move left", KEY_A], "right": ["Move right", KEY_D],

@@ -24,6 +24,7 @@ var _sails: Node3D
 func _build() -> void:
 	mode = "Easy"; rng.seed = 77
 	_ground(); _tower(); _arcade(); _ramparts(); _castle(); _main_street(); _market(); _temple(); _green(); _wells(); _stables(); _barracks(); _houses(); _avenue(); _yard(); _landmarks(); _loose(); Growth.build(self); CityFill.new().run(self); _chart(); _weld(); hours = Hours.new(); add_child(hours); hours.setup(self); hours.posts(_lamps); _people(); _roads(); errands = ErrandsLive.new(); add_child(errands); errands.town = self; pastimes = Pastimes.new(); add_child(pastimes); pastimes.setup(self); own_room = OwnRoom.new(); add_child(own_room); own_room.setup(self); mummers = Mummers.new(); add_child(mummers); mummers.setup(self)
+	if real_front: RealAvenue.make(self)
 ## Everything else worth a mark on the map.
 func _chart() -> void:
 	var cols := {"mara": ROOFS[0], "potion": Color("4f8a72"), "bakery": ROOFS[7], "inn": ROOFS[1], "smith": ROOFS[4], "armor": ROOFS[3], "guild": Color("5b4a86"), "barracks": SLATE}
@@ -255,9 +256,10 @@ func _houses() -> void:
 	for q in StreetPlan.houses():
 		var k: int = q.kind; var p: Vector3 = q.c; var yaw: float = q.yaw; var tall: float = q.tall; var key := [k, int((atan2(p.x, p.z) + PI) / TAU * 3.99)]
 		if not sets.has(key): sets[key] = []
-		var b := Basis(Vector3.UP, yaw); sets[key].append(Transform3D(b.scaled_local(Vector3(1, tall, 1)), p)); var eave: float = dims[k][2] * 3.0 * tall; _solid(p + Vector3(0, eave / 2, 0), Vector3(dims[k][0] + .1, eave, dims[k][1] + .1), yaw); _roofs.append([k, tall, Transform3D(b, p)]); map_boxes.append([p, dims[k][0], dims[k][1], [yaw, ROOFS[k % ROOFS.size()]]]); homes.append([p + b * Vector3(0, 0, dims[k][1] / 2 + .9), yaw])
+		var b := Basis(Vector3.UP, yaw); if not (real_front and RealAvenue.AREA.has_point(Vector2(p.x, p.z))): sets[key].append(Transform3D(b.scaled_local(Vector3(1, tall, 1)), p))
+		var eave: float = dims[k][2] * 3.0 * tall; _solid(p + Vector3(0, eave / 2, 0), Vector3(dims[k][0] + .1, eave, dims[k][1] + .1), yaw); _roofs.append([k, tall, Transform3D(b, p)]); map_boxes.append([p, dims[k][0], dims[k][1], [yaw, ROOFS[k % ROOFS.size()]]]); homes.append([p + b * Vector3(0, 0, dims[k][1] / 2 + .9), yaw])
 	var ms: Array = []; for k in NV: var d: Array = dims[k]; ms.append(TownMesh.house(d[0], d[1], d[2], ROOFS[k % ROOFS.size()], WALLS[k % WALLS.size()], int(Settings.v.quality) > 0, 100 + k))
-	for q in sets: _multi(ms[q[0]], sets[q])
+	for q in sets: if not sets[q].is_empty(): _multi(ms[q[0]], sets[q])
 	var rs := {}
 	for q in _roofs: # one shape for each kind and height of house
 		var key := [q[0], q[1]]
@@ -270,7 +272,7 @@ static func _cross(r: float) -> bool: return absf(r - 90.3) < 6.6 or absf(r - 11
 var _plots := {}
 func _plot(id: String) -> Dictionary: var q: Dictionary = _plots[id]; return _shop(id, q.name, q.c, q.yaw, q.w, q.d, q.roof, q.wall, q.floors, q.awning)
 func _main_street() -> void:
-	kit.begin("street"); _plots = StreetPlan.shops(); var R := PI / 2
+	kit.begin("street"); real_front = RealAvenue.wanted(); _plots = StreetPlan.shops(); var R := PI / 2
 	# ---- left as you walk toward the Tower
 	var s := _plot("mara"); _counter(s, Vector3(1.6, 0, -1.4), 4.6); _shelf(s, Vector3(1.4, 0, -3.95), 5.4, 0, CityParts.goods); _shelf(s, Vector3(4.65, 0, .6), 3.4, -PI / 2, CityParts.goods); _shelf(s, Vector3(-4.65, 0, -2.2), 3.2, PI / 2, CityParts.goods); s.spots = [Vector3(.4, 0, -.3), Vector3(2.6, 0, -.3)]; s["keep"] = Vector3(1.4, 0, -2.5)
 	kit.prop("sacks", _in(s, Vector3(3.8, 0, 3.2)), 30); _use(_in(s, Vector3(1.4, 0, -.5)), "Trade with Mara", _talk, 2.4)
@@ -304,7 +306,9 @@ func _main_street() -> void:
 	_indoors()
 	# shops face each other across a street that is never empty
 	for q in [[6.6, 114.5, -90, Color("d9574a")], [6.6, 121.5, -90, Color("e9b13f")]]: _stall(Vector3(q[0], 0, q[1]), deg_to_rad(q[2]), q[3])
-	for q in StreetPlan.row(): _mesh(TownMesh.house(q.w, q.d, q.floors, q.roof, q.wall, true, q.seed), null, q.c, true, q.yaw); _solid(q.c + Vector3(0, 4, 0), Vector3(q.w, 8, q.d), q.yaw)
+	for q in StreetPlan.row():
+		if not real_front: _mesh(TownMesh.house(q.w, q.d, q.floors, q.roof, q.wall, true, q.seed), null, q.c, true, q.yaw)
+		_solid(q.c + Vector3(0, 4, 0), Vector3(q.w, 8, q.d), q.yaw)
 
 func _stool(p: Vector3) -> void:
 	var st := TownMesh.new(); st.cone(Vector3(0, .40, 0), .20, .22, .06, TownMesh.WOOD, 9)
@@ -409,20 +413,20 @@ func _avenue() -> void:
 		if i % 2: lamps.append(Transform3D(Basis(), at(61.0, a)))
 		else: trees[i / 2 % 3].append(Transform3D(Basis(Vector3.UP, i).scaled(Vector3.ONE * 1.1), at(61.2, a)))
 	for i in 16: var a := TAU * (i + .5) / 16; trees[i % 3].append(Transform3D(Basis(Vector3.UP, i * 2.0).scaled(Vector3.ONE * 1.25), at(40.5, a, .3))); var pl := kit.box("stone_world", at(40.5, a, .25), Vector3(2.4, .5, 2.4), true, Vector3(0, a, 0), .08); if pl: pass
-	_multi(TownMesh.lamp(), lamps); for l in lamps: _post(l.origin, .13, 3.4); _lamps.append(l.origin)
+	_multi(TownMesh.lamp(), lamps.filter(func(t: Transform3D) -> bool: return not (real_front and RealAvenue.AREA.has_point(Vector2(t.origin.x, t.origin.z))))); for l in lamps: _post(l.origin, .13, 3.4); _lamps.append(l.origin)
 	for i in 3: _multi(TownMesh.tree([Color("6fae52"), Color("83bd5a"), Color("f0a9bd")][i]), trees[i]); for q in trees[i]: map_trees.append(q.origin); _post(q.origin, .22, 2.8)
 	for i in 8: var a := TAU * (i + .25) / 8; _bench(at(35.5, a), a + PI)
 	for i in [1, 2, 3, 4, 5, 6]: var a: float = TAU * (i + .36) / 8; _bench(at(67.0, a), a + PI)
 	var bx := []; for q in benches: bx.append(Transform3D(Basis(Vector3.UP, q[1]), q[0]))
 	_multi(TownMesh.bench(), bx)
-	for q in [[6.4, 128.5, 8.0], [-6.4, 131.0, 172.0]]: var y := deg_to_rad(q[2]); _furn(TownMesh.cart(), Vector3(q[0], 0, q[1]), y, Vector3(1.9, 1.6, 2.7))
+	for q in [[6.4, 128.5, 8.0], [-6.4, 131.0, 172.0]]: var y := deg_to_rad(q[2]); var cart := _furn(TownMesh.cart(), Vector3(q[0], 0, q[1]), y, Vector3(1.9, 1.6, 2.7)); cart.visible = not real_front; if real_front: real_props.append(["cart", [Transform3D(Basis(Vector3.UP, y), Vector3(q[0], 0, q[1]))]])
 	var bt := TownMesh.new(); var cols := [Color("d9574a"), Color("f3c44f"), Color("4d86c6"), Color("f7f3ea")]
 	for z in StreetPlan.BUNTING:
 		for i in 22:
 			var f0 := i / 22.0; var f1 := (i + 1) / 22.0; var y := func(f: float) -> float: return 7.4 - sin(PI * f) * 1.5
 			var a := Vector3(-8.6 + 17.2 * f0, y.call(f0), z); var b := Vector3(-8.6 + 17.2 * f1, y.call(f1), z); bt.box((a + b) / 2, Vector3(.8, .03, .03), Color("6b5240")); var c := (a + b) / 2 - Vector3(0, .62, 0)
 			for s in [-1.0, 1.0]: bt.tri(a.lerp(b, .1), b.lerp(a, .1), c, cols[i % 4], Vector3(0, 0, s))
-	_mesh(bt.done(), null, Vector3.ZERO, false)
+	if not real_front: _mesh(bt.done(), null, Vector3.ZERO, false)
 	# signposts where the avenues meet the quay
 	for i in 4: var a := PI / 2 * i; _signpost(Basis(Vector3.UP, a) * Vector3(-7.4, 0, 65.0), a)
 func _signpost(p: Vector3, _a: float) -> void:

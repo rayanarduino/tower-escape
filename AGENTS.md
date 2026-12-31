@@ -72,7 +72,7 @@ Three agents share this repo. They cannot see each other's chats, so everything 
 | `levels/town.gd`, `city_parts.gd`, `town_mesh.gd` | The city, built in code |
 | `levels/street_plan.gd` | **Where every shop and house stands**; the town and the street kit both read it |
 | `levels/slice_street.tscn`, `levels/slice/` | The realistic street: `slice_main.gd` the shell and menu, `slice_street.gd` player and goblins, `street_scene.gd` light, qualities and surroundings, `stall_kit.gd` |
-| `levels/street_kit.gd`, `kit_mesh.gd` | The street kit: scanned buildings on the plots of `street_plan.gd` |
+| `levels/street_kit.gd`, `kit_mesh.gd`, `slice/avenue.gd` | The street kit: scanned buildings on the plots of `street_plan.gd` |
 | `actors/real_look.gd`, `real_motion.gd` | Realistic bodies and gear on the game's own skeleton; art scripts in `tools/slice_art/` |
 | `levels/city_fill.gd`, `fill_mesh.gd`, `critters.gd` | What fills the streets, by district; animals |
 | `levels/growth.gd` | What the city gains as floors are cleared. Every new floor needs a step here and in `Folk.LATER` |
@@ -104,7 +104,7 @@ _Build 0.9.0, 30 December 2026. Keep this section under 12 lines; detail in `PRO
 - City (branch `city/alive`): hours and weather, 30 named people, 18 errands, pastimes, own room, players, the Watch, map pins. Floor 1: golden goblin, variations, Warden entrances, quiet ending. Floor 2 (branch `floor2/cellars`): `docs/floors/02.md`, `tools/floor2_test.tscn`. Check the others with `tools/errand_test.tscn` and `tools/floor1_test.tscn`.
 - Work on a branch and open a pull request; `main` is where builds are cut.
 - Realistic test street (own scene, the game itself is unchanged): tag `street-look-1` is the look the owner approved; keep it. Pull request 14 makes it faster and smoother.
-- Next: the owner plays the city and Floor 1; then the approved look on the avenue and plaza of the real game.
+- Realistic avenue in the real town: branch `city/real-avenue`, Options "Realistic avenue", off by default, `levels/slice/avenue.gd`. Next: the owner plays it; then the plaza.
 - Also open: frame rate on the owner's ARM laptop (plaza is about 2M triangles; look there first); camera in tight rooms; balance review after step-in/cancels.
 - Difficulty of Floors 3 to 10 lives in `core/floors.gd` (packs, `hp_mult`, `dmg_mult`, `warden_mult`). Measure with `tests/playthrough` (FLOOR=n) before and after. Tag `before-floors-3-10` is the version before them.
 - 0.9: every person and monster is new (`actors/people.gd`, `tools/people_art`). Which creature holds which role on which floor: `People.RANGE`. Tag `before-characters-2` is the version before.

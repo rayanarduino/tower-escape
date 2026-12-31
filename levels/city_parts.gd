@@ -125,6 +125,8 @@ func _wall_stairs(a: float) -> void:
 	for i in 6: var f := (i + .5) / 6; var h := WALL_H * i / 6.0; if h > .6: _solid(at(r, a) + b * Vector3(lerpf(x0, x1, f), h / 2 - .2, 0), Vector3((x1 - x0) / 6, h - .4, 2.5), a)
 
 # ================================================================ shops with an inside
+var real_front := false              ## the realistic kit draws the buildings of the avenue; see levels/slice/avenue.gd
+var real_props: Array = []           ## [kind, places] of street furniture left for it to draw
 var doors := {}                      ## place name -> {out, door, spots, yaw}: what the townsfolk need to visit it
 ## A building whose ground floor can be entered. Local +Z is the street side.
 func _shop(id: String, title: String, c: Vector3, yaw: float, w: float, d: float, roof: Color, wall: Color, floors := 1, awning := Color.TRANSPARENT) -> Dictionary:
@@ -152,8 +154,9 @@ func _shop(id: String, title: String, c: Vector3, yaw: float, w: float, d: float
 		var n := int((w - 3.2) / .6); for i in n: var x0 := dx + dw / 2 + .4 + i * .6; if x0 + .6 > hw: break; var col := awning if i % 2 else Color("fbf6ea"); t.quad(Vector3(x0, 3.25, hd), Vector3(x0 + .6, 3.25, hd), Vector3(x0 + .6, 2.78, hd + 1.35), Vector3(x0, 2.78, hd + 1.35), col, Vector3.UP); t.quad(Vector3(x0, 3.23, hd), Vector3(x0 + .6, 3.23, hd), Vector3(x0 + .6, 2.76, hd + 1.35), Vector3(x0, 2.76, hd + 1.35), col.darkened(.22), Vector3.DOWN); t.tri(Vector3(x0, 2.78, hd + 1.35), Vector3(x0 + .6, 2.78, hd + 1.35), Vector3(x0 + .3, 2.55, hd + 1.36), col, Vector3.BACK)
 	# sign bracket and board
 	var sx := dx + dw / 2 + .35; t.box(Vector3(sx, 3.5, hd + .75), Vector3(.07, .07, 1.5), Color("33363f")); t.box(Vector3(sx, 3.02, hd + .85), Vector3(.09, .82, 1.0), Color("6b4630")); t.box(Vector3(sx, 3.02, hd + .85), Vector3(.10, .70, .88), Color("f3e6c8")); for z in [.5, 1.2]: t.box(Vector3(sx, 3.45, hd + z), Vector3(.02, .1, .02), Color("33363f"))
-	t.raise_house(w - .1, d - .1, floors, roof, wall, true, hash(id) % 900 + 7, h + .2); _mesh(t.done(), null, c, true, yaw).set_meta("shell", true)
-	var fl := minf(w - 3.6, title.length() * .30 + .8); kit.box("wood", c + b * Vector3(.95, 3.32, hd + .04), Vector3(fl, .62, .08), false, Vector3(0, yaw, 0)); _sign(title.to_upper(), c + b * Vector3(.95, 3.32, hd + .10), rad_to_deg(yaw), 100)
+	t.raise_house(w - .1, d - .1, floors, roof, wall, true, hash(id) % 900 + 7, h + .2)
+	if not real_front: _mesh(t.done(), null, c, true, yaw).set_meta("shell", true)
+	if not real_front: var fl := minf(w - 3.6, title.length() * .30 + .8); kit.box("wood", c + b * Vector3(.95, 3.32, hd + .04), Vector3(fl, .62, .08), false, Vector3(0, yaw, 0)); _sign(title.to_upper(), c + b * Vector3(.95, 3.32, hd + .10), rad_to_deg(yaw), 100)
 	kit.light(c + Vector3(0, 2.9, 0), Color(1, .86, .62), 1.5, maxf(w, d) * .95, false, false)
 	for s in [-1.0, 1.0]: _lantern(c + b * Vector3(s * hw * .5, h - .55, -.2))
 	doors[id] = {"out": c + b * Vector3(dx, 0, hd + 2.0), "door": c + b * Vector3(dx, 0, hd - 1.6), "yaw": yaw, "spots": [], "c": c, "b": b, "w": w, "d": d, "name": title}; return doors[id]

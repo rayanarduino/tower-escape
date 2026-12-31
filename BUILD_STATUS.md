@@ -3,6 +3,15 @@
 Engine: Godot 4.6.2 stable. Build 0.9.0, 30 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## The realistic avenue in the real town (branch city/real-avenue, 30 December 2026)
+
+- Options, "Realistic avenue", off by default. The city must be loaded again to see it.
+- The seven shops, the houses, road, pavement, lamps, bunting and street furniture of the south avenue (z 66 to 140) are drawn by the street kit; `levels/slice/avenue.gd` is the join. Shops keep their own counters, shelves, people and solid walls, and have plaster, boards and beams inside.
+- It follows the town's hour and weather: windows light up, rain darkens and wets, snow lies on roofs and ground.
+- Tested with `REAL_STREET=1` in front of any test. Pictures: `tools/avenue_shots.gd`.
+- Cost up the avenue on the laptop, medium, 1920x1080: 45 ms with it, 37 without (before the lighter shadows for barrels and boxes, which took off a quarter of its triangles). Shadows are over half of all triangles drawn in the city.
+- Left as they were: market stalls, trees, benches, the plaza and the people.
+
 ## New characters (branch art/characters, 30 December 2026)
 The version before this is the tag `before-characters-2`. Everything is made by the scripts in `tools/people_art` from MakeHuman's CC0 body; `actors/people.gd` dresses it.
 - **Heroes:** new bodies with real faces, eyes, hair and skin, sewn clothes and forged armour for every class, man and woman, with helmets that go on and off.
