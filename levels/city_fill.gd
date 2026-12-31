@@ -169,7 +169,7 @@ func _build() -> void:
 	for key in _sets:
 		var k: String = key[0]; var m := FillMesh.make(k, key[1]); var d: Array = KIND[k]
 		if t.real_front and RealAvenue.SWAP.has(k): # the avenue draws these itself, from scans; its own solids go with them
-			var here := func(xf: Transform3D) -> bool: return RealAvenue.AREA.has_point(Vector2(xf.origin.x, xf.origin.z))
+			var here := func(xf: Transform3D) -> bool: return RealAvenue.covers(xf.origin)
 			t.real_props.append([k, _sets[key].filter(here)]); _sets[key] = _sets[key].filter(func(xf: Transform3D) -> bool: return not here.call(xf)); if _sets[key].is_empty(): continue
 		var by := {}    # in patches, so what is out of sight is not drawn
 		for xf: Transform3D in _sets[key]:

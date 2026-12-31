@@ -13,7 +13,9 @@ const SWAP := {
 	"crates": [["wooden_crate_01", Vector3(-.5, 0, 0), .06, .46], ["wooden_crate_01", Vector3(.5, 0, .04), -.10, .46], ["wooden_crate_01", Vector3(-.08, .46, 0), .18, .44], ["wine_barrel_01", Vector3(1.15, 0, -.1), 0.0, .87]],
 	"barrels": [["wine_barrel_01", Vector3(-.38, 0, -.2), 0.0, .87], ["wine_barrel_01", Vector3(.38, 0, -.24), 1.1, .87], ["wine_barrel_01", Vector3(.02, 0, .42), 2.3, .84]],
 	"planter": [["planter_box_01", Vector3(-.47, 0, 0), .02, 0.0], ["planter_box_01", Vector3(.47, 0, 0), PI - .02, 0.0]],
-	"urn": [["planter_pot_clay", Vector3.ZERO, 0.0, .55]], "sacks": []}
+	"urn": [["planter_pot_clay", Vector3.ZERO, 0.0, .55]], "sacks": [], "bed": []}
+## Is this spot drawn here: on the avenue, or inside the canal?
+static func covers(p: Vector3) -> bool: return AREA.has_point(Vector2(p.x, p.z)) or Vector2(p.x, p.z).length() < RealPlaza.REACH
 static func wanted() -> bool: return (bool(Settings.v.get("real_street", false)) or OS.get_environment("REAL_STREET") == "1") and ResourceLoader.exists("res://assets/slice/kit.gdshader") and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 
 static func make(t: Town) -> RealAvenue:
@@ -21,17 +23,19 @@ static func make(t: Town) -> RealAvenue:
 func _build() -> void:
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; kit = StreetKit.new(); kit.live = true; kit.furnish = _furnish; kit.build(self, StreetPlan.plots(AREA), 0, Z[0], Z[1])
 	for q in kit.solids: var b := BoxShape3D.new(); b.size = q[1]; town.kit.fine_shape(b, q[0], q[2])      # flower tubs, for the player to bump into
-	_near_and_far(); Settings.applied.connect(_near_and_far); _weather(true)
+	RealPlaza.new().build(self); _near_and_far(); Settings.applied.connect(_near_and_far); _weather(true)
 ## Called by the kit while it still has its brushes out: the piles, with fresh flowers in the boxes and pots, and the carts.
 func _furnish() -> void:
 	var by := {}; var carts := []; var beds := {}
 	for e in town.real_props:
 		if e[0] == "cart": carts += e[1]; continue
+		if not SWAP.has(e[0]): continue
 		for x: Transform3D in e[1]:
 			for q in SWAP[e[0]]: var at := x.orthonormalized() * Transform3D(Basis(Vector3.UP, q[2]), q[1]); at.origin.y += .035 if absf(at.origin.x) > StreetKit.EDGE else 0.0; by.get_or_add([q[0], q[3]], []).append(at)
 			if e[0] == "planter": for s in [-.47, .47]: beds.get_or_add(int(x.origin.z / 12.0) * signi(int(x.origin.x)), []).append([x.orthonormalized(), Vector3(s, .46, 0), Vector3(.40, .22, .17), 90, 14])
 			elif e[0] == "urn": beds.get_or_add(int(x.origin.z / 12.0) * signi(int(x.origin.x)), []).append([x.orthonormalized(), Vector3(0, .62, 0), Vector3(.24, .22, .24), 90, 12])
 	for e in town.real_props:
+		if e[0] == "bed": for x: Transform3D in e[1]: _bed(x.orthonormalized(), beds)
 		if e[0] != "sacks": continue
 		for x: Transform3D in e[1]:
 			var sk := StallKit.new(); var r := RandomNumberGenerator.new(); r.seed = hash(x.origin); for p in [Vector3(-.36, 0, 0), Vector3(.36, 0, .06), Vector3(0, 0, .5), Vector3(.02, .36, .16)]: sk.sack(p, r, 1.35)
@@ -49,7 +53,7 @@ func _furnish() -> void:
 	for c in shade: kit._shade(shade[c], Transform3D(), ["stone"])
 	for x: Transform3D in carts: var sk := StallKit.new(); var r := RandomNumberGenerator.new(); r.seed = 4; sk.cart(Vector3.ZERO, 0, r); var m := sk.done(70.0); m.transform = x; add_child(m)
 	for l in town._dummies: # what can be kicked over keeps its body and gets a better coat
-		if not l is Loose or not AREA.has_point(Vector2(l.position.x, l.position.z)): continue
+		if not l is Loose or not covers(l.position): continue
 		var s: Vector3 = Loose.KIND[l.kind].size; var old: Array = l.find_children("*", "MeshInstance3D", false, false); var from := get_child_count(); var xs := []
 		match l.kind:
 			"crate": xs = [Transform3D(Basis(), Vector3(0, -s.y / 2, 0)), Transform3D(Basis(Vector3.UP, .12), Vector3(0, 0, 0))]
@@ -60,6 +64,14 @@ func _furnish() -> void:
 			if l.kind == "crate": m.transform = Transform3D(Basis().scaled(Vector3(.86, 1, 1.35)), Vector3.ZERO) * m.transform
 		if l.kind == "pot": var f := kit.pots([[Transform3D(), Vector3(0, .24, 0), Vector3(.17, .17, .17), 70, 9]]); remove_child(f); f.remove_from_group("slice_detail"); l.add_child(f)
 		for m in old: m.queue_free()
+## A flower bed in a curb of cut stone: 3.6 by 1.6 metres.
+func _bed(x: Transform3D, beds: Dictionary) -> void:
+	var m := KitMesh.new(); var st := Color("e2d8c5"); m.quad("plank", Vector3(-1.7, .2, -.7), Vector3(1.7, .2, -.7), Vector3(1.7, .2, .7), Vector3(-1.7, .2, .7), Vector3.UP, Color("4a3628"), [.7, .7, .7, .7])
+	for s in [-1.0, 1.0]:
+		for i in 3: m.block("slab", Vector3(-1.2 + i * 1.2, .14, s * .72), Vector3(1.19, .30, .17), kit._vary(st, .05), .02, .85)
+		m.block("slab", Vector3(s * 1.72, .14, 0), Vector3(.17, .30, 1.27), kit._vary(st, .05), .02, .85)
+	kit._show(m, x, false, true); kit._block_off(x, Vector3(3.6, .3, 1.6)); var k := "bed%d" % int(atan2(x.origin.x, x.origin.z) * 3.0)
+	for i in 5: beds.get_or_add(k, []).append([x, Vector3(-1.3 + i * .65, .3, .28 if i % 2 else -.28), Vector3(.42, .22, .32), 70, 13])
 func _near_and_far() -> void:
 	var q := clampi(int(Settings.v.quality), 0, 2); var lod: float = [20.0, 28.0, 42.0][q]; var tree := get_tree()
 	for d in tree.get_nodes_in_group("slice_near"): d.visibility_range_end = lod; d.visibility_range_end_margin = 0.0

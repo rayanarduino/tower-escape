@@ -92,10 +92,11 @@ func _ground() -> void:
 	kit.begin("ground"); kit.col_box(Vector3(0, -2, 0), Vector3(400, 4, 400)); depth = -3.0      # one slab under the whole city, past the wall on every side
 	var pave := Kit.variant("floor", "plaza", func(m: StandardMaterial3D) -> void: m.albedo_color = Color(1.10, 1.05, .96); m.uv1_scale = Vector3.ONE * .22)
 	var cob := Kit.variant("floor", "street", func(m: StandardMaterial3D) -> void: m.albedo_color = Color(1.06, .98, .88); m.uv1_scale = Vector3.ONE * .42)
-	_mesh(ring_mesh(TOWER_R - 2, WATER[0], 0, 0), pave); _mesh(ring_mesh(WATER[1], WALL_R, 0, 0), cob); var grass := _flat(Color(.50, .72, .40)); _mesh(ring_mesh(WALL_R, 260, -.3, -.3, 64), grass, Vector3.ZERO, false); _mesh(ring_mesh(260, 520, -.3, 10, 64), _flat(Color(.56, .76, .42)), Vector3.ZERO, false); _mesh(ring_mesh(520, 1500, 10, 34, 64), _flat(Color(.56, .76, .46)), Vector3.ZERO, false)
+	if not RealAvenue.wanted(): _mesh(ring_mesh(TOWER_R - 2, WATER[0], 0, 0), pave)
+	_mesh(ring_mesh(WATER[1], WALL_R, 0, 0), cob); var grass := _flat(Color(.50, .72, .40)); _mesh(ring_mesh(WALL_R, 260, -.3, -.3, 64), grass, Vector3.ZERO, false); _mesh(ring_mesh(260, 520, -.3, 10, 64), _flat(Color(.56, .76, .42)), Vector3.ZERO, false); _mesh(ring_mesh(520, 1500, 10, 34, 64), _flat(Color(.56, .76, .46)), Vector3.ZERO, false)
 	# inlaid circles on the plaza
 	var gold := _flat(Color(.93, .76, .40)); var blue := _flat(Color(.36, .56, .80))
-	for q in [[22.0, 22.5, gold], [28.0, 30.4, blue], [27.4, 27.7, gold], [30.7, 31.0, gold], [44.0, 44.5, gold]]: _mesh(ring_mesh(q[0], q[1], .012, .012), q[2], Vector3.ZERO, false)
+	for q in [] if RealAvenue.wanted() else [[22.0, 22.5, gold], [28.0, 30.4, blue], [27.4, 27.7, gold], [30.7, 31.0, gold], [44.0, 44.5, gold]]: _mesh(ring_mesh(q[0], q[1], .012, .012), q[2], Vector3.ZERO, false)
 	for i in 8: var a := TAU * i / 8; var b := kit.box("gold", Vector3(sin(a) * 37.5, .004, cos(a) * 37.5), Vector3(.16, .02, 12.6), false, Vector3(0, a, 0)); b.material_override = gold; b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# canal
 	var wm := ShaderMaterial.new(); wm.shader = preload("res://assets/water.gdshader"); _mesh(ring_mesh(WATER[0] - .2, WATER[1] + .2, -1.1, -1.1), wm, Vector3.ZERO, false)
@@ -330,7 +331,9 @@ func _bench(p: Vector3, yaw: float) -> void:
 	if _bm == null: _bm = TownMesh.bench()
 	benches.append([p, yaw]); kit.fine(_bm, Transform3D(Basis(Vector3.UP, yaw), p)); kit.plan(p + Vector3(0, .3, 0), Vector3(1.8, .6, .5), Vector3(0, yaw, 0))
 var _bm: Mesh
-func _tree(p: Vector3, i: int, s := 1.2) -> void: map_trees.append(p); _mesh(TownMesh.tree([Color("6fae52"), Color("83bd5a"), Color("f0a9bd")][i % 3]), null, p, true, i * 2.0).scale = Vector3.ONE * s; _post(p, .19 * s, 2.4 * s)
+func _tree(p: Vector3, i: int, s := 1.2) -> void:
+	map_trees.append(p); if real_front and Vector2(p.x, p.z).length() < RealPlaza.QUAY: real_props.append(["tree", [Transform3D(Basis(Vector3.UP, i * 2.0).scaled(Vector3.ONE * s), p)], i % 3]); _post(p, .19 * s, 2.4 * s); return
+	_mesh(TownMesh.tree([Color("6fae52"), Color("83bd5a"), Color("f0a9bd")][i % 3]), null, p, true, i * 2.0).scale = Vector3.ONE * s; _post(p, .19 * s, 2.4 * s)
 
 # ================================================================ squares
 func _market() -> void:
@@ -414,7 +417,9 @@ func _avenue() -> void:
 		else: trees[i / 2 % 3].append(Transform3D(Basis(Vector3.UP, i).scaled(Vector3.ONE * 1.1), at(61.2, a)))
 	for i in 16: var a := TAU * (i + .5) / 16; trees[i % 3].append(Transform3D(Basis(Vector3.UP, i * 2.0).scaled(Vector3.ONE * 1.25), at(40.5, a, .3))); var pl := kit.box("stone_world", at(40.5, a, .25), Vector3(2.4, .5, 2.4), true, Vector3(0, a, 0), .08); if pl: pass
 	_multi(TownMesh.lamp(), lamps.filter(func(t: Transform3D) -> bool: return not (real_front and RealAvenue.AREA.has_point(Vector2(t.origin.x, t.origin.z))))); for l in lamps: _post(l.origin, .13, 3.4); _lamps.append(l.origin)
-	for i in 3: _multi(TownMesh.tree([Color("6fae52"), Color("83bd5a"), Color("f0a9bd")][i]), trees[i]); for q in trees[i]: map_trees.append(q.origin); _post(q.origin, .22, 2.8)
+	for i in 3: if real_front: real_props.append(["tree", trees[i], i])
+	for i in 3: if not real_front: _multi(TownMesh.tree([Color("6fae52"), Color("83bd5a"), Color("f0a9bd")][i]), trees[i])
+	for i in 3: for q in trees[i]: map_trees.append(q.origin); _post(q.origin, .22, 2.8)
 	for i in 8: var a := TAU * (i + .25) / 8; _bench(at(35.5, a), a + PI)
 	for i in [1, 2, 3, 4, 5, 6]: var a: float = TAU * (i + .36) / 8; _bench(at(67.0, a), a + PI)
 	var bx := []; for q in benches: bx.append(Transform3D(Basis(Vector3.UP, q[1]), q[0]))
