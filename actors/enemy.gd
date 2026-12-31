@@ -164,7 +164,7 @@ func alert(silent := false) -> void:
 	if dead or engaged() or ai in [A.SCRIPT, A.BEG, A.FLEE]: return
 	_aware = 1.0; _mode(A.COMBAT); _react = Data.DIFF[world.mode].react * def.get("react", 1.0); _cool = _react + randf() * .3
 	if world.player: last_seen = world.player.global_position if _see else last_seen
-	_seen_t = world.now
+	_seen_t = world.now; if not silent: MonsterWords.call_out(self, "see", .55)
 	if not silent:
 		Sfx.at("gob_alert", eye(), -2, .8 if boss else 1.0); _flash_icon("alert", .7)
 		for e in world.enemies:
@@ -621,6 +621,7 @@ func take(dmg: float, a: Dictionary, loc: float, pt: Vector3) -> bool:
 	if sheltered > 0 and not a.get("status", false): dmg *= 1.0 - sheltered
 	hp -= dmg
 	if immortal and hp <= 0: hp = max_hp
+	if hp > 0 and hp < max_hp * .3 and hp + dmg >= max_hp * .3: MonsterWords.call_out(self, "lose", .6)
 	if ai == A.ATTACK and _atk.get("horn", false) and not a.get("status", false) and _t < _atk.su: _horn_done = true; rig.posture = ""; _mode(A.COMBAT); _cool = 1.2; Sfx.at("gob_hurt", eye(), 2, 1.3); world.player.event.emit("good", "Horn silenced"); Game.feat("horn")
 	if world.ward > 0 and boss and not a.get("status", false): hp += dmg * world.ward
 	_refresh_bar(); rig.flash(.9 if loc > 1 else .5)
@@ -643,6 +644,7 @@ func _die() -> void:
 	if stolen > 0: var g2 := int(stolen * 1.5); Game.gain_gold(g2); world.player.event.emit("good", "%d gold, with interest" % g2); Game.feat("thief"); stolen = 0
 	rig.posture = ""; asleep = false; dead = true; hp = 0; world.release(self); ai = A.DEAD; _icon.visible = false; collision_layer = 0; collision_mask = 1
 	if _bar: _bar.visible = false
+	for e in world.enemies: if e != self and not e.dead and e.engaged() and e.global_position.distance_to(global_position) < 9.0: MonsterWords.call_out(e, "fall", .5); break
 	rig.speed_scale = 1.0; rig.play("Die1", 1.4, true, 0, true); Sfx.at("gob_die" if not boss else "boss_roar", eye(), 0, 1.0 if not boss else .7)
 	killed.emit(self); world.on_enemy_dead(self)
 	get_tree().create_timer(5.0, false).timeout.connect(func() -> void:
