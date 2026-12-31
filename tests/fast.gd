@@ -34,7 +34,7 @@ func street() -> void:
 		if absf(top.y + top.h - f.eave) > .01 or f.storeys.size() != q.floors + (1 if q.base > 0 else 0) or f.rise <= 0: bad += 1
 	ok(bad == 0, "floors reach the eaves on every plot (%d do not)" % bad)
 	for p in StreetScene.PRESETS: for k in ["scale", "shadow", "soft", "splits", "far", "sdfgi", "ssao", "ssil", "ssr", "fog", "decals", "lod", "detail"]: ok(StreetScene.LOOK[p].has(k), "%s quality sets %s" % [p, k])
-	ok(Settings.defaults.upscale == false, "smart upscaling is off until it is asked for"); ok(Settings.defaults.real_street == false, "the realistic avenue is off until it is asked for"); ok(StreetPlan.shops().values().all(func(q: Dictionary) -> bool: return RealAvenue.AREA.has_point(Vector2(q.c.x, q.c.z))), "all seven shops stand on the realistic avenue")
+	var sign_ := Label3D.new(); var bark := Label3D.new(); bark.billboard = BaseMaterial3D.BILLBOARD_ENABLED; ok(Speech.fits(bark) and not Speech.fits(sign_), "speech goes to the display, signs stay in the street"); sign_.free(); bark.free(); ok(Settings.defaults.upscale == false, "smart upscaling is off until it is asked for"); ok(Settings.defaults.real_street == false, "the realistic avenue is off until it is asked for"); ok(StreetPlan.shops().values().all(func(q: Dictionary) -> bool: return RealAvenue.AREA.has_point(Vector2(q.c.x, q.c.z))), "all seven shops stand on the realistic avenue")
 	for k in RealAvenue.SWAP: ok(CityFill.KIND.has(k), "the town knows what %s are" % k); for q in RealAvenue.SWAP[k]: ok(ResourceLoader.exists("res://assets/slice/props/%s/%s.gltf" % [q[0], q[0]]), "a model for " + q[0])
 	for p in StreetPlan.LOOSE: ok(StreetKit.MODEL.has(p[2]), "the kit has a model for a " + p[2])
 
