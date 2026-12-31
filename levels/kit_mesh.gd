@@ -11,7 +11,7 @@ var plain := false                     ## the version seen from down the street:
 var xf := Transform3D()                ## where the piece being made stands in the building
 
 func _of(k: String) -> Array:
-	if not s.has(k): s[k] = [PackedVector3Array(), PackedVector3Array(), PackedFloat32Array(), PackedColorArray(), PackedVector2Array(), PackedVector2Array()]
+	if not s.has(k): s[k] = [PackedVector3Array(), PackedVector3Array(), PackedFloat32Array(), PackedColorArray(), PackedVector2Array(), PackedVector2Array(), PackedInt32Array()]
 	return s[k]
 ## a, b, c, d go round the edge. `out` is the side it is seen from, `along` the way the grain runs, w the cleanness at each corner.
 func quad(k: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3, col: Color, w := [1.0, 1.0, 1.0, 1.0], along := Vector3.ZERO, uv := [], uv2 := Vector2.ZERO) -> void:
@@ -21,7 +21,8 @@ func quad(k: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector
 	if along != Vector3.ZERO and k in ["timber", "plank"]: u = u.cross(n)     # these scans have their grain up and down the picture
 	var v := n.cross(u); var z: float = SIZE[k]; var p := [a, b, c, d]
 	var flip := (c - a).cross(b - a).dot(n) < 0
-	for i in ([0, 2, 1, 0, 3, 2] if flip else [0, 1, 2, 0, 2, 3]):
+	var n0: int = o[0].size(); o[6].append_array([n0, n0 + 2, n0 + 1, n0, n0 + 3, n0 + 2] if flip else [n0, n0 + 1, n0 + 2, n0, n0 + 2, n0 + 3])      # four corners, two triangles
+	for i in 4:
 		var q: Vector3 = p[i]; o[0].append(q); o[1].append(n); o[2].append_array([u.x, u.y, u.z, 1.0]); o[3].append(Color(col, w[i])); o[4].append(uv[i] if not uv.is_empty() else Vector2(q.dot(u), -q.dot(v)) / z); o[5].append(uv2 if k in ["glass", "clear"] else Vector2(1.0 if indoors else 0.0, 0))
 func tri(k: String, a: Vector3, b: Vector3, c: Vector3, out: Vector3, col: Color, w := [1.0, 1.0, 1.0]) -> void: quad(k, a, b, c, c, out, col, [w[0], w[1], w[2], w[2]])
 
@@ -74,12 +75,15 @@ func done(mats: Dictionary) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	for k in s:
 		if not mats.has(k): continue      # "shade" is for shadows only
-		var o: Array = s[k]; var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = o[0]; a[Mesh.ARRAY_NORMAL] = o[1]; a[Mesh.ARRAY_TANGENT] = o[2]; a[Mesh.ARRAY_COLOR] = o[3]; a[Mesh.ARRAY_TEX_UV] = o[4]; a[Mesh.ARRAY_TEX_UV2] = o[5]
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.surface_set_material(m.get_surface_count() - 1, mats[k])
+		var o: Array = s[k]; var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = o[0]; a[Mesh.ARRAY_NORMAL] = o[1]; a[Mesh.ARRAY_TANGENT] = o[2]; a[Mesh.ARRAY_COLOR] = o[3]; a[Mesh.ARRAY_TEX_UV] = o[4]; a[Mesh.ARRAY_TEX_UV2] = o[5]; a[Mesh.ARRAY_INDEX] = o[6]
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); m.surface_set_material(m.get_surface_count() - 1, mats[k]); m.surface_set_name(m.get_surface_count() - 1, k)
 	return m
 ## The same shapes as one bare surface, for casting a shadow and nothing else.
 func shade(only: Array) -> ArrayMesh:
-	var v := PackedVector3Array(); for k in only: if s.has(k): v.append_array(s[k][0])
+	var v := PackedVector3Array(); var ix := PackedInt32Array()
+	for k in only:
+		if not s.has(k): continue
+		var from := v.size(); v.append_array(s[k][0]); for i: int in s[k][6]: ix.append(from + i)
 	var m := ArrayMesh.new()
 	if v.is_empty(): return m
-	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m
+	var a := []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_INDEX] = ix; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); return m

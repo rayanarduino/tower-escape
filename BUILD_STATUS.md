@@ -3,6 +3,12 @@
 Engine: Godot 4.6.2 stable. Build 0.9.0, 30 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## Faster loading of the realistic avenue (branch speed/load, 31 December 2026)
+
+- The finished buildings are kept in `user://kit` after the first visit (12 MB, `levels/slice/kit_store.gd`) and made again for a new version, or if the file is missing or damaged. Here: 2,480 ms the first time, 270 ms after that.
+- Shared corners are stored once: 29% fewer in graphics memory, the same triangles in the same order (`tools/kit_print.gd`).
+- What is left of the city's loading time is mostly dressing about 80 townsfolk.
+
 ## The realistic plaza (branch city/real-plaza, 31 December 2026)
 
 - Under the same option as the avenue, "Realistic avenue", off by default. `levels/slice/plaza.gd`.
