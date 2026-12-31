@@ -20,7 +20,7 @@ const NOTES := {
 	"orc_shaman": "The same tricks, from somebody who means them. Do not crowd it for long: the burst cannot be parried.",
 	"butcher": "It came up from the kitchens with its tools. The big chop is slow. The ground slam is not for parrying.",
 	"cooper": "It makes barrels, and rolls them. Stand so that a friend of its is behind you when it does.",
-	"jailer": "It is slow to turn, and the chain is not. Do not stand at the end of it.",
+	"jailer": "It keeps the keys and has forgotten what for. It is slow to turn, but the chain is not. Do not stand at the end of it.",
 	"troll": "Slow, sad, and heavier than the stairs. The crushing blow leaves it bent over for a good while.",
 	"ogre": "It is always hungry. You cannot parry the charge or the ground slam. Be somewhere else, then come back."}
 ## see: it has noticed you. fall: a friend went down beside it. lose: it is nearly beaten.
@@ -33,11 +33,11 @@ const CALLS := {
 const KIN := {"runt": "goblin", "lean": "goblin", "old": "goblin", "fat": "goblin", "hob": "hob", "orc": "orc", "troll": "troll", "ogre": "ogre"}      ## the bugbear and the gloom goblin keep quiet; that is the point of them
 const EVERY := 5.0                     ## seconds of quiet between two shouts, whoever shouts
 
-## Who has held this post so far, as [name, note], from the ground up.
-static func notes(role: String, floor_: int) -> Array:
+## Who has held this post so far, as [name, note], from the ground up. The first sentence says what it is like; the rest, how to beat it.
+static func notes(role: String, floor_: int, all := true) -> Array:
 	var o := []; var from := 1
 	for q: Array in People.RANGE.get(role, []):
-		if from <= maxi(floor_, 1) and NOTES.has(q[1]): o.append([People.CREATURES[q[1]][2], NOTES[q[1]]])
+		if from <= maxi(floor_, 1) and NOTES.has(q[1]): var s: String = NOTES[q[1]]; o.append([People.CREATURES[q[1]][2], s if all else s.left(s.find(".") + 1)])
 		from = q[0] + 1
 	return o
 static func kin(role: String, floor_: int) -> String: return KIN.get(People.CREATURES[People.creature(role, floor_)][0], "") if People.RANGE.has(role) and role not in ["duelist", "golden"] else ""
@@ -48,6 +48,6 @@ static func call_out(e: Enemy, why: String, odds := 1.0) -> void:
 	if e.boss or e.world == null or not e.is_inside_tree(): return
 	if _next - e.world.now > EVERY: _next = 0.0      # another place, another clock
 	if e.world.now < _next or randf() > odds or e.world.player == null or e.global_position.distance_to(e.world.player.global_position) > 18.0: return
-	var k := kin(e.eid, Game.trial_floor()); if k == "": return
+	var k := kin(e.id, Game.trial_floor()); if k == "": return
 	var ls: Array = CALLS[k][why].filter(func(s: String) -> bool: return s != _said); _said = ls[randi() % ls.size()]; _next = e.world.now + EVERY
 	Gossip.float_over(e, _said, 1.5, .62); Sfx.at("gob_hurt", e.eye(), -16, {"goblin": 1.25, "hob": .95, "orc": .78, "troll": .6, "ogre": .55}[k])

@@ -46,7 +46,7 @@ func creatures() -> void:
 	for c: String in People.CREATURES: var q: Array = People.CREATURES[c]; ok(People.has("gob_" + q[0]) and People.has("gob_" + q[1]) and People.HIDES.has(q[0]) and People.HEADS.has(q[0]), "the body and clothes of " + c)
 	for role in People.RANGE: for q in People.RANGE[role]: if role not in ["duelist", "golden"]: ok(MonsterWords.NOTES.has(q[1]), "the notebook describes " + q[1])
 	for k in MonsterWords.CALLS: for why in ["see", "fall", "lose"]: ok(MonsterWords.CALLS[k][why].size() >= 2 and MonsterWords.CALLS[k][why].all(func(s: String) -> bool: return s.split(" ").size() <= 5), "%s, %s: two short shouts" % [k, why])
-	ok(MonsterWords.notes("goblin", 1).size() == 1 and MonsterWords.notes("goblin", 10).size() == 3 and MonsterWords.notes("golden", 10).is_empty(), "notes come with the floors"); ok(MonsterWords.kin("goblin", 9) == "orc" and MonsterWords.kin("stalker", 9) == "" and MonsterWords.kin("nobody", 1) == "", "each kind has its voice")
+	ok(MonsterWords.notes("goblin", 1).size() == 1 and MonsterWords.notes("goblin", 10).size() == 3 and MonsterWords.notes("golden", 10).is_empty(), "notes come with the floors"); ok(MonsterWords.notes("bomber", 1, false)[0][1] == "It carries fire in a pot, and is not careful.", "the hint has to be earned"); ok(MonsterWords.kin("goblin", 9) == "orc" and MonsterWords.kin("stalker", 9) == "" and MonsterWords.kin("nobody", 1) == "", "each kind has its voice")
 	for who in Folk.SKY: ok(Folk.TALK.has(who) and Folk.SKY[who].size() == 3, who + " has a word for rain, snow and night")
 	ok(People.names("goblin", 1) == ["Goblin Raider"] and People.names("goblin", 10).size() == 3, "the notebook learns names on the way up")
 func map() -> void:

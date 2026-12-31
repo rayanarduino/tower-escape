@@ -3,6 +3,13 @@
 Engine: Godot 4.6.2 stable. Build 0.9.0, 30 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## Notes, shouts and weather (branch monster-voices, 31 December 2026)
+
+- Field notes describe each creature you have met, by the name it goes by on the floors you have reached (`actors/monster_words.gd`).
+- Goblins, hobgoblins, orcs, trolls and ogres shout: when they notice you, when a friend falls beside them, when they are nearly beaten. One shout in five seconds at most. The bugbear and the gloom goblin stay silent.
+- The seven keepers of the south avenue have a line each for rain, snow and night (`Folk.SKY`).
+- First drafts by the Nemotron worker; checked against the moves, chosen and rewritten here. Nothing about fights changed.
+
 ## The realistic avenue in the real town (branch city/real-avenue, 30 December 2026)
 
 - Options, "Realistic avenue", off by default. The city must be loaded again to see it.
