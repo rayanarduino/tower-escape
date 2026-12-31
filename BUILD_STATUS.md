@@ -3,6 +3,13 @@
 Engine: Godot 4.6.2 stable. Build 0.9.0, 30 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## The realistic plaza (branch city/real-plaza, 31 December 2026)
+
+- Under the same option as the avenue, "Realistic avenue", off by default. `levels/slice/plaza.gd`.
+- New: flagstones cut in rings, setts, curbs, trees with leaves, flower beds, scanned barrels, boxes and pots.
+- Everything else keeps its shape and place and is given a scanned surface to suit its paint (`RealPlaza.scan`): the arcade, the Tower's trim, statue, benches, walls. Lit panes are left to the town. The same pass can do any other quarter.
+- Not done: the Tower's own wall, the canal and its boats, market stalls, everything beyond the canal.
+
 ## Smart upscaling (branch speed/upscale, 31 December 2026)
 
 - Options, "Smart upscaling", off by default: FSR 2 from 67% each way, in place of MSAA. "3D resolution" multiplies with it.
