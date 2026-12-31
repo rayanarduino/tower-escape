@@ -250,20 +250,30 @@ static func _coarse(mesh: Mesh, s: int) -> Array:
 	_lite[key] = [v, n_, b, w, out]; return _lite[key]
 static func _far(r: Rig) -> void:
 	var known: String = String(r.get_meta("people")) + String(r.get_meta("tone", "")); if _simple.has(known): _add_far(r, _simple[known][0], _simple[known][1], r.skel.get_children().filter(func(m: Node) -> bool: return m is MeshInstance3D and String(m.name).begins_with("Real") and m.visible and m.skin != null)); return
-	var near: Array = []; var v := PackedVector3Array(); var n := PackedVector3Array(); var c := PackedColorArray(); var b := PackedInt32Array(); var w := PackedFloat32Array(); var idx := PackedInt32Array(); var skin: Skin
+	var near: Array = []; var skin: Skin; var bits: Array = []; var key := ""      # what this one is made of: [mesh, surface, colour]
 	for m in r.skel.get_children():
 		if not m is MeshInstance3D or not String(m.name).begins_with("Real") or not m.visible or m.skin == null: continue
 		near.append(m); skin = m.skin
 		for s in m.mesh.get_surface_count():
 			var k: String = m.mesh.surface_get_material(s).resource_name.get_slice(":", 0); if k in ["eye", "wet", "fibre", "scalp", "gem"]: continue
 			var q: StandardMaterial3D = m.get_surface_override_material(s); var al: String = ALIAS[k][0] if ALIAS.has(k) else k; var col: Color = q.albedo_color * (FACES.get(k.trim_prefix("head_"), Color(.7, .55, .45)) if k.begins_with("head_") else MEAN.get(al, Color(.7, .7, .7))); if al in ["steel", "brass", "iron"]: col = col.lerp(Color(.55, .60, .68), .25)
-			var L := _coarse(m.mesh, s); var o := v.size(); v.append_array(L[0]); n.append_array(L[1]); b.append_array(L[2]); w.append_array(L[3]); var ck := PackedColorArray(); ck.resize(L[0].size()); ck.fill(col); c.append_array(ck); var at := idx.size(); idx.append_array(L[4]); for i in range(at, idx.size()): idx[i] += o
+			bits.append([m.mesh, s, col]); key += "%d|%d;" % [m.mesh.get_instance_id(), s]
+	if not _sewn.has(key): _sewn[key] = _sew(bits)      # many wear the same clothes in other colours: the shape is put together once
+	var g: Array = _sewn[key]; var v: PackedVector3Array = g[0]; var n: PackedVector3Array = g[1]; var b: PackedInt32Array = g[2]; var w: PackedFloat32Array = g[3]; var idx: PackedInt32Array = g[4]; var c := PackedColorArray()
+	for i in bits.size(): var ck := PackedColorArray(); ck.resize(g[5][i]); ck.fill(bits[i][2]); c.append_array(ck)
 	if v.is_empty(): return
 	if _far_mat == null: _far_mat = StandardMaterial3D.new(); _far_mat.vertex_color_use_as_albedo = true; _far_mat.vertex_color_is_srgb = true; _far_mat.roughness = .8; _far_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = v; A[Mesh.ARRAY_NORMAL] = n; A[Mesh.ARRAY_COLOR] = c; A[Mesh.ARRAY_BONES] = b; A[Mesh.ARRAY_WEIGHTS] = w; A[Mesh.ARRAY_INDEX] = idx
 	var am := ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); _add_far(r, am, skin, near)
 	if r.get_meta("real") == "goblin": _simple[known] = [am, skin]      # creatures of a kind are all alike, so the shape is made once
 static var _simple := {}
+static var _sewn := {}
+static func _sew(bits: Array) -> Array:
+	var v := PackedVector3Array(); var n := PackedVector3Array(); var b := PackedInt32Array(); var w := PackedFloat32Array(); var idx := PackedInt32Array(); var sizes := PackedInt32Array()
+	for q in bits:
+		var L := _coarse(q[0], q[1]); var o := v.size(); v.append_array(L[0]); n.append_array(L[1]); b.append_array(L[2]); w.append_array(L[3]); sizes.append(L[0].size())
+		var at := idx.size(); idx.append_array(L[4]); for i in range(at, idx.size()): idx[i] += o
+	return [v, n, b, w, idx, sizes]
 static func _add_far(r: Rig, mesh: Mesh, skin: Skin, near: Array) -> void:
 	var f := MeshInstance3D.new(); f.name = "RealFar"; f.mesh = mesh; f.skin = skin; f.material_override = _far_mat; r.skel.add_child(f); f.skeleton = NodePath(".."); f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; r.set_meta("far", f); r.set_meta("near", near)
 ## 0 close by, 1 further off, 2 across the square.
