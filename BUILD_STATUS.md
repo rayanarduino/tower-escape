@@ -3,6 +3,11 @@
 Engine: Godot 4.6.2 stable. Build 0.9.0, 30 December 2026. Follows docs/GIANT_PROMPT.md.
 Secret content is not named in this file; see the owner rules in AGENTS.md.
 
+## The realistic market (branch city/real-market, 31 December 2026)
+
+- Under the same option. Flagstones, trees, fountain, stalls, benches and street furniture as on the plaza, and the houses round the square built by the street kit.
+- To add another place: a line in `RealPlaza.PLACES` for the open ground, and a rectangle like `RealAvenue.MARKET` for the houses.
+
 ## Faster loading of the realistic avenue (branch speed/load, 31 December 2026)
 
 - The finished buildings are kept in `user://kit` after the first visit (12 MB, `levels/slice/kit_store.gd`) and made again for a new version, or if the file is missing or damaged. Here: 2,480 ms the first time, 270 ms after that.

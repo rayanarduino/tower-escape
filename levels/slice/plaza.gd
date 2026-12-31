@@ -2,8 +2,11 @@ class_name RealPlaza
 extends RefCounted
 ## The plaza round the Tower in the realistic look; made by RealAvenue, after the town is built and welded. Every shape the town made keeps its place, and is given a scanned surface to suit its paint. Paving and trees are new.
 
-const REACH := 50.4                    ## as far as the canal
-const QUAY := 62.0                     ## trees are replaced out to here
+## The open places in the new look: [middle, how far, how far trees are replaced].
+const PLACES := [[Vector2(0, 0), 50.4, 62.0], [Vector2(100, 0), 25.0, 27.0]]
+static func inside(p: Vector3, out := 1) -> bool:
+	var q := Vector2(p.x, p.z); for a_ in PLACES: if q.distance_to(a_[0]) < a_[out]: return true
+	return false
 var a: RealAvenue; var kit: StreetKit; var town: Town
 
 func build(av: RealAvenue) -> void:
@@ -34,6 +37,10 @@ func _paving() -> void:
 		var n := int(TAU * r / 1.1)
 		for i in n: var g := TAU * (i + .5) / n; m.block("slab", Vector3(sin(g) * r, -.035, cos(g) * r), Vector3(TAU * r / n - .012, .10, .42 if r != 27.55 and r != 30.85 else .30), kit._vary(Color("d9cfbd"), .06), .012, .85, Basis(Vector3.UP, g))
 	kit._show(m, Transform3D(Basis(), Vector3(0, .008, 0)), false, false)
+	# the market: flags in rings round the middle, with a curb of cut stone at the edge
+	m = KitMesh.new(); _flags(m, 0.6, 22.0, warm); var n2 := 120
+	for i in n2: var g := TAU * (i + .5) / n2; m.block("slab", Vector3(sin(g) * 22.2, -.035, cos(g) * 22.2), Vector3(TAU * 22.2 / n2 - .012, .10, .42), kit._vary(Color("d9cfbd"), .06), .012, .85, Basis(Vector3.UP, g))
+	kit._show(m, Transform3D(Basis(), Vector3(100, .02, 0)), false, false)
 
 ## Flagstones in rings, each cut to its place, a finger's breadth apart, with the joint dark between them.
 func _flags(m: KitMesh, r0: float, r1: float, col: Color) -> void:
@@ -59,7 +66,7 @@ func _surfaces() -> void:
 ## A set of equal things: those inside the plaza get the new surface, those outside keep the old one.
 func _split(g: MultiMeshInstance3D) -> void:
 	var mm := g.multimesh; var sides := [[], []]
-	for i in mm.instance_count: var x := mm.get_instance_transform(i); var p: Vector3 = g.transform * x.origin; sides[0 if Vector2(p.x, p.z).length() < REACH else 1].append(x)
+	for i in mm.instance_count: var x := mm.get_instance_transform(i); var p: Vector3 = g.transform * x.origin; sides[0 if inside(p) else 1].append(x)
 	if sides[0].is_empty(): return
 	var new_ := _dress(mm.mesh, Transform3D(), false)[0] as Mesh; if new_ == null or new_ == mm.mesh: return
 	if sides[1].is_empty(): mm.mesh = new_; return
@@ -68,7 +75,8 @@ func _split(g: MultiMeshInstance3D) -> void:
 		var n := MultiMeshInstance3D.new(); n.multimesh = o; n.transform = g.transform; n.cast_shadow = g.cast_shadow; n.visibility_range_end = g.visibility_range_end; q[2].add_child(n)
 	g.visible = false
 func _near(g: MeshInstance3D) -> bool:
-	var b := g.transform * g.get_aabb(); var p := Vector2(clampf(0, b.position.x, b.end.x), clampf(0, b.position.z, b.end.z)); return p.length() < REACH
+	var b := g.transform * g.get_aabb(); for q in PLACES: if Vector2(clampf(q[0].x, b.position.x, b.end.x), clampf(q[0].y, b.position.z, b.end.z)).distance_to(q[0]) < q[1]: return true
+	return false
 func _recut(g: MeshInstance3D) -> void:
 	var o := _dress(g.mesh, g.transform, true); if o[0] == null: return
 	var i := MeshInstance3D.new(); i.mesh = o[0]; i.cast_shadow = g.cast_shadow; i.visibility_range_end = g.visibility_range_end; i.transform = Transform3D(Basis(), g.position); i.layers = 1 | StreetKit.WEAR; a.add_child(i)
@@ -82,7 +90,7 @@ func _dress(src: Mesh, at: Transform3D, cut: bool) -> Array:
 		for t in range(0, ix.size(), 3):
 			var i := ix[t]; var j := ix[t + 1]; var k := ix[t + 2]; var c: Color = cs[i] if not cs.is_empty() else Color.WHITE; var key := c.to_rgba32(); if not seen.has(key): seen[key] = scan(c)
 			var q: Array = seen[key]; var b := at.basis; var p0 := b * vs[i]; var p1 := b * vs[j]; var p2 := b * vs[k]; var mid := (p0 + p1 + p2) / 3 + org
-			if q.is_empty() or cut and Vector2(mid.x, mid.z).length() > REACH:
+			if q.is_empty() or cut and not inside(mid):
 				for x in [i, j, k]: rest.set_color(cs[x] if not cs.is_empty() else Color.WHITE); rest.set_normal(ns[x]); rest.add_vertex(vs[x])
 				left += 1; continue
 			made += 1; _tri(m, q[0], [p0, p1, p2], [b * ns[i], b * ns[j], b * ns[k]], q[1], org)

@@ -14,14 +14,18 @@ const SWAP := {
 	"barrels": [["wine_barrel_01", Vector3(-.38, 0, -.2), 0.0, .87], ["wine_barrel_01", Vector3(.38, 0, -.24), 1.1, .87], ["wine_barrel_01", Vector3(.02, 0, .42), 2.3, .84]],
 	"planter": [["planter_box_01", Vector3(-.47, 0, 0), .02, 0.0], ["planter_box_01", Vector3(.47, 0, 0), PI - .02, 0.0]],
 	"urn": [["planter_pot_clay", Vector3.ZERO, 0.0, .55]], "sacks": [], "bed": []}
+## Round the market square: whose houses are drawn here.
+const MARKET := Rect2(70, -36, 64, 72)
+static func house(p: Vector3) -> bool: return AREA.has_point(Vector2(p.x, p.z)) or MARKET.has_point(Vector2(p.x, p.z))
 ## Is this spot drawn here: on the avenue, or inside the canal?
-static func covers(p: Vector3) -> bool: return AREA.has_point(Vector2(p.x, p.z)) or Vector2(p.x, p.z).length() < RealPlaza.REACH
+static func covers(p: Vector3) -> bool: return AREA.has_point(Vector2(p.x, p.z)) or RealPlaza.inside(p)
 static func wanted() -> bool: return (bool(Settings.v.get("real_street", false)) or OS.get_environment("REAL_STREET") == "1") and ResourceLoader.exists("res://assets/slice/kit.gdshader") and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 
 static func make(t: Town) -> RealAvenue:
 	var a := RealAvenue.new(); a.town = t; a.name = "RealAvenue"; t.add_child(a); a._build(); return a
 func _build() -> void:
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF; kit = StreetKit.new(); kit.live = true; kit.furnish = _furnish; kit.build(self, StreetPlan.plots(AREA), 0, Z[0], Z[1])
+	var sq := StreetKit.new(); sq.live = true; sq._mats = kit._mats; sq.build(self, StreetPlan.plots(MARKET), 2, 0, 0, false); kit.solids.append_array(sq.solids)
 	for q in kit.solids: var b := BoxShape3D.new(); b.size = q[1]; town.kit.fine_shape(b, q[0], q[2])      # flower tubs, for the player to bump into
 	RealPlaza.new().build(self); _near_and_far(); Settings.applied.connect(_near_and_far); _weather(true)
 ## Called by the kit while it still has its brushes out: the piles, with fresh flowers in the boxes and pots, and the carts.
@@ -38,7 +42,7 @@ func _furnish() -> void:
 		if e[0] == "bed": for x: Transform3D in e[1]: _bed(x.orthonormalized(), beds)
 		if e[0] != "sacks": continue
 		for x: Transform3D in e[1]:
-			var sk := StallKit.new(); var r := RandomNumberGenerator.new(); r.seed = hash(x.origin); for p in [Vector3(-.36, 0, 0), Vector3(.36, 0, .06), Vector3(0, 0, .5), Vector3(.02, .36, .16)]: sk.sack(p, r, 1.35)
+			var sk := StallKit.new(); var r := RandomNumberGenerator.new(); r.seed = hash(x.origin); sk.sacking = "flour"; for p in [Vector3(-.36, 0, 0), Vector3(.36, 0, .06), Vector3(0, 0, .5), Vector3(.02, .36, .16)]: sk.sack(p, r, 1.35)
 			var m := sk.done(60.0); m.transform = x.orthonormalized(); add_child(m); kit._block_off(m.transform, Vector3(1.2, .6, 1.0))
 	for k in beds: kit.pots(beds[k])
 	var size := {"wooden_crate_01": Vector3(1.0, .46, .55), "wine_barrel_01": Vector3(.7, .87, .7), "planter_box_01": Vector3(.95, .5, .45), "planter_pot_clay": Vector3(.6, .55, .6)}

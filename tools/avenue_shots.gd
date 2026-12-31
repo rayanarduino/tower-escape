@@ -1,7 +1,7 @@
 extends SceneTree
 ## The south avenue of the real town, old look and new, from the same places:
 ##   godot --fixed-fps 60 -s tools/avenue_shots.gd -- OUT [real=1] [up=0] [hour=10] [weather=clear] [views=street,shop,inside,roofs] [size=1280x720]
-const VIEWS := {"street": [Vector3(1.5, 1.8, 112), Vector3(-.5, 3.2, 80), 68.0], "shop": [Vector3(-1.4, 1.7, 94), Vector3(-8.7, 2.2, 87.5), 62.0], "inside": [Vector3(-9.8, 1.7, 86.0), Vector3(-15.5, 1.4, 89.5), 72.0], "roofs": [Vector3(.5, 19, 130), Vector3(-1, 3, 84), 62.0], "plaza": [Vector3(9, 1.8, 38), Vector3(-4, 5, 0), 70.0], "arcade": [Vector3(26, 1.8, 30), Vector3(40, 3, 38), 68.0], "above": [Vector3(20, 34, 74), Vector3(0, 4, 0), 62.0], "gate": [Vector3(-1, 1.8, 70), Vector3(.5, 3, 120), 68.0]}
+const VIEWS := {"street": [Vector3(1.5, 1.8, 112), Vector3(-.5, 3.2, 80), 68.0], "shop": [Vector3(-1.4, 1.7, 94), Vector3(-8.7, 2.2, 87.5), 62.0], "inside": [Vector3(-9.8, 1.7, 86.0), Vector3(-15.5, 1.4, 89.5), 72.0], "roofs": [Vector3(.5, 19, 130), Vector3(-1, 3, 84), 62.0], "plaza": [Vector3(9, 1.8, 38), Vector3(-4, 5, 0), 70.0], "arcade": [Vector3(26, 1.8, 30), Vector3(40, 3, 38), 68.0], "above": [Vector3(20, 34, 74), Vector3(0, 4, 0), 62.0], "market": [Vector3(84, 1.8, 9), Vector3(102, 1.6, -4), 70.0], "market_above": [Vector3(76, 17, 26), Vector3(102, 0, -3), 62.0], "gate": [Vector3(-1, 1.8, 70), Vector3(.5, 3, 120), 68.0]}
 func _init(): run.call_deferred()
 func run():
 	var a = OS.get_cmdline_user_args(); var o = {"real": "1", "hour": "10", "weather": "clear", "views": "street,shop,inside,roofs", "size": "1280x720", "people": "1"}

@@ -5,7 +5,7 @@ extends RefCounted
 const TEX := "res://assets/slice/textures/%s_%s.webp"
 ## name: [texture set, repeats per metre, tint, bump, hide-the-repeat]
 const DEFS := {
-	"timber": ["timber", .833, Color(1, 1, 1), 1.0, .3], "planks": ["planks", .625, Color(1, 1, 1), 1.0, .3], "iron": ["iron", 1.5, Color(.62, .62, .64), 1.0, 0.0], "sack": ["sack", 5.0, Color(1, 1, 1), 1.0, 0.0],
+	"timber": ["timber", .833, Color(1, 1, 1), 1.0, .3], "planks": ["planks", .625, Color(1, 1, 1), 1.0, .3], "iron": ["iron", 1.5, Color(.62, .62, .64), 1.0, 0.0], "sack": ["sack", 5.0, Color(1, 1, 1), 1.0, 0.0], "flour": ["cloth", 5.0, Color(1.0, .93, .78), .55, 0.0],
 	"cloth_red": ["cloth", 4.0, Color(.68, .13, .10), .8, 0.0], "cloth_cream": ["cloth", 4.0, Color(1.0, .95, .82), .8, 0.0], "cloth_gold": ["cloth", 4.0, Color(.95, .66, .16), .8, 0.0], "cloth_green": ["cloth", 4.0, Color(.18, .44, .28), .8, 0.0]}
 static var _mats := {}; static var _grain: Texture2D
 static func mat(n: String) -> Material:
@@ -89,9 +89,11 @@ func awning(x0: float, x1: float, y: float, z: float, a: String, b: String) -> v
 		for k in K: var ua := float(k) / K; var ub := float(k + 1) / K; for s: float in [1.0, -1.0]: var o := Vector3(0, 0, .003 * s); quad(m, e.lerp(f, ua) + o, e.lerp(f, ub) + o, e.lerp(f, ub) + o + Vector3(0, -.12 - .07 * sin(ub * PI), 0), e.lerp(f, ua) + o + Vector3(0, -.12 - .07 * sin(ua * PI), 0), [1, 1, .95, .95], Vector3(0, 0, s))
 	for x: float in [x0 + .04, x1 - .04]: tube("iron", PackedVector3Array([Vector3(x, y - .78, z + .02), Vector3(x, y - .58, z + 1.22)]), .013); tube("iron", PackedVector3Array([Vector3(x, y - .02, z + .02), Vector3(x, y - .54, z + 1.24)]), .013)
 	tube("iron", PackedVector3Array([Vector3(x0, y - .535, z + 1.24), Vector3(x1, y - .535, z + 1.24)]), .014)
+var sacking := "sack"               ## what sacks are made of
 func sack(p: Vector3, r: RandomNumberGenerator, s := 1.0) -> void:
-	var pr := [[.02, 0.0], [.20, .01], [.27, .09], [.28, .22], [.24, .38], [.15, .47], [.07, .50], [.055, .53], [.10, .58], [.085, .60], [.02, .57]]; for q in pr: q[0] *= s; q[1] *= s
-	lathe("sack", p, pr, 14, Basis(Vector3.UP, r.randf() * 6) * Basis(Vector3.RIGHT, r.randf_range(-.10, .10)).scaled(Vector3(1.0, 1.0, .82)))
+	var pr := [[.02, 0.0], [.20, .01], [.27, .09], [.28, .22], [.24, .38], [.15, .47], [.07, .50], [.055, .53], [.10, .58], [.085, .60], [.02, .57]]; if sacking == "flour": pr = [[.02, 0.0], [.25, .005], [.32, .07], [.325, .17], [.28, .27], [.17, .35], [.06, .385], [.04, .40], [.085, .44], [.05, .455], [.01, .45]]      # full, slumped and tied at the top
+	for q in pr: q[0] *= s; q[1] *= s
+	lathe(sacking, p, pr, 14, Basis(Vector3.UP, r.randf() * 6) * Basis(Vector3.RIGHT, r.randf_range(-.10, .10)).scaled(Vector3(1.0, 1.0, .82)))
 func stall(p: Vector3, yaw: float, a: String, b: String, r: RandomNumberGenerator) -> void:
 	var o := xf; xf = xf * Transform3D(Basis(Vector3.UP, yaw), p); for x: float in [-1.35, 1.35]: for z: float in [-.55, .55]: box("timber", Vector3(x, 1.2 if z < 0 else 1.02, z), Vector3(.09, 2.4 if z < 0 else 2.04, .09), .012, 1)
 	box("planks", Vector3(0, .86, 0), Vector3(2.9, .05, 1.2), .008, 0); box("planks", Vector3(0, .70, .58), Vector3(2.9, .26, .035), .008, 0); box("planks", Vector3(0, .28, 0), Vector3(2.7, .04, 1.0), .008, 0); for z: float in [-.55, .55]: box("timber", Vector3(0, 2.36 if z < 0 else 2.0, z), Vector3(2.9, .08, .08), .01, 0)
