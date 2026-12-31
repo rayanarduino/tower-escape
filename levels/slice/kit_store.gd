@@ -29,5 +29,6 @@ static func fetch(path: String, kit: StreetKit) -> bool:
 		if n is MeshInstance3D and n.mesh != null and not done.has(n.mesh):
 			done[n.mesh] = true; for i in n.mesh.get_surface_count(): var k: String = n.mesh.surface_get_name(i); if kit._mats.has(k): n.mesh.surface_set_material(i, kit._mats[k])
 		for g in n.get_meta("sets", []): n.add_to_group(g)
-		n.remove_meta("sets"); n.owner = null; box.remove_child(n); kit._root.add_child(n)
+		# a name of its own: the engine hands out numbered names without looking whether a kept piece already has one, and the piece that loses is never cleared away
+		n.remove_meta("sets"); n.owner = null; box.remove_child(n); n.name = "Kept_%s_%d" % [path.get_file().get_basename(), kit._root.get_child_count()]; kit._root.add_child(n)
 	kit.solids.assign(q[0]); kit._decals.assign(q[1]); kit._tubs.assign(q[2]); box.free(); return true
