@@ -233,7 +233,7 @@ func _word_with(who: String) -> Button:
 func _talk() -> void:
 	var id := _job if _job != "" else Jobs.with(_who)
 	if id == "" or _job != "" and not Jobs.step(id).has("find"): # nothing to settle: a few words
-		var v0 := _head(_who if _who != "" else "Nothing more here", ""); var ln: Array = Jobs.remember(_who) + Folk.lines(_who, int(Game.profile.highest)); v0.add_child(UI.grow(UI.label(ln[_talk_n % ln.size()] if not ln.is_empty() else "You have seen what there is to see.", 25, UI.BONE, "lore", true), true)); _talk_n += 1
+		var v0 := _head(_who if _who != "" else "Nothing more here", ""); var ln: Array = Folk.sky(_who, (w as Town).hours if w is Town else null) + Jobs.remember(_who) + Folk.lines(_who, int(Game.profile.highest)); v0.add_child(UI.grow(UI.label(ln[_talk_n % ln.size()] if not ln.is_empty() else "You have seen what there is to see.", 25, UI.BONE, "lore", true), true)); _talk_n += 1
 		_foot(v0, [UI.button("Go on", _build, 130)] if ln.size() > 1 else [], "Goodbye"); return
 	var s := Jobs.step(id); var v := _head(s.get("at", Jobs.LIST[id].name), Jobs.LIST[id].name if s.has("at") else ""); v.add_child(UI.scroll(UI.label(s.say, 24, UI.BONE, "lore", true)))
 	for i in s.opts.size():
@@ -643,6 +643,7 @@ func _notes() -> void:
 	for id in known: var b := UI.button(People.called(id)[0], func() -> void: _pick = id; _again(), 250); l.add_child(b); if id == _pick: b.add_theme_color_override("font_color", UI.EMBER)
 	var ls := UI.scroll(l); ls.size_flags_horizontal = SIZE_FILL; ls.custom_minimum_size.x = 270; h.add_child(ls)
 	var q: Dictionary = Game.profile.notes[_pick]; var d := Data.enemy(_pick); var r := UI.vbox(7); r.add_child(UI.label(People.called(_pick)[0], 34, UI.BONE, "display")); if People.called(_pick).size() > 1: r.add_child(UI.label("Higher up: " + ", ".join(People.called(_pick).slice(1)), 18, UI.EMBER))
+	for n in MonsterWords.notes(_pick, int(Game.profile.highest)): r.add_child(UI.label(n[1] if MonsterWords.notes(_pick, int(Game.profile.highest)).size() == 1 else "%s. %s" % n, 21, UI.BONE, "lore", true))
 	r.add_child(UI.label("Defeated %d   ·   Felled you %d" % [q.kills, q.falls], 18, UI.STEEL))
 	r.add_child(UI.label("%.0f health.  %s" % [d.hp, d.tip if d.has("tip") else "Hold back until it lowers the shield, or get behind it." if d.has("shield") else ("Close the distance. It is weak up close." if d.get("ranged", false) else "Strike from behind, or for the head.")] if q.kills >= 3 or q.falls >= 2 else "Defeat it three times to learn its health and weakness.", 18, UI.BONE if q.kills >= 3 or q.falls >= 2 else UI.DIM, "ui", true)); r.add_child(UI.rule()); var hid := 0
 	for k in d.moves:

@@ -24,7 +24,7 @@ func tick(w: World, dt: float) -> void:
 	if _t > 0: return
 	var s: String = talk[_last][_pair[2]]; _t = 1.7 + s.length() * .035; float_over(_pair[_pair[2] % 2], s, _t + .3); Sfx.at("gob_hurt", _pair[_pair[2] % 2].eye(), -22, 1.1 + .15 * (_pair[2] % 2)); _pair[2] += 1
 ## Words that drift up from somebody's head and fade.
-static func float_over(who: Enemy, text: String, secs: float) -> Label3D:
+static func float_over(who: Enemy, text: String, secs: float, up := .25) -> Label3D:
 	var l := Label3D.new(); l.text = text; l.font = preload("res://assets/fonts/sys.ttf"); l.font_size = 44; l.pixel_size = .0042; l.outline_size = 12; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.modulate = Color(.86, .90, .80, 0); l.outline_modulate = Color(.05, .07, .06, 0)
-	who.add_child(l); l.position.y = who.height + .25; var t := l.create_tween(); t.tween_property(l, "modulate:a", .95, .25); t.parallel().tween_property(l, "outline_modulate:a", .9, .25); t.parallel().tween_property(l, "position:y", l.position.y + .15, secs)
+	who.add_child(l); l.position.y = who.height + up; var t := l.create_tween(); t.tween_property(l, "modulate:a", .95, .25); t.parallel().tween_property(l, "outline_modulate:a", .9, .25); t.parallel().tween_property(l, "position:y", l.position.y + .15, secs)
 	t.tween_property(l, "modulate:a", 0.0, .4); t.parallel().tween_property(l, "outline_modulate:a", 0.0, .4); t.tween_callback(l.queue_free); return l
