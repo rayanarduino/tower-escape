@@ -15,9 +15,9 @@ static func scan(c: Color) -> Array:
 	var h := c.h; var s := c.s; var v := c.v
 	if s > .35 and h > .08 and h < .16 and v > .7: return ["plaster", Color("e0b45a")]         # gilding: as metal it goes to mud in the shade
 	if h > .22 and h < .45 and s > .25: return ["leaf", c]                                    # hedges and leaves
-	if s < .28 and v > .55: return ["slab", Color(c.r, c.g, c.b).lerp(Color("fbf3e2"), .5)]   # pale stone
+	if s < .28 and v > .55: return ["plaster", Color(c.r, c.g, c.b).lerp(Color("fbf3e2"), .5)]   # pale stone, dressed smooth: the rough kind looks like broken plaster on anything small
 	if s < .25: return ["stone" if v > .3 else "metal", c]
-	if h < .12 and s > .3 and v < .72: return ["timber", c]
+	if h < .12 and s > .3 and v < .72: return ["plank", c.lightened(.12)]
 	if h < .06 and v >= .72 or h > .45 and h < .75: return ["cloth", c]                        # flags, awnings, petals
 	return []
 
