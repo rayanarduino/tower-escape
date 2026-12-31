@@ -6,3 +6,7 @@
 *.zip
 # Fab, Megascans, MetaHuman: licensed for use in the game, not for passing on. Never commit.
 /assets/licensed/
+
+# drafts by the local model, on their way to being read
+tools/nemotron/out/
+__pycache__/

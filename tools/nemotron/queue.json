@@ -1,0 +1,224 @@
+{
+ "rules": {
+  "voice": "You write for a bright, warm fantasy game about a walled city round a great Tower that people climb. Plain, everyday English that a person would say aloud, with dry humour and kindness. Be concrete: a thing, a name, a habit. Never describe the weather or a mood when somebody could do something instead. Everything must be original. No swearing, no modern words, no dashes, no names from other works. The climber may be a man or a woman.",
+  "never": [
+   "sir",
+   "madam",
+   "okay",
+   "guys",
+   "squad",
+   "target",
+   "mission",
+   "level up",
+   "hp",
+   "quest",
+   "lord of",
+   "dungeon",
+   "damn",
+   "god",
+   "jesus",
+   "elf",
+   "hobbit"
+  ]
+ },
+ "jobs": [
+  {
+   "id": "sentries_hobgoblin",
+   "count": 10,
+   "prompt": "Three-line arguments between two bored hobgoblins standing guard inside the Tower, who think nobody is listening. First speaks, second answers, first ends it. Small, petty, everyday matters: food, boots, whose turn it is. They are drilled soldiers, proud of polish, rosters and correct procedure. No threats to the player, nothing about fighting.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "sentries_orc",
+   "count": 10,
+   "prompt": "Three-line arguments between two bored orcs standing guard inside the Tower, who think nobody is listening. First speaks, second answers, first ends it. Small, petty, everyday matters: food, boots, whose turn it is. They are blunt and proud, and take small things as matters of honour. No threats to the player, nothing about fighting.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "sentries_troll",
+   "count": 8,
+   "prompt": "Three-line arguments between two bored trolls standing guard inside the Tower, who think nobody is listening. First speaks, second answers, first ends it. Small, petty, everyday matters: food, boots, whose turn it is. They are slow, sad and gentle, and very old. No threats to the player, nothing about fighting.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "sentries_ogre",
+   "count": 8,
+   "prompt": "Three-line arguments between two bored ogres standing guard inside the Tower, who think nobody is listening. First speaks, second answers, first ends it. Small, petty, everyday matters: food, boots, whose turn it is. They are always hungry and not clever, but mean well by each other. No threats to the player, nothing about fighting.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "street_temple",
+   "count": 8,
+   "prompt": "Short talks between two townsfolk near the Temple of the Wish, where people light candles for climbers who have not come back. Warm and dry, never preachy. No god is named.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "street_castle",
+   "count": 8,
+   "prompt": "Short talks between two townsfolk or guards near the castle of Lady Iselle, who keeps the city wall. About gates, rotas, stairs, tax and the weather.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "street_market",
+   "count": 10,
+   "prompt": "Short talks between a stallholder and a customer in the market square: fish, cloth, turnips, buttons, bent coins.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "street_tidewick",
+   "count": 10,
+   "prompt": "Short talks between two people of Tidewick, a harbour on stilts where the tide decides everything. Competent, faintly smug about the weather.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "street_highcairn",
+   "count": 10,
+   "prompt": "Short talks between two people of Highcairn, a mining city in the snow with a great lift. They dig down because everybody else climbs up.",
+   "fields": {
+    "lines": [
+     10,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "id": "crier",
+   "count": 16,
+   "prompt": "What the town crier calls out after a climber has cleared a floor of the Tower. The climber is never called he or she. Name the floor's idea, not its number. The ideas are: sinking slabs, breathing ovens, a great bell, lamps in the dark, singing candles, a siege, a silent ward, a judgement.",
+   "fields": {
+    "about": 3,
+    "cry": 22
+   },
+   "only": {
+    "about": [
+     "slabs",
+     "ovens",
+     "bell",
+     "lamps",
+     "candles",
+     "siege",
+     "ward",
+     "judgement"
+    ]
+   }
+  },
+  {
+   "id": "scraps",
+   "count": 20,
+   "prompt": "Scraps of paper left in the Tower by earlier climbers: a list, half a letter, a drawing's title, a sum, a warning that is no use. One small human detail each. Never explain what happened to the writer.",
+   "fields": {
+    "kind": 4,
+    "text": 40
+   }
+  },
+  {
+   "id": "errands",
+   "count": 10,
+   "prompt": "Ideas for a small errand in the city, with one honest choice at the end that has no right answer. Everyday trouble between neighbours; no monsters, no villains, no magic. The giver is one of the people listed.",
+   "fields": {
+    "title": 5,
+    "giver": 3,
+    "trouble": 45,
+    "first_choice": 16,
+    "second_choice": 16,
+    "after_first": 30,
+    "after_second": 30
+   },
+   "only": {
+    "giver": [
+     "Mara",
+     "Odile",
+     "Pell",
+     "Tam Orrel",
+     "Brannoch Vey",
+     "Wren Hale",
+     "Registrar Voss",
+     "Sister Aveline",
+     "Fenn"
+    ]
+   }
+  },
+  {
+   "id": "floors_11_20",
+   "count": 24,
+   "prompt": "Ideas for floors 11 to 20 of the Tower. Each floor has one idea that no other floor has, which the player understands by looking, before the first fight. Already used, so not these: sinking slabs, ovens on a beat, a bell that staggers, lamps that hold the dark, candles that heal, a siege, silence, a judgement, sleepers in a cellar, traps on a rhythm. Say what is different, what the player does about it, and how the room shows it.",
+   "fields": {
+    "name": 5,
+    "idea": 30,
+    "player_does": 30,
+    "shown_by": 25
+   }
+  },
+  {
+   "id": "wardens_11_20",
+   "count": 16,
+   "prompt": "Ideas for the guardian of a floor between 11 and 20: somebody with a reason to be there, whom a patient player could also relieve of the post without a fight. Sad or funny, never evil.",
+   "fields": {
+    "name": 5,
+    "who": 30,
+    "fights_by": 30,
+    "let_go_by": 30
+   }
+  },
+  {
+   "id": "creatures_11_20",
+   "count": 16,
+   "prompt": "Creatures that could hold the Tower above the ogres, floors 11 to 20. Original, not from any book or game; common folklore is fine. Each must be told apart from the others by its outline at twenty metres, and must ask the player for something new in a fight.",
+   "fields": {
+    "name": 4,
+    "outline": 22,
+    "asks_the_player": 25,
+    "voice": 12
+   }
+  }
+ ]
+}
