@@ -67,8 +67,8 @@ func set_preset(n: String) -> void:
 	if q.fog > 0: RS.environment_set_volumetric_fog_volume_size(q.fog, 64)
 	for d in get_tree().get_nodes_in_group("slice_decal"): d.distance_fade_begin = q.decals * .7; d.distance_fade_length = q.decals * .3
 	for d in get_tree().get_nodes_in_group("slice_detail"): d.visibility_range_end = q.detail
-	for d in get_tree().get_nodes_in_group("slice_near"): d.visibility_range_end = q.lod; d.visibility_range_end_margin = 1.0      # so nobody standing on the line sees them flicker
-	for d in get_tree().get_nodes_in_group("slice_far"): d.visibility_range_begin = q.lod; d.visibility_range_begin_margin = 1.0
+	for d in get_tree().get_nodes_in_group("slice_near"): d.visibility_range_end = q.lod; d.visibility_range_end_margin = 0.0      # so nobody standing on the line sees them flicker
+	for d in get_tree().get_nodes_in_group("slice_far"): d.visibility_range_begin = q.lod; d.visibility_range_begin_margin = 0.0
 
 ## Hands the window back as the game's own options want it.
 func _exit_tree() -> void:

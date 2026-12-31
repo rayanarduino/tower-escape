@@ -38,7 +38,15 @@ func _furnish() -> void:
 			var m := sk.done(60.0); m.transform = x.orthonormalized(); add_child(m); kit._block_off(m.transform, Vector3(1.2, .6, 1.0))
 	for k in beds: kit.pots(beds[k])
 	var size := {"wooden_crate_01": Vector3(1.0, .46, .55), "wine_barrel_01": Vector3(.7, .87, .7), "planter_box_01": Vector3(.95, .5, .45), "planter_pot_clay": Vector3(.6, .55, .6)}
-	for k in by: kit._model(k[0], by[k], k[1]); for x: Transform3D in by[k]: kit._block_off(x, size[k[0]])
+	var shade := {}      # a plain block for each throws the shadow; the scans are far too fine to be drawn again for every split
+	for k in by:
+		var from := get_child_count(); kit._model(k[0], by[k], k[1]); for i in range(from, get_child_count()): (get_child(i) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for x: Transform3D in by[k]:
+			kit._block_off(x, size[k[0]]); var c := int(floorf(x.origin.z / 20.0)); if not shade.has(c): shade[c] = KitMesh.new()
+			var m: KitMesh = shade[c]; m.xf = x; var z: Vector3 = size[k[0]]; var round_: bool = k[0] in ["wine_barrel_01", "planter_pot_clay"]
+			if round_: m.tube("stone", Vector3.ZERO, Vector3(0, z.y, 0), z.x * .45, Color.WHITE, Vector3.RIGHT, 0, TAU, 8)
+			else: m.block("stone", Vector3(0, z.y / 2, 0), z * .96, Color.WHITE, 0.0)
+	for c in shade: kit._shade(shade[c], Transform3D(), ["stone"])
 	for x: Transform3D in carts: var sk := StallKit.new(); var r := RandomNumberGenerator.new(); r.seed = 4; sk.cart(Vector3.ZERO, 0, r); var m := sk.done(70.0); m.transform = x; add_child(m)
 	for l in town._dummies: # what can be kicked over keeps its body and gets a better coat
 		if not l is Loose or not AREA.has_point(Vector2(l.position.x, l.position.z)): continue
@@ -54,8 +62,8 @@ func _furnish() -> void:
 		for m in old: m.queue_free()
 func _near_and_far() -> void:
 	var q := clampi(int(Settings.v.quality), 0, 2); var lod: float = [20.0, 28.0, 42.0][q]; var tree := get_tree()
-	for d in tree.get_nodes_in_group("slice_near"): d.visibility_range_end = lod; d.visibility_range_end_margin = 1.0
-	for d in tree.get_nodes_in_group("slice_far"): d.visibility_range_begin = lod; d.visibility_range_begin_margin = 1.0
+	for d in tree.get_nodes_in_group("slice_near"): d.visibility_range_end = lod; d.visibility_range_end_margin = 0.0
+	for d in tree.get_nodes_in_group("slice_far"): d.visibility_range_begin = lod; d.visibility_range_begin_margin = 0.0
 	for d in tree.get_nodes_in_group("slice_detail"): d.visibility_range_end = [38.0, 60.0, 90.0][q]
 	for d in tree.get_nodes_in_group("slice_decal"): d.distance_fade_begin = [16.0, 30.0, 55.0][q]; d.distance_fade_length = 10.0
 func _process(dt: float) -> void:

@@ -9,7 +9,7 @@ Secret content is not named in this file; see the owner rules in AGENTS.md.
 - The seven shops, the houses, road, pavement, lamps, bunting and street furniture of the south avenue (z 66 to 140) are drawn by the street kit; `levels/slice/avenue.gd` is the join. Shops keep their own counters, shelves, people and solid walls, and have plaster, boards and beams inside.
 - It follows the town's hour and weather: windows light up, rain darkens and wets, snow lies on roofs and ground.
 - Tested with `REAL_STREET=1` in front of any test. Pictures: `tools/avenue_shots.gd`.
-- Cost in one view up the avenue: 2,957 draws and 3.5M triangles, against 2,554 and 2.3M with the old look. Not timed on a real graphics card yet.
+- Cost up the avenue on the laptop, medium, 1920x1080: 45 ms with it, 37 without (before the lighter shadows for barrels and boxes, which took off a quarter of its triangles). Shadows are over half of all triangles drawn in the city.
 - Left as they were: market stalls, trees, benches, the plaza and the people.
 
 ## New characters (branch art/characters, 30 December 2026)
